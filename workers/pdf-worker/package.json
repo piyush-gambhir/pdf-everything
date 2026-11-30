@@ -5,7 +5,7 @@
   "license": "MIT",
   "description": "Standalone HTML and Markdown → PDF service powered by headless Chromium.",
   "type": "module",
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": "26.x"
   },
@@ -21,14 +21,14 @@
     "format:check": "prettier --check \"core/**/*.ts\" \"deploy/docker/**/*.ts\" \"tests/**/*.ts\""
   },
   "dependencies": {
-    "marked": "^18.1.1",
-    "puppeteer-core": "^25.16.0"
+    "marked": "^18.3.0",
+    "puppeteer-core": "^25.19.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.5",
-    "prettier": "^3.9.10",
+    "@types/node": "^26.6.11",
+    "prettier": "^3.10.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }
