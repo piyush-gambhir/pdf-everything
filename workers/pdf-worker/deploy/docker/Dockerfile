@@ -3,7 +3,7 @@ ARG CHROMIUM_VERSION=158.0.8127.36-r0
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
-RUN npm install --global --allow-scripts=pnpm pnpm@12.23.0
+RUN npm install --global --allow-scripts=pnpm pnpm@12.25.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY tsconfig.json ./
@@ -13,7 +13,7 @@ RUN pnpm run build
 
 FROM ${NODE_IMAGE} AS prod-deps
 WORKDIR /app
-RUN npm install --global --allow-scripts=pnpm pnpm@12.23.0
+RUN npm install --global --allow-scripts=pnpm pnpm@12.25.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --prod --frozen-lockfile
 
