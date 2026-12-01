@@ -7,7 +7,6 @@ import {
   statSync,
 } from 'node:fs';
 import { resolve, basename, extname, join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { resolveChromiumPath, shutdownBrowser } from '../core/html.js';
 import { renderMarkdownToPdf } from '../core/markdown.js';
 import {
@@ -16,7 +15,7 @@ import {
   type TemplateName,
 } from '../core/templates/index.js';
 
-const PKG_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const PKG_ROOT = dirname(import.meta.dirname);
 
 interface CliArgs {
   input: string;

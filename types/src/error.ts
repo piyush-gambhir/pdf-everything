@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const ProblemSchema = z.object({
-  type: z.string().url().or(z.literal('about:blank')),
+  type: z.url().or(z.literal('about:blank')),
   title: z.string(),
   status: z.number().int().min(100).max(599),
   detail: z.string().optional(),

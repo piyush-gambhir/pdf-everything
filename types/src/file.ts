@@ -6,8 +6,8 @@ export const FileMetaSchema = z.object({
   size: z.number().int().nonnegative(),
   mime: z.string(),
   originalName: z.string(),
-  createdAt: z.string().datetime(),
-  expiresAt: z.string().datetime(),
+  createdAt: z.iso.datetime(),
+  expiresAt: z.iso.datetime(),
 });
 export type FileMeta = z.infer<typeof FileMetaSchema>;
 
