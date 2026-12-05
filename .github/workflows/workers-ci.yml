@@ -271,10 +271,15 @@ jobs:
         if: vars.AWS_PUBLIC_ECR_ROLE_ARN != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         run: aws ecr-public get-login-password --region us-east-1 | docker login --username AWS --password-stdin public.ecr.aws
 
-      - name: Build Lambda image
+      - name: Build Lambda images
         if: vars.PUBLISH_PDF_LAMBDA == 'true'
         run: |
           docker build \
             --file workers/pdf-worker/deploy/lambda/Dockerfile \
             --tag pdf-worker-lambda:ci \
             workers/pdf-worker
+          docker build \
+            --target lambda \
+            --file workers/pdf-core-worker/Dockerfile \
+            --tag pdf-core-worker-lambda:ci \
+            .

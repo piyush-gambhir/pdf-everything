@@ -4,7 +4,8 @@ The Nest gateway uses `pdf-core-worker` for the 17 public file-based
 operations. Deploy it from
 `ghcr.io/piyush-gambhir/pdf-everything-pdf-core-worker`, keep port `8020`
 private, and configure matching `WORKER_API_TOKEN` and
-`PDF_CORE_WORKER_TOKEN` values on the worker and Nest respectively.
+`PDF_CORE_WORKER_TOKEN` values on the worker and Nest respectively. To run it
+on AWS Lambda instead, see [Deploy to AWS Lambda](#deploy-to-aws-lambda).
 
 The remainder of this guide covers the separately packaged Chromium worker.
 
@@ -118,8 +119,8 @@ The worker treats every document as untrusted and renders it sealed:
   `printBackground`, `preferCssPageSize` and `navigationTimeoutMs` (plus
   `template` and `title` for Markdown). Any other option, such as a browser
   path, is refused with `400`.
-- **Bounded.** `MAX_PDF_PAGES` (default 200), `MAX_PDF_BYTES` (default 25 MiB;
-  4 MiB in the Lambda image) and a whole-render deadline `RENDER_DEADLINE_MS`
+- **Bounded.** `MAX_PDF_PAGES` (default 200), `MAX_PDF_BYTES` (default 25 MiB)
+  and a whole-render deadline `RENDER_DEADLINE_MS`
   (default 50 s) end a render with `422 page_limit_exceeded`,
   `422 output_too_large` or `504 render_timeout`. A successful response carries
   the page count in `X-PDF-Page-Count`.
@@ -274,53 +275,102 @@ zero minimum instances. Set a minimum instance if cold-start latency matters.
 
 ## Deploy to AWS Lambda
 
-Lambda cannot pull the published image directly from GHCR. The Lambda image
-must be copied into a private ECR repository in the same AWS Region as the
-function. The published Lambda image is a multi-architecture index
-(`linux/amd64` and `linux/arm64`); Lambda rejects an index, so copy the one
-platform manifest that matches the function's architecture (`arm64` is
-cheaper on Graviton).
+Both workers run on Lambda as container images that carry the
+[AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter):
+it turns each function URL request into an ordinary HTTP request to the
+worker's own server, so the code is the same as in the standard images.
 
-`scripts/deploy-lambda.sh` deploys by digest. It builds the image from the
-checked-out source and pushes it to ECR (or takes `IMAGE_DIGEST`, an image
-already in ECR), checks that ECR holds that digest as a single-platform image,
-points the function at `<repository>@sha256:...`, publishes a version, checks
-that the version runs that digest, and, with `ALIAS_NAME`, moves the alias to
-the new version and prints the previous one for a rollback. A function that
-already exists keeps its configuration: its environment variables survive
-(`API_TOKEN`, when set, is merged into them), memory and timeout change only
-when `MEMORY_MB` or `TIMEOUT_S` is set, and every update names the revision it
-read, so a change made in the meantime fails the deploy instead of being
-overwritten.
+| Worker            | Lambda image                                                                    | Deploy                                          |
+| ----------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `pdf-worker`      | `workers/pdf-worker/deploy/lambda/Dockerfile` (also published to GHCR, above)   | `bash workers/deploy-lambda.sh pdf-worker`      |
+| `pdf-core-worker` | `workers/pdf-core-worker/Dockerfile`, build target `lambda` (built from source) | `bash workers/deploy-lambda.sh pdf-core-worker` |
+
+`workers/pdf-worker/scripts/deploy-lambda.sh` still works and runs the same
+script for `pdf-worker`. The Nest gateway does not sign its requests, so it
+cannot call an IAM-protected function URL; a Lambda worker is for services that
+call the worker directly.
+
+### Limits on Lambda
+
+- **Request body: about 4.4 MB of file data.** A function URL accepts 6 MB
+  per request, and binary data travels base64-encoded (pdf-core-worker's JSON
+  carries its files as base64 too). Lambda refuses a larger request with
+  `413` before the worker sees it.
+- **Replies: up to 200 MB.** The Lambda images stream their replies
+  (`AWS_LWA_INVOKE_MODE=response_stream`), and the function URL must use the
+  `RESPONSE_STREAM` invoke mode, which the deploy script sets. After the first
+  6 MB a reply streams at up to 2 MB/s. A buffered URL stops at 6 MB with a bare
+  `502`.
+- **One request per environment.** Lambda starts another execution
+  environment for each concurrent call, so the workers' admission limits never
+  refuse a Lambda caller. A new environment takes a few seconds before its
+  first reply; pdf-worker starts Chromium during that time.
+- **Public endpoint.** Function URLs have no PrivateLink endpoint: callers in
+  a VPC reach them through a NAT gateway or other internet egress. IAM
+  authentication (below) decides who may call.
+
+### Deploy
 
 ```bash
-cd workers/pdf-worker
-cp .env.deploy.example .env.deploy.lambda
+cp workers/pdf-core-worker/.env.deploy.example workers/pdf-core-worker/.env.deploy.lambda
 ```
 
 Set at least:
 
 ```dotenv
 AWS_REGION=ap-south-1
-ECR_REPOSITORY=pdf-everything-pdf-worker
-FUNCTION_NAME=pdf-everything-pdf-worker
+ECR_REPOSITORY=pdf-everything-pdf-core-worker
+FUNCTION_NAME=pdf-everything-pdf-core-worker
 LAMBDA_EXECUTION_ROLE_ARN=arn:aws:iam::<account-id>:role/<lambda-exec-role>
-
-ARCHITECTURE=arm64
-FUNCTION_URL_AUTH=AWS_IAM
-ALIAS_NAME=live
 ```
 
 Then deploy:
 
 ```bash
-bash scripts/deploy-lambda.sh
+bash workers/deploy-lambda.sh pdf-core-worker
 ```
 
-That source-build path supports either `arm64` or `x86_64`. To reuse the
-published GHCR Lambda image instead, copy the platform manifest by digest, so
-the image in ECR is byte-for-byte the one that was published, then deploy that
-digest with `IMAGE_DIGEST`. [`crane`](https://github.com/google/go-containerregistry/tree/main/cmd/crane)
+`pdf-worker` works the same way with `workers/pdf-worker/.env.deploy.lambda`.
+Deploy in the Region where the calling services run.
+
+The script deploys by digest. It builds the Lambda image for the function's
+architecture from the checked-out source and pushes it to ECR (or takes
+`IMAGE_DIGEST`, an image already in ECR), checks that ECR holds that digest as
+a single-platform image, and points the function at
+`<repository>@sha256:...`. It then publishes a version, checks that the
+version runs that digest, moves the alias (`ALIAS_NAME`, default `live`) to it
+and prints the previous version for a rollback. The alias gets the function
+URL that callers use: `AWS_IAM` authentication (or `FUNCTION_URL_AUTH=NONE`)
+and the `RESPONSE_STREAM` invoke mode. Last, it sets the function's log group
+to keep logs for `LOG_RETENTION_DAYS` (default 30) instead of forever.
+
+A function that already exists keeps its configuration: its environment
+variables survive (the script adds `AWS_LWA_INVOKE_MODE` and, when set, the
+worker token), memory and timeout change only when `MEMORY_MB` or `TIMEOUT_S`
+is set, and every update names the revision it read, so a change made in the
+meantime fails the deploy instead of being overwritten. A new function gets
+2048 MiB and a 90-second timeout, which leaves time to stream a large reply
+after a render that ran close to its 50-second deadline; pdf-worker needs at
+least 1536 MiB for Chromium. The script refuses an `ARCHITECTURE` that differs
+from an existing function's.
+
+**Worker tokens.** An `AWS_IAM` caller puts its SigV4 signature in the
+`Authorization` header, where these workers also read their bearer token, so
+the script refuses `API_TOKEN` or `WORKER_API_TOKEN` with `AWS_IAM`, and stops
+before changing anything if the function already has one set. IAM decides who
+may call. With `FUNCTION_URL_AUTH=NONE` the URL is public: set the worker's
+token, or protect the URL some other way.
+
+**Buffered mode.** `INVOKE_MODE=BUFFERED` sets the function URL and the adapter
+back to buffered replies, for callers that use Lambda's `Invoke` API instead
+of the function URL. Replies then stop at about 6 MB; for pdf-worker, also set
+`MAX_PDF_BYTES=4194304` on the function so a large PDF is refused with a clear
+`422` instead.
+
+To deploy the published GHCR Lambda image of `pdf-worker` instead of building
+it, copy the platform manifest by digest, so the image in ECR is
+byte-for-byte the one that was published, then deploy that digest with
+`IMAGE_DIGEST`. [`crane`](https://github.com/google/go-containerregistry/tree/main/cmd/crane)
 copies a manifest without rewriting it (`docker pull` and `docker push` may
 not):
 
@@ -348,28 +398,110 @@ aws ecr get-login-password --region "${AWS_REGION}" \
 crane copy "${SOURCE%%:*}@${DIGEST}" "${ECR_REGISTRY}/${ECR_REPOSITORY}:arm64-${DIGEST#sha256:}"
 crane digest "${ECR_REGISTRY}/${ECR_REPOSITORY}:arm64-${DIGEST#sha256:}"   # prints ${DIGEST}
 
-IMAGE_DIGEST="${DIGEST}" bash scripts/deploy-lambda.sh
+IMAGE_DIGEST="${DIGEST}" bash workers/deploy-lambda.sh pdf-worker
 ```
 
 For an `x86_64` function, select `amd64` instead of `arm64`.
 
-Send traffic to the alias (or the published version), not to the unqualified
-function: `$LATEST` changes during a deploy, a version never does, and moving
-the alias back to the printed previous version is the rollback. The Function
-URL the script creates is on the unqualified function; create one with
-`--qualifier <alias>` instead if callers use the URL.
+### Call a worker
 
-Use at least 1536 MiB memory for Chromium; a new function gets 2048 MiB and a
-60-second timeout. Prefer `AWS_IAM` Function URL authentication. If
-`FUNCTION_URL_AUTH=NONE`, set `API_TOKEN` or protect the function with an
-authenticated gateway.
+Give each calling service's IAM role both actions; since late 2025 a function
+URL needs `lambda:InvokeFunction` as well as `lambda:InvokeFunctionUrl`:
 
-The Lambda Web Adapter's readiness check is `/ready`, so Chromium starts during
-an environment's init and stays up between invocations: a warm environment
-renders a one-page document in about a second. Lambda loads a container image
-lazily, and an environment that must read image data Lambda has not cached
-starts Chromium far more slowly; invoke a newly deployed version once before
-sending it traffic.
+```json
+{
+  "Effect": "Allow",
+  "Action": ["lambda:InvokeFunctionUrl", "lambda:InvokeFunction"],
+  "Resource": [
+    "arn:aws:lambda:<region>:<account-id>:function:<function-name>",
+    "arn:aws:lambda:<region>:<account-id>:function:<function-name>:*"
+  ]
+}
+```
+
+A caller in another AWS account also needs both actions granted on the alias
+with `aws lambda add-permission --qualifier live` (one statement per action).
+
+Sign each request with SigV4 for service `lambda`. From Node.js, for example
+with [`aws4fetch`](https://github.com/mhart/aws4fetch) and the AWS SDK's
+credential chain:
+
+```ts
+import { fromNodeProviderChain } from '@aws-sdk/credential-providers';
+import { AwsClient } from 'aws4fetch';
+
+const credentials = fromNodeProviderChain();
+
+async function renderHtml(html: string): Promise<Buffer> {
+  // retries: 0, because aws4fetch otherwise repeats every 5xx and 429 up to 10 times.
+  const aws = new AwsClient({
+    ...(await credentials()),
+    service: 'lambda',
+    region: 'ap-south-1',
+    retries: 0,
+  });
+  const res = await aws.fetch(`${PDF_WORKER_URL}v1/render/html`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ html }),
+  });
+  if (!res.ok) throw new Error(`pdf-worker ${res.status}: ${await res.text()}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+```
+
+From a shell, `curl` signs requests itself:
+
+```bash
+eval "$(aws configure export-credentials --format env)"
+curl --fail-with-body --aws-sigv4 "aws:amz:ap-south-1:lambda" \
+  --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+  -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"markdown":"# Hello"}' \
+  "${PDF_WORKER_URL}v1/render/markdown" -o hello.pdf
+```
+
+Errors that come from Lambda rather than the worker: `403` (the caller's
+role lacks one of the two actions, or the signature is wrong), `413` (request
+over 6 MB), `429` (the account or function is out of concurrency; retry with
+backoff) and `502` (the function crashed or timed out before replying). If the
+function times out while a reply is streaming, the caller gets a `200` whose
+body stops early, so raise `TIMEOUT_S` rather than cut it close.
+
+### Operating notes
+
+- Send traffic to the alias URL, not the unqualified function: `$LATEST`
+  changes during a deploy, a version never does, and moving the alias back to
+  the printed previous version is the rollback.
+- Lambda loads a container image lazily. A new environment that must read
+  image data Lambda has not cached yet starts far more slowly (pdf-worker's
+  Chromium most of all), so invoke a newly deployed version once before
+  sending it traffic.
+- A function nobody calls for a long time goes `Inactive`. Calls then fail
+  until Lambda has restored it, which can take a minute or more, so callers
+  should retry with backoff rather than once. Deleting
+  the image a version uses from ECR also makes it `Inactive`, so keep ECR
+  lifecycle rules away from images that a version still runs.
+- To cap how many copies one worker may run at once (and protect the
+  account's other functions), reserve concurrency:
+  `aws lambda put-function-concurrency --function-name <name> --reserved-concurrent-executions 20`.
+
+### Upgrading an existing pdf-worker function
+
+The Lambda image now streams its replies and no longer lowers `MAX_PDF_BYTES`
+to 4 MiB. Earlier versions of the script put the function URL on the
+unqualified function, in buffered mode. `workers/deploy-lambda.sh` sets the
+function's `AWS_LWA_INVOKE_MODE` first and switches that URL to
+`RESPONSE_STREAM` straight after, so replies through it fail only for the few
+seconds in between; deploy when traffic is low. That URL follows `$LATEST`:
+move callers to the alias URL the script prints. An existing function keeps
+its timeout, so set `TIMEOUT_S=90` for this first deploy: the PDF limit rises
+to 25 MiB, and a large PDF needs time to stream. When the previous version
+buffered its replies, the printed rollback includes the command that switches
+the alias URL back to `BUFFERED`. A deploy by other means must set the function
+URL's invoke mode to `RESPONSE_STREAM`, or set `AWS_LWA_INVOKE_MODE=buffered`
+(and `MAX_PDF_BYTES=4194304`) on the function.
 
 ## Deploy to another container platform
 
@@ -405,7 +537,9 @@ The repository owns release automation:
 2. CI builds the standard image, runs the real-Chromium integration tests
    inside it (network sealing, limits, browser recovery, timings), and renders
    one HTML and one Markdown document with it.
-3. CI also verifies that the Lambda image builds.
+3. When the repository variable `PUBLISH_PDF_LAMBDA` is `true`, CI also
+   verifies that both Lambda images build. The adapter image comes from ECR
+   Public, which rate-limits GitHub's shared runners.
 4. `.github/workflows/publish-worker-images.yml` publishes the standard and
    Lambda images to GHCR only after verification succeeds.
 5. GitHub records OCI metadata and build attestations for both outputs.
