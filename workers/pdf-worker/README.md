@@ -132,8 +132,11 @@ bash scripts/deploy-lambda.sh
 ```
 
 Use at least 1536 MB memory for Chromium; the deployment script defaults to
-2048 MB and a 60-second timeout. The worker keeps one Chromium running between
+2048 MB and a 90-second timeout. The worker keeps one Chromium running between
 requests, and the Lambda image reports ready only once it is up (`/ready`).
+The Lambda image streams its replies, so its function URL uses the
+`RESPONSE_STREAM` invoke mode (the script sets it); callers sign requests with
+SigV4 and send no `API_TOKEN`.
 AWS Lambda container images must be copied to ECR in the same region as the
 function. The published Lambda image is multi-arch (`linux/amd64`,
 `linux/arm64`); Lambda needs one platform's manifest, so deploy its
@@ -147,7 +150,7 @@ per-platform digest (see the deployment guide).
 | `API_TOKEN`                 | unset     | Optional bearer token for render routes |
 | `MAX_REQUEST_BYTES`         | `5242880` | Maximum request-body size               |
 | `MAX_PDF_PAGES`             | `200`     | Most pages a PDF may have               |
-| `MAX_PDF_BYTES`             | `26214400` | Largest PDF (Lambda image: `4194304`)  |
+| `MAX_PDF_BYTES`             | `26214400` | Largest PDF                             |
 | `RENDER_DEADLINE_MS`        | `50000`   | Whole-render deadline                   |
 | `PUPPETEER_EXECUTABLE_PATH` | auto      | Chromium/Chrome binary                  |
 
