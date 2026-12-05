@@ -31,6 +31,12 @@ context.
 - `deploy/lambda/Dockerfile`: `linux/amd64` and `linux/arm64` image with the
   AWS Lambda Web Adapter. Copy one platform's manifest to same-region ECR
   before creating a Lambda function.
+- `pdf-core-worker/Dockerfile --target lambda`: pdf-core-worker with the
+  AWS Lambda Web Adapter. The default target is the standard image.
+
+`bash workers/deploy-lambda.sh <pdf-worker|pdf-core-worker>` builds a worker's
+Lambda image, pushes it to ECR and deploys it behind a function URL; see
+[Deploy to AWS Lambda](DEPLOYMENT.md#deploy-to-aws-lambda).
 
 Build locally from the repository root:
 
@@ -49,6 +55,12 @@ docker build \
   -f workers/pdf-worker/deploy/lambda/Dockerfile \
   -t pdf-worker-lambda:local \
   workers/pdf-worker
+
+docker build \
+  --target lambda \
+  -f workers/pdf-core-worker/Dockerfile \
+  -t pdf-core-worker-lambda:local \
+  .
 ```
 
 ## Releases
