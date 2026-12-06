@@ -19,7 +19,7 @@
     "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "turbo": "^2.11.13",
     "typescript": "^7.0.2"
   }
