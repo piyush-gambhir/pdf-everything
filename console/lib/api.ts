@@ -1,5 +1,8 @@
 import type { Problem, FileMeta } from "@pdf-everything/types"
 
+/** An empty origin means this build has no API, so tools can be seen but not run. */
+export const HAS_SERVER = process.env.NEXT_PUBLIC_API_ORIGIN !== ""
+
 const API_ORIGIN = (
   process.env.NEXT_PUBLIC_API_ORIGIN ?? "http://localhost:3001"
 ).replace(/\/+$/, "")
@@ -39,6 +42,11 @@ interface ToolRequest {
 }
 
 async function postTool(args: ToolRequest): Promise<Response> {
+  if (!HAS_SERVER) {
+    throw new Error(
+      "This site has no PDF server, so nothing was uploaded. Run pdf-everything yourself to use the tools."
+    )
+  }
   const fd = new FormData()
   for (const f of args.files) fd.append(args.fileFieldName, f, f.name)
   fd.append("options", JSON.stringify(args.options ?? {}))

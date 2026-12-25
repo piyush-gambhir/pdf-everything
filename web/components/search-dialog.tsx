@@ -12,15 +12,25 @@ import {
   SearchDialogOverlay,
   type SharedProps,
 } from 'fumadocs-ui/components/dialog/search';
+import { useState } from 'react';
 
 import { BASE_PATH } from '@/lib/links';
 
 /** The site is a static export, so the index is downloaded and searched in the browser. */
 export default function StaticSearchDialog(props: SharedProps) {
-  const search = useStaticSearch({ from: `${BASE_PATH}/api/search` });
+  const [retry, setRetry] = useState(0);
+  // A failed download is remembered by its URL, so a retry needs a new one.
+  const search = useStaticSearch({
+    from: `${BASE_PATH}/api/search` + (retry ? `?retry=${retry}` : ''),
+  });
+
+  function onSearchChange(value: string) {
+    if (search.error && !search.isLoading) setRetry(Date.now());
+    search.onSearchChange(value);
+  }
 
   return (
-    <SearchDialog {...search} {...props}>
+    <SearchDialog {...search} onSearchChange={onSearchChange} {...props}>
       <SearchDialogOverlay />
       <SearchDialogContent>
         <SearchDialogHeader>

@@ -41,3 +41,7 @@ The static export is mounted at `/pdf-everything/console/`.
 
 See the product [documentation](../web/content/docs/index.mdx) and
 [deployment guide](../web/content/docs/deployment.mdx).
+
+To publish the console without an API, set `NEXT_PUBLIC_API_ORIGIN` to an empty
+value. The tools can then be viewed, a notice links to the setup guide, and no
+file is uploaded. `build:cloudflare` does this unless the variable is set.
