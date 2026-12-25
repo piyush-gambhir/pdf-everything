@@ -18,14 +18,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: worker-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: worker-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify-stack:
     name: Verify all operations through the gateway
-
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
 
     steps:
@@ -38,10 +37,18 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '26.15.1'
-          cache: pnpm
-          cache-dependency-path: |
-            pnpm-lock.yaml
-            workers/pdf-worker/pnpm-lock.yaml
+
+      - name: Get pnpm store directory
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+
+      - name: Restore pnpm store cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml', 'workers/pdf-worker/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
 
       - name: Install and build the API and workers
         run: |
@@ -70,23 +77,65 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '26.15.1'
-          cache: pnpm
+
+      - name: Get pnpm store directory
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+
+      - name: Restore pnpm store cache
+        id: pnpm_cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build and test
-        run: |
-          pnpm --filter @pdf-everything/types build
-          pnpm --filter @pdf-everything/backend build
-          pnpm --filter @pdf-everything/backend test
+      - name: Save pnpm store cache
+        if: github.event_name != 'pull_request' && steps.pnpm_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ steps.pnpm_cache.outputs.cache-primary-key }}
 
-      - name: Build image
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+
+      - name: Build, test, and build image in parallel
+        env:
+          WRITE_DOCKER_CACHE: ${{ github.event_name != 'pull_request' }}
         run: |
-          docker build \
+          set -euo pipefail
+          cache_to=""
+          if [ "${WRITE_DOCKER_CACHE}" = "true" ]; then
+            cache_to="--cache-to=type=gha,mode=max,scope=ci-pdf-api"
+          fi
+
+          (
+            pnpm --filter @pdf-everything/types build
+            pnpm --filter @pdf-everything/backend build
+            pnpm --filter @pdf-everything/backend test
+          ) > "$RUNNER_TEMP/gateway-test.log" 2>&1 &
+          pid_test=$!
+
+          docker buildx build \
             --file backend/Dockerfile \
+            --cache-from=type=gha,scope=ci-pdf-api \
+            $cache_to \
+            --load \
             --tag pdf-everything-api:ci \
-            .
+            . > "$RUNNER_TEMP/gateway-docker.log" 2>&1 &
+          pid_docker=$!
+
+          fail=0
+          wait "$pid_test" || { echo "::error::gateway build/test failed"; fail=1; }
+          wait "$pid_docker" || { echo "::error::gateway image build failed"; fail=1; }
+          echo "::group::gateway build/test"; cat "$RUNNER_TEMP/gateway-test.log"; echo "::endgroup::"
+          echo "::group::gateway docker build"; cat "$RUNNER_TEMP/gateway-docker.log"; echo "::endgroup::"
+          exit "$fail"
 
       - name: Smoke-test image
         run: |
@@ -125,25 +174,57 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '26.15.1'
-          cache: pnpm
+
+      - name: Get pnpm store directory
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+
+      - name: Restore pnpm store cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: |
-          pnpm --filter @pdf-everything/types build
-          pnpm --filter @pdf-everything/pdf-core-worker build
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
 
-      - name: Run tests
-        run: pnpm --filter @pdf-everything/pdf-core-worker test
-
-      - name: Build image
+      - name: Build, test, and build image in parallel
+        env:
+          WRITE_DOCKER_CACHE: ${{ github.event_name != 'pull_request' }}
         run: |
-          docker build \
+          set -euo pipefail
+          cache_to=""
+          if [ "${WRITE_DOCKER_CACHE}" = "true" ]; then
+            cache_to="--cache-to=type=gha,mode=max,scope=ci-pdf-core-worker"
+          fi
+
+          (
+            pnpm --filter @pdf-everything/types build
+            pnpm --filter @pdf-everything/pdf-core-worker build
+            pnpm --filter @pdf-everything/pdf-core-worker test
+          ) > "$RUNNER_TEMP/core-test.log" 2>&1 &
+          pid_test=$!
+
+          docker buildx build \
             --file workers/pdf-core-worker/Dockerfile \
+            --cache-from=type=gha,scope=ci-pdf-core-worker \
+            $cache_to \
+            --load \
             --tag pdf-core-worker:ci \
-            .
+            . > "$RUNNER_TEMP/core-docker.log" 2>&1 &
+          pid_docker=$!
+
+          fail=0
+          wait "$pid_test" || { echo "::error::core build/test failed"; fail=1; }
+          wait "$pid_docker" || { echo "::error::core image build failed"; fail=1; }
+          echo "::group::core build/test"; cat "$RUNNER_TEMP/core-test.log"; echo "::endgroup::"
+          echo "::group::core docker build"; cat "$RUNNER_TEMP/core-docker.log"; echo "::endgroup::"
+          exit "$fail"
 
       - name: Smoke-test image
         run: |
@@ -188,33 +269,60 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '26.15.1'
-          cache: pnpm
-          cache-dependency-path: workers/pdf-worker/pnpm-lock.yaml
+
+      - name: Get pnpm store directory
+        working-directory: workers/pdf-worker
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+
+      - name: Restore pnpm store cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('workers/pdf-worker/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
 
       - name: Install dependencies
         working-directory: workers/pdf-worker
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        working-directory: workers/pdf-worker
-        run: pnpm build
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
 
-      - name: Check formatting
-        working-directory: workers/pdf-worker
-        run: pnpm format:check
-
-      - name: Run tests
-        working-directory: workers/pdf-worker
-        run: pnpm test
-
-      - name: Build standard image
+      - name: Build, format check, test, and build image in parallel
+        env:
+          WRITE_DOCKER_CACHE: ${{ github.event_name != 'pull_request' }}
         run: |
-          docker build \
+          set -euo pipefail
+          cache_to=""
+          if [ "${WRITE_DOCKER_CACHE}" = "true" ]; then
+            cache_to="--cache-to=type=gha,mode=max,scope=ci-pdf-worker"
+          fi
+
+          (
+            cd workers/pdf-worker
+            pnpm build
+            pnpm format:check
+            pnpm test
+          ) > "$RUNNER_TEMP/worker-test.log" 2>&1 &
+          pid_test=$!
+
+          docker buildx build \
             --file workers/pdf-worker/deploy/docker/Dockerfile \
+            --cache-from=type=gha,scope=ci-pdf-worker \
+            $cache_to \
+            --load \
             --tag pdf-worker:ci \
-            workers/pdf-worker
+            workers/pdf-worker > "$RUNNER_TEMP/worker-docker.log" 2>&1 &
+          pid_docker=$!
 
-
+          fail=0
+          wait "$pid_test" || { echo "::error::pdf-worker build/test failed"; fail=1; }
+          wait "$pid_docker" || { echo "::error::pdf-worker image build failed"; fail=1; }
+          echo "::group::pdf-worker build/test"; cat "$RUNNER_TEMP/worker-test.log"; echo "::endgroup::"
+          echo "::group::pdf-worker docker build"; cat "$RUNNER_TEMP/worker-docker.log"; echo "::endgroup::"
+          exit "$fail"
 
       - name: Run real-Chromium integration tests in the image
         run: sh workers/pdf-worker/scripts/integration-in-docker.sh pdf-worker:ci
