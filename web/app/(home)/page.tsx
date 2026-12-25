@@ -84,7 +84,7 @@ export default function HomePage() {
   return (
     <>
       <section className="sky">
-        <div className="site-container flex flex-col items-center pt-16 pb-20 text-center sm:pt-20 sm:pb-28">
+        <div className="site-container flex flex-col items-center pt-16 pb-16 text-center sm:pt-20 sm:pb-20">
           <h1 className="display-1 max-w-3xl">Every PDF tool you need, on your own server</h1>
           <p className="lead mt-5 max-w-lg">
             Merge, split, stamp, convert and fill PDFs in the browser, or call the same nineteen tools from your code.
@@ -149,7 +149,7 @@ export default function HomePage() {
       </section>
 
       <section id="api" className="border-t">
-        <div className="site-container site-section grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-20">
+        <div className="site-container site-section grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-20">
           <div>
             <h2 className="display-2">What you click is what you can call</h2>
             <p className="lead mt-4">

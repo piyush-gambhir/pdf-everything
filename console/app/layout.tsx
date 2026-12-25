@@ -1,3 +1,4 @@
+import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
 import { Geist, Geist_Mono } from "next/font/google"
 
@@ -16,10 +17,38 @@ const geist = Geist({
 })
 const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
-export const metadata = {
-  title: "pdf-everything",
+export const metadata: Metadata = {
+  metadataBase: new URL(
+    "https://projects.piyushgambhir.com/pdf-everything/console"
+  ),
+  title: "PDF tools · pdf-everything",
   description:
     "Nineteen PDF tools in the browser, running on the same API your code can call.",
+  alternates: { canonical: "./" },
+  openGraph: {
+    type: "website",
+    siteName: "pdf-everything",
+    url: "./",
+    images: [
+      {
+        url: "https://projects.piyushgambhir.com/pdf-everything/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Every PDF tool you need, on your own server",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["https://projects.piyushgambhir.com/pdf-everything/og.png"],
+  },
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -1,34 +1,38 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Menu, Moon, Sun, X } from "lucide-react";
-import { useTheme } from "next-themes";
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import { useTheme } from 'next-themes';
 
-import { Wordmark } from "@/components/wordmark";
-import { site } from "@/lib/site";
+import { Wordmark } from '@/components/wordmark';
+import { site } from '@/lib/site';
 
 const navLink =
-  "focus-ring flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-foreground/5";
+  'focus-ring focus-visible:-outline-offset-2! flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-foreground/5';
 const iconButton =
-  "focus-ring size-9 cursor-pointer place-items-center rounded-full transition-colors hover:bg-foreground/5";
+  'focus-ring focus-visible:-outline-offset-2! size-9 cursor-pointer place-items-center rounded-full transition-colors hover:bg-foreground/5';
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
+  const toggle = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== 'Escape') return;
+      if (menu.current?.contains(document.activeElement)) toggle.current?.focus();
+      setOpen(false);
     };
     const scroll = () => setScrolled(window.scrollY > 8);
     scroll();
-    window.addEventListener("keydown", close);
-    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener('keydown', close);
+    window.addEventListener('scroll', scroll, { passive: true });
     return () => {
-      window.removeEventListener("keydown", close);
-      window.removeEventListener("scroll", scroll);
+      window.removeEventListener('keydown', close);
+      window.removeEventListener('scroll', scroll);
     };
   }, []);
 
@@ -36,10 +40,10 @@ export function SiteHeader() {
     <header
       className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
         open
-          ? "bg-background"
+          ? 'bg-background'
           : scrolled
-            ? "bg-background/85 backdrop-blur-md"
-            : "border-transparent"
+            ? 'bg-background/85 backdrop-blur-md'
+            : 'border-transparent'
       }`}
     >
       <div className="site-container flex h-16 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
@@ -66,9 +70,7 @@ export function SiteHeader() {
           <button
             type="button"
             aria-label="Toggle color theme"
-            onClick={() =>
-              setTheme(resolvedTheme === "dark" ? "light" : "dark")
-            }
+            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
             className={`${iconButton} grid`}
           >
             <Moon className="size-4 dark:hidden" />
@@ -81,8 +83,9 @@ export function SiteHeader() {
             {site.action.label}
           </a>
           <button
+            ref={toggle}
             type="button"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((value) => !value)}
@@ -95,23 +98,22 @@ export function SiteHeader() {
 
       {open ? (
         <nav
+          ref={menu}
           id="mobile-menu"
           aria-label="Mobile"
-          className="absolute inset-x-0 top-full border-b bg-background pt-2 pb-5 md:hidden"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b bg-background pt-2 pb-5 md:hidden"
         >
           <div className="site-container flex flex-col">
-            {[...site.nav, { label: "GitHub", href: site.repository }].map(
-              ({ label, href }) => (
-                <Link
-                  key={label}
-                  href={href}
-                  onClick={() => setOpen(false)}
-                  className="focus-ring rounded-md py-3 font-medium"
-                >
-                  {label}
-                </Link>
-              ),
-            )}
+            {[...site.nav, { label: 'GitHub', href: site.repository }].map(({ label, href }) => (
+              <Link
+                key={label}
+                href={href}
+                onClick={() => setOpen(false)}
+                className="focus-ring rounded-md py-3 font-medium"
+              >
+                {label}
+              </Link>
+            ))}
             <a href={site.action.href} className="btn btn-primary mt-3 sm:hidden">
               {site.action.label}
             </a>
