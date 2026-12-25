@@ -78,7 +78,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       build-secrets: |
-        turbo_token: ${{ toJSON(secrets.TURBO_TOKEN) }}
+        turbo_token: "${{ secrets.TURBO_TOKEN }}"
 
   publish-core:
     name: Publish pdf-core-worker
@@ -121,7 +121,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       build-secrets: |
-        turbo_token: ${{ toJSON(secrets.TURBO_TOKEN) }}
+        turbo_token: "${{ secrets.TURBO_TOKEN }}"
 
   publish-standard:
     name: Publish pdf-worker
