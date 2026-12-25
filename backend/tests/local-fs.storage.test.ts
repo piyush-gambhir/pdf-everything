@@ -66,4 +66,30 @@ describe('local file retention', () => {
     const [, replacement] = await Promise.all([storage.delete(first.id), storage.put(input)]);
     expect((await storage.get(replacement.id))?.buffer).toEqual(input.buffer);
   });
+
+  it('batches expired cleanup across multiple shared references without removing active bytes', async () => {
+    const first = await storage.put(input);
+    const second = await storage.put(input);
+    const other = await storage.put({
+      ...input,
+      buffer: Buffer.from('distinct PDF bytes'),
+    });
+    vi.setSystemTime(new Date('2026-09-05T12:30:00Z'));
+    const active = await storage.put(input);
+
+    vi.setSystemTime(new Date(first.expiresAt));
+    expect(await storage.cleanupExpired()).toBe(3);
+    expect((await storage.get(active.id))?.buffer).toEqual(input.buffer);
+    await expect(access(join(root, other.sha256.slice(0, 2), other.sha256))).rejects.toMatchObject({
+      code: 'ENOENT',
+    });
+    await expect(access(join(root, first.sha256.slice(0, 2), first.sha256))).resolves.toBeUndefined();
+    expect(await storage.cleanupExpired()).toBe(0);
+  });
+
+  it('returns null when the backing file is missing on disk', async () => {
+    const file = await storage.put(input);
+    await rm(join(root, file.sha256.slice(0, 2), file.sha256));
+    expect(await storage.get(file.id)).toBeNull();
+  });
 });

@@ -57,8 +57,8 @@ export class FormsFillController {
     });
     const opts = parseOptions(body.options, FormsFillOptionsSchema);
     const { pdf, filled, missing } = await fillForm(buffers[0]!, opts);
-    res.setHeader('X-Filled-Fields', filled.join(','));
-    res.setHeader('X-Missing-Fields', missing.join(','));
+    res.setHeader('X-Filled-Fields', filled.map(encodeURIComponent).join(','));
+    res.setHeader('X-Missing-Fields', missing.map(encodeURIComponent).join(','));
     await respondWithPdf({
       res,
       buffer: pdf,

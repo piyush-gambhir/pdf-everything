@@ -130,19 +130,28 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
   async get(id: string): Promise<{ meta: FileMeta; buffer: Buffer } | null> {
     const row = this.activeRow(id);
     if (!row) return null;
-    const buffer = await readFile(join(this.rootDir, row.path));
-    return { meta: rowToMeta(row), buffer };
+    try {
+      const buffer = await readFile(join(this.rootDir, row.path));
+      return { meta: rowToMeta(row), buffer };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw error;
+    }
   }
 
   async delete(id: string): Promise<boolean> {
     return this.mutate(async () => {
-      const row = this.db.prepare<[string], FileRow>('SELECT * FROM files WHERE id = ?').get(id);
+      const row = this.db
+        .prepare<[string], Pick<FileRow, 'sha256' | 'path'>>(
+          'SELECT sha256, path FROM files WHERE id = ?',
+        )
+        .get(id);
       if (!row) return false;
       this.db.prepare('DELETE FROM files WHERE id = ?').run(id);
-      const others = this.db
-        .prepare<[string], { c: number }>('SELECT COUNT(*) as c FROM files WHERE sha256 = ?')
+      const remaining = this.db
+        .prepare<[string], { '1': number }>('SELECT 1 FROM files WHERE sha256 = ? LIMIT 1')
         .get(row.sha256);
-      if (!others || others.c === 0) {
+      if (!remaining) {
         try {
           await unlink(join(this.rootDir, row.path));
         } catch {}
@@ -152,12 +161,49 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
   }
 
   async cleanupExpired(): Promise<number> {
-    const now = new Date().toISOString();
-    const expired = this.db
-      .prepare<[string], FileRow>('SELECT * FROM files WHERE expires_at <= ?')
-      .all(now);
-    for (const row of expired) await this.delete(row.id);
-    return expired.length;
+    return this.mutate(async () => {
+      const now = new Date().toISOString();
+      const { deletedCount, orphanPaths } = this.db.transaction(() => {
+        const candidates = this.db
+          .prepare<[string], Pick<FileRow, 'sha256' | 'path'>>(
+            'SELECT DISTINCT sha256, path FROM files WHERE expires_at <= ?',
+          )
+          .all(now);
+        if (candidates.length === 0) {
+          return { deletedCount: 0, orphanPaths: [] as string[] };
+        }
+
+        const deleteResult = this.db.prepare('DELETE FROM files WHERE expires_at <= ?').run(now);
+
+        const stillReferenced = new Set<string>();
+        const chunkSize = 500;
+        for (let i = 0; i < candidates.length; i += chunkSize) {
+          const chunk = candidates.slice(i, i + chunkSize).map((row) => row.sha256);
+          const placeholders = chunk.map(() => '?').join(', ');
+          const rows = this.db
+            .prepare<string[], { sha256: string }>(
+              `SELECT DISTINCT sha256 FROM files WHERE sha256 IN (${placeholders})`,
+            )
+            .all(...chunk);
+          for (const row of rows) {
+            stillReferenced.add(row.sha256);
+          }
+        }
+
+        const orphans = candidates
+          .filter((row) => !stillReferenced.has(row.sha256))
+          .map((row) => row.path);
+        return { deletedCount: deleteResult.changes, orphanPaths: orphans };
+      })();
+
+      for (const relPath of orphanPaths) {
+        try {
+          await unlink(join(this.rootDir, relPath));
+        } catch {}
+      }
+
+      return deletedCount;
+    });
   }
 
   private mutate<T>(action: () => Promise<T>): Promise<T> {

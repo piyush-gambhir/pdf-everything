@@ -29,7 +29,7 @@ export async function renderMarkdownToPdf(
     throw new Error(`Unknown template "${templateName}". Valid templates: github, academic, rca.`);
   }
 
-  const bodyHtml = await marked(markdown, { async: true });
+  const bodyHtml = marked.parse(markdown, { async: false }) as string;
   const html = TEMPLATES[templateName](bodyHtml, options.title ?? 'Document');
   const { template: _template, title: _title, ...htmlOptions } = options;
 
