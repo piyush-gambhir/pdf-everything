@@ -13,7 +13,14 @@ async function bootstrap() {
   app.enableShutdownHooks();
   app.setGlobalPrefix('api');
   app.useGlobalFilters(new AllExceptionsFilter());
-  app.enableCors({ origin: true, credentials: true });
+  const allowedOrigins = process.env.CORS_ORIGIN?.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  app.enableCors(
+    allowedOrigins?.length
+      ? { origin: allowedOrigins, credentials: true }
+      : { origin: true, credentials: false },
+  );
 
   const config = new DocumentBuilder()
     .setTitle('pdf-everything API')
