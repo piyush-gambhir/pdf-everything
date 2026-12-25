@@ -29,8 +29,8 @@ export async function watermarkPdf(
       40,
     );
     page.drawText(opts.text, {
-      x: x + textWidth / 2,
-      y: y + textHeight / 2,
+      x,
+      y,
       size: opts.fontSize,
       font,
       color: rgb(0.5, 0.5, 0.5),

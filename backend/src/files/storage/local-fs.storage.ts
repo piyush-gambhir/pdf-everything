@@ -126,8 +126,13 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
   async get(id: string): Promise<{ meta: FileMeta; buffer: Buffer } | null> {
     const row = this.activeRow(id);
     if (!row) return null;
-    const buffer = await readFile(join(this.rootDir, row.path));
-    return { meta: rowToMeta(row), buffer };
+    try {
+      const buffer = await readFile(join(this.rootDir, row.path));
+      return { meta: rowToMeta(row), buffer };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw error;
+    }
   }
 
   async delete(id: string): Promise<boolean> {

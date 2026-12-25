@@ -86,4 +86,10 @@ describe('local file retention', () => {
     await expect(access(join(root, first.sha256.slice(0, 2), first.sha256))).resolves.toBeUndefined();
     expect(await storage.cleanupExpired()).toBe(0);
   });
+
+  it('returns null when the backing file is missing on disk', async () => {
+    const file = await storage.put(input);
+    await rm(join(root, file.sha256.slice(0, 2), file.sha256));
+    expect(await storage.get(file.id)).toBeNull();
+  });
 });

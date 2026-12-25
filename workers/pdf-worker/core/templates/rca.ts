@@ -42,7 +42,7 @@ export function rcaTemplate(bodyHtml: string, title: string): string {
     border-radius: 3px;
   }
   /* Eyebrow label above H1 */
-  h1::after {
+  h1::before {
     content: 'ROOT CAUSE ANALYSIS';
     display: block;
     font-size: 9pt;
@@ -50,8 +50,6 @@ export function rcaTemplate(bodyHtml: string, title: string): string {
     letter-spacing: 0.18em;
     color: #dc2626;
     margin-bottom: 0.35em;
-    margin-top: 0.6em;
-    order: -1;
   }
 
   /* ── H2: Section headings with auto counter ── */
