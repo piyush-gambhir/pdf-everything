@@ -50,6 +50,38 @@ describe('imagesToPdf', () => {
     expect((await PDFDocument.load(out)).getPageCount()).toBe(1);
   });
 
+  it('preserves PNG transparency with an SMask soft mask', async () => {
+    const png = await sharp({
+      create: { width: 80, height: 60, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 0.5 } },
+    })
+      .png()
+      .toBuffer();
+    const out = await imagesToPdf([png], {
+      pageSize: 'auto',
+      orientation: 'auto',
+      margin: 0,
+      fit: 'contain',
+    });
+    expect((await PDFDocument.load(out)).getPageCount()).toBe(1);
+    expect(out.toString('latin1')).toContain('/SMask');
+  });
+
+  it('handles grayscale png input', async () => {
+    const gray = await sharp({
+      create: { width: 64, height: 48, channels: 3, background: { r: 128, g: 128, b: 128 } },
+    })
+      .grayscale()
+      .png()
+      .toBuffer();
+    const out = await imagesToPdf([gray], {
+      pageSize: 'auto',
+      orientation: 'auto',
+      margin: 0,
+      fit: 'contain',
+    });
+    expect((await PDFDocument.load(out)).getPageCount()).toBe(1);
+  });
+
   it('throws on empty input', async () => {
     await expect(
       imagesToPdf([], {
