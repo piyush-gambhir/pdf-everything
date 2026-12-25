@@ -6,6 +6,8 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { SiteSidebar } from "@/components/site-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { Toaster } from "@/components/ui/sonner"
+import { HAS_SERVER } from "@/lib/api"
+import { DOCS_URL } from "@/lib/links"
 import { cn } from "@/lib/utils"
 
 const geist = Geist({
@@ -38,6 +40,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <SiteSidebar />
             <div className="flex min-w-0 flex-1 flex-col">
               <SiteHeader />
+              {HAS_SERVER ? null : (
+                <p className="border-b bg-muted px-4 py-3 text-sm sm:px-8">
+                  You can look around, but no PDF server is connected here and
+                  nothing is uploaded.{" "}
+                  <a
+                    href={`${DOCS_URL}quickstart/`}
+                    className="font-medium underline underline-offset-4"
+                  >
+                    Run your own to use the tools
+                  </a>
+                </p>
+              )}
               <main className="scroll-subtle flex-1 overflow-y-auto">
                 {children}
               </main>
