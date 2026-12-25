@@ -1,11 +1,15 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import type { Readable } from 'node:stream';
 import Database from 'better-sqlite3';
 import { Logger, type OnModuleInit, type OnModuleDestroy } from '@nestjs/common';
 import type { FileMeta } from '@pdf-everything/types';
-import type { StorageService } from './storage.service.js';
+import type { ByteRange, StorageService } from './storage.service.js';
+
+// Larger than the 64 KB default: fewer reads and writes per download, at most a few chunks in memory.
+const READ_CHUNK_BYTES = 512 * 1024;
 
 interface FileRow {
   id: string;
@@ -206,6 +210,28 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
     const result = this.mutation.then(action);
     this.mutation = result.catch(() => undefined);
     return result;
+  }
+
+  async read(id: string, range?: ByteRange): Promise<Readable | null> {
+    const row = this.activeRow(id);
+    if (!row) return null;
+    // Opened before returning, so a missing file is known before any response header is sent, and a
+    // delete during the download cannot cut it short.
+    const file = await open(join(this.rootDir, row.path)).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return null;
+      throw error;
+    });
+    if (!file) return null;
+    try {
+      const { size } = await file.stat();
+      if (size !== row.size) {
+        throw new Error(`Stored file ${id} has ${size} bytes, expected ${row.size}`);
+      }
+      return file.createReadStream({ ...range, highWaterMark: READ_CHUNK_BYTES });
+    } catch (error) {
+      await file.close();
+      throw error;
+    }
   }
 
   private activeRow(id: string): FileRow | undefined {
