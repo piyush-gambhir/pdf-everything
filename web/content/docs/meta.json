@@ -1,13 +1,15 @@
 {
-  "title": "Docs",
+  "title": "Documentation",
   "pages": [
+    "---Start here---",
     "index",
     "quickstart",
-    "api-reference",
     "tools",
-    "---Architecture---",
-    "architecture",
+    "---Reference---",
+    "api-reference",
     "configuration",
+    "---Run it yourself---",
+    "architecture",
     "workers",
     "deployment",
     "troubleshooting"

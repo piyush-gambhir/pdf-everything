@@ -1,88 +1,77 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
-import { Blocks, BookOpen, Moon, Sun } from "lucide-react"
+import { Menu, Moon, Sun, X } from "lucide-react"
 
-import { TOOLS } from "@/lib/tools/registry"
-import { CATEGORY_META } from "@/lib/tools/types"
-import { DOCS_URL } from "@/lib/links"
-import { cn } from "@/lib/utils"
+import { ToolNav } from "@/components/site-sidebar"
 import { Button } from "@/components/ui/button"
-
-function useRouteLabel() {
-  const pathname = usePathname()
-  const id = pathname.replace(/^\/+|\/+$/g, "") || null
-  const tool = id ? TOOLS.find((t) => t.id === id) : undefined
-
-  if (!tool) {
-    return { section: null as string | null, title: id ?? "All tools" }
-  }
-
-  const meta = CATEGORY_META[tool.category as keyof typeof CATEGORY_META]
-  return { section: meta?.label ?? null, title: tool.title }
-}
-
-function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme()
-
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      aria-label="Toggle theme"
-      title="Toggle theme (d)"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="text-muted-foreground"
-    >
-      <Moon className="size-4 dark:hidden" />
-      <Sun className="hidden size-4 dark:block" />
-    </Button>
-  )
-}
+import { Wordmark } from "@/components/wordmark"
+import { DOCS_URL } from "@/lib/links"
+import { TOOLS } from "@/lib/tools/registry"
 
 export function SiteHeader() {
-  const { section, title } = useRouteLabel()
+  const [open, setOpen] = useState(false)
+  const { resolvedTheme, setTheme } = useTheme()
+  const id = usePathname().replace(/^\/+|\/+$/g, "")
+  const tool = TOOLS.find((item) => item.id === id)
 
   return (
-    <header className="sticky top-0 z-20 shrink-0 bg-muted/40 backdrop-blur-md">
-      <div className="flex h-11 items-center gap-3 px-4 sm:px-5 lg:px-6">
-        <Link href="/" className="mr-1 flex items-center gap-2 md:hidden">
-          <span className="grid size-7 place-items-center rounded-md bg-accent text-accent-foreground">
-            <Blocks className="size-4" />
-          </span>
-          <span className="ui-heading hidden font-semibold sm:block">
-            pdf-everything
-          </span>
+    <>
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b px-4 sm:px-8">
+        <Link href="/" className="flex rounded-md md:hidden">
+          <Wordmark />
         </Link>
-        <div className="flex min-w-0 items-center gap-2.5">
-          <h1 className="ui-heading truncate font-semibold tracking-[-0.01em]">
-            {title}
-          </h1>
-          {section ? (
-            <span className="ui-micro hidden shrink-0 rounded bg-brand-soft px-1.5 py-0.5 font-semibold tracking-[0.08em] text-accent uppercase sm:inline">
-              {section}
-            </span>
-          ) : null}
-        </div>
+        <p className="ui-body hidden text-muted-foreground md:block">
+          {tool ? (
+            <>
+              <Link href="/" className="hover:text-foreground">
+                All tools
+              </Link>
+              <span className="mx-2 text-subtle-foreground">/</span>
+              <span className="text-foreground">{tool.title}</span>
+            </>
+          ) : (
+            "Console"
+          )}
+        </p>
 
         <div className="ml-auto flex items-center gap-1">
-          <a
-            href={DOCS_URL}
-            className={cn(
-              "ui-caption flex h-7 items-center gap-1.5 rounded-md bg-background px-2 font-medium text-muted-foreground shadow-xs",
-              "transition-colors hover:bg-muted hover:text-foreground",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            )}
+          <Button asChild variant="ghost">
+            <a href={DOCS_URL}>Docs</a>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Toggle theme"
+            onClick={() =>
+              setTheme(resolvedTheme === "dark" ? "light" : "dark")
+            }
           >
-            <BookOpen className="size-3.5" />
-            API docs
-          </a>
-          <ThemeToggle />
+            <Moon className="size-4 dark:hidden" />
+            <Sun className="hidden size-4 dark:block" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label={open ? "Close tools" : "Open tools"}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </Button>
         </div>
-      </div>
-    </header>
+      </header>
+      {open && (
+        <div className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-background pt-3 md:hidden">
+          <ToolNav onNavigate={() => setOpen(false)} />
+        </div>
+      )}
+    </>
   )
 }

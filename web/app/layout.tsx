@@ -3,10 +3,12 @@ import type { ReactNode } from 'react';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { RootProvider } from 'fumadocs-ui/provider/next';
 
+import SearchDialog from '@/components/search-dialog';
+
 import './global.css';
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono' });
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://projects.piyushgambhir.com'),
@@ -52,7 +54,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${geist.variable} ${geistMono.variable} font-sans antialiased`}
     >
       <body className="flex min-h-svh flex-col">
-        <RootProvider>{children}</RootProvider>
+        <RootProvider search={{ SearchDialog }}>
+          {children}
+        </RootProvider>
       </body>
     </html>
   );

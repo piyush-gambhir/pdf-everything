@@ -8,13 +8,16 @@ import { SiteHeader } from "@/components/site-header"
 import { Toaster } from "@/components/ui/sonner"
 import { cn } from "@/lib/utils"
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-sans",
+})
 const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
 export const metadata = {
   title: "pdf-everything",
   description:
-    "Every PDF tool, in one place. Same APIs FE and external clients use.",
+    "Nineteen PDF tools in the browser, running on the same API your code can call.",
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

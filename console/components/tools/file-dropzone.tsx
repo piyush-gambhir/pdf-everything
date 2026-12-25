@@ -109,19 +109,21 @@ export function FileDropzone({
           }
         }}
         className={cn(
-          "group flex cursor-pointer flex-col items-center justify-center rounded-xl px-6 text-center",
+          "group flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-6 text-center",
           "transition-colors duration-150",
-          files.length > 0 ? "py-5" : "py-8",
+          files.length > 0 ? "py-6" : "py-20",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          isDragging ? "bg-brand-soft" : "bg-surface-2 hover:bg-brand-soft/35"
+          isDragging
+            ? "border-brand bg-brand-soft"
+            : "border-border-strong bg-surface-1 hover:border-brand"
         )}
       >
         <span
           className={cn(
-            "mb-2.5 grid size-9 place-items-center rounded-lg transition-colors",
+            "mb-3 grid size-11 place-items-center rounded-lg border transition-colors",
             isDragging
               ? "bg-accent text-accent-foreground"
-              : "bg-background text-muted-foreground group-hover:text-accent"
+              : "bg-surface-2 text-muted-foreground group-hover:text-accent"
           )}
         >
           <UploadCloud className="size-4.5" />
@@ -165,10 +167,10 @@ export function FileDropzone({
       )}
 
       {files.length > 0 && (
-        <div className="overflow-hidden rounded-xl bg-surface-1 p-1">
-          <div className="flex items-center justify-between px-2 py-1.5">
-            <p className="ui-micro font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-              Queue · {files.length} {files.length === 1 ? "file" : "files"}
+        <div className="overflow-hidden rounded-xl border bg-surface-2">
+          <div className="flex items-center justify-between border-b px-4 py-2.5">
+            <p className="ui-caption font-medium">
+              {files.length} {files.length === 1 ? "file" : "files"}
             </p>
             {multiple && files.length < maxFiles && (
               <Button
@@ -183,11 +185,11 @@ export function FileDropzone({
               </Button>
             )}
           </div>
-          <ul className="space-y-1">
+          <ul className="divide-y">
             {files.map((f, i) => (
               <li
                 key={`${f.name}-${i}`}
-                className="flex items-center gap-3 rounded-lg bg-background px-3 py-2.5"
+                className="flex items-center gap-3 px-4 py-3"
               >
                 <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-1 text-muted-foreground">
                   <FileText className="size-3.5" />
