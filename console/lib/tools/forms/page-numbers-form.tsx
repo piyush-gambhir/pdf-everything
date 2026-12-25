@@ -109,7 +109,13 @@ export function PageNumberOptionsForm({
             max={200}
             value={value.margin}
             onChange={(e) =>
-              onChange({ ...value, margin: Number(e.target.value) || 28 })
+              onChange({
+                ...value,
+                margin:
+                  e.target.value === ''
+                    ? 28
+                    : Math.max(0, Number(e.target.value)),
+              })
             }
           />
         </div>
