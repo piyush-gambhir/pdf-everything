@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { ZodError } from 'zod';
 import { PdfCoreError } from '../core/shared/errors.js';
@@ -66,11 +66,15 @@ function decodeRequest(value: unknown): { files: Buffer[]; options: unknown } {
 
 function isAuthorized(req: IncomingMessage, token: string | null): boolean {
   if (!token) return true;
-  const provided = req.headers.authorization?.trim() ?? '';
-  const expected = `Bearer ${token}`;
-  const providedDigest = createHash('sha256').update(provided, 'utf8').digest();
-  const expectedDigest = createHash('sha256').update(expected, 'utf8').digest();
-  return timingSafeEqual(providedDigest, expectedDigest);
+  const provided = Buffer.from(req.headers.authorization?.trim() ?? '', 'utf8');
+  const expected = Buffer.from(`Bearer ${token}`, 'utf8');
+  const maxLen = Math.max(provided.length, expected.length, 1);
+  const paddedProvided = Buffer.alloc(maxLen);
+  const paddedExpected = Buffer.alloc(maxLen);
+  provided.copy(paddedProvided);
+  expected.copy(paddedExpected);
+  const equal = timingSafeEqual(paddedProvided, paddedExpected);
+  return equal && provided.length === expected.length;
 }
 
 function sendError(res: ServerResponse, error: unknown): void {
