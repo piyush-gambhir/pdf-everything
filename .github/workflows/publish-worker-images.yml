@@ -40,163 +40,127 @@ jobs:
   publish-gateway:
     name: Publish Nest API gateway
     needs: verify
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
-
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
-
-      - name: Log in to GHCR
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
-        with:
-          registry: ghcr.io
+    uses: docker/github-builder/.github/workflows/build.yml@484676bccc2a2e573625b1b506d935e1224ee334 # v1.21.0
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      output: image
+      push: true
+      distribute: true
+      setup-qemu: false
+      runner: |
+        default=ubuntu-24.04
+        linux/arm64=ubuntu-24.04-arm
+      context: .
+      file: backend/Dockerfile
+      platforms: linux/amd64,linux/arm64
+      artifact-name: image-pdf-everything-api
+      job-name-prefix: pdf-everything-api
+      meta-images: ghcr.io/${{ github.repository_owner }}/pdf-everything-api
+      meta-tags: |
+        type=sha,prefix=sha-,format=long
+        type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
+        type=raw,value=latest,enable=${{ github.ref_name == 'main' }}
+        type=match,pattern=workers-v(.*),group=1
+      meta-labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      set-meta-labels: true
+      sbom: true
+      cache: true
+      cache-scope: pdf-everything-api
+      cache-mode: max
+      build-args: |
+        TURBO_TEAMID=${{ vars.TURBO_TEAM }}
+    secrets:
+      registry-auths: |
+        - registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate image metadata
-        id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302
-        with:
-          images: ${{ env.API_IMAGE_NAME }}
-          tags: |
-            type=sha,prefix=sha-,format=long
-            type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
-            type=raw,value=latest,enable=${{ github.ref_name == 'main' }}
-            type=match,pattern=workers-v(.*),group=1
-
-      - name: Build and publish
-        id: publish
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
-        with:
-          context: .
-          file: backend/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=pdf-everything-api
-          cache-to: type=gha,mode=max,scope=pdf-everything-api
-          build-args: |
-            TURBO_TEAMID=${{ vars.TURBO_TEAM || secrets.TURBO_TEAM }}
-          secrets: |
-            "turbo_token=${{ secrets.TURBO_TOKEN }}"
-
-      - name: Attest image
-        uses: actions/attest@v4
-        with:
-          subject-name: ${{ env.API_IMAGE_NAME }}
-          subject-digest: ${{ steps.publish.outputs.digest }}
-          push-to-registry: true
+      build-secrets: |
+        turbo_token=${{ secrets.TURBO_TOKEN }}
 
   publish-core:
     name: Publish pdf-core-worker
     needs: verify
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
-
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
-
-      - name: Log in to GHCR
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
-        with:
-          registry: ghcr.io
+    uses: docker/github-builder/.github/workflows/build.yml@484676bccc2a2e573625b1b506d935e1224ee334 # v1.21.0
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      output: image
+      push: true
+      distribute: true
+      setup-qemu: false
+      runner: |
+        default=ubuntu-24.04
+        linux/arm64=ubuntu-24.04-arm
+      context: .
+      file: workers/pdf-core-worker/Dockerfile
+      platforms: linux/amd64,linux/arm64
+      artifact-name: image-pdf-core-worker
+      job-name-prefix: pdf-core-worker
+      meta-images: ghcr.io/${{ github.repository_owner }}/pdf-everything-pdf-core-worker
+      meta-tags: |
+        type=sha,prefix=sha-,format=long
+        type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
+        type=raw,value=latest,enable=${{ github.ref_name == 'main' }}
+        type=match,pattern=workers-v(.*),group=1
+      meta-labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      set-meta-labels: true
+      sbom: true
+      cache: true
+      cache-scope: pdf-core-worker
+      cache-mode: max
+      build-args: |
+        TURBO_TEAMID=${{ vars.TURBO_TEAM }}
+    secrets:
+      registry-auths: |
+        - registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate image metadata
-        id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302
-        with:
-          images: ${{ env.CORE_IMAGE_NAME }}
-          tags: |
-            type=sha,prefix=sha-,format=long
-            type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
-            type=raw,value=latest,enable=${{ github.ref_name == 'main' }}
-            type=match,pattern=workers-v(.*),group=1
-
-      - name: Build and publish
-        id: publish
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
-        with:
-          context: .
-          file: workers/pdf-core-worker/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=pdf-core-worker
-          cache-to: type=gha,mode=max,scope=pdf-core-worker
-          build-args: |
-            TURBO_TEAMID=${{ vars.TURBO_TEAM || secrets.TURBO_TEAM }}
-          secrets: |
-            "turbo_token=${{ secrets.TURBO_TOKEN }}"
-
-      - name: Attest image
-        uses: actions/attest@v4
-        with:
-          subject-name: ${{ env.CORE_IMAGE_NAME }}
-          subject-digest: ${{ steps.publish.outputs.digest }}
-          push-to-registry: true
+      build-secrets: |
+        turbo_token=${{ secrets.TURBO_TOKEN }}
 
   publish-standard:
     name: Publish pdf-worker
     needs: verify
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
-
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
-
-      - name: Log in to GHCR
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
-        with:
-          registry: ghcr.io
+    uses: docker/github-builder/.github/workflows/build.yml@484676bccc2a2e573625b1b506d935e1224ee334 # v1.21.0
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      output: image
+      push: true
+      distribute: true
+      setup-qemu: false
+      runner: |
+        default=ubuntu-24.04
+        linux/arm64=ubuntu-24.04-arm
+      context: workers/pdf-worker
+      file: workers/pdf-worker/deploy/docker/Dockerfile
+      platforms: linux/amd64,linux/arm64
+      artifact-name: image-pdf-worker-standard
+      job-name-prefix: pdf-worker-standard
+      meta-images: ghcr.io/${{ github.repository_owner }}/pdf-everything-pdf-worker
+      meta-tags: |
+        type=sha,prefix=sha-,format=long
+        type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
+        type=raw,value=latest,enable=${{ github.ref_name == 'main' }}
+        type=match,pattern=workers-v(.*),group=1
+      meta-labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      set-meta-labels: true
+      sbom: true
+      cache: true
+      cache-scope: pdf-worker-standard
+      cache-mode: max
+    secrets:
+      registry-auths: |
+        - registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate image metadata
-        id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302
-        with:
-          images: ${{ env.IMAGE_NAME }}
-          tags: |
-            type=sha,prefix=sha-,format=long
-            type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
-            type=raw,value=latest,enable=${{ github.ref_name == 'main' }}
-            type=match,pattern=workers-v(.*),group=1
-
-      - name: Build and publish
-        id: publish
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
-        with:
-          context: workers/pdf-worker
-          file: workers/pdf-worker/deploy/docker/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=pdf-worker-standard
-          cache-to: type=gha,mode=max,scope=pdf-worker-standard
-
-      - name: Attest image
-        uses: actions/attest@v4
-        with:
-          subject-name: ${{ env.IMAGE_NAME }}
-          subject-digest: ${{ steps.publish.outputs.digest }}
-          push-to-registry: true
 
   publish-lambda:
     if: vars.PUBLISH_PDF_LAMBDA == 'true'
@@ -232,7 +196,7 @@ jobs:
 
       - name: Authenticate AWS public registry pulls
         if: vars.AWS_PUBLIC_ECR_ROLE_ARN != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_PUBLIC_ECR_ROLE_ARN }}
           aws-region: us-east-1
@@ -249,8 +213,6 @@ jobs:
         with:
           context: workers/pdf-worker
           file: workers/pdf-worker/deploy/lambda/Dockerfile
-
-
           platforms: linux/amd64,linux/arm64
           provenance: false
           push: true
