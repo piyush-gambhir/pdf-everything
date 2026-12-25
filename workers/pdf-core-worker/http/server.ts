@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { ZodError } from 'zod';
 import { PdfCoreError } from '../core/shared/errors.js';
@@ -64,7 +65,16 @@ function decodeRequest(value: unknown): { files: Buffer[]; options: unknown } {
 }
 
 function isAuthorized(req: IncomingMessage, token: string | null): boolean {
-  return !token || req.headers.authorization?.trim() === `Bearer ${token}`;
+  if (!token) return true;
+  const provided = Buffer.from(req.headers.authorization?.trim() ?? '', 'utf8');
+  const expected = Buffer.from(`Bearer ${token}`, 'utf8');
+  const maxLen = Math.max(provided.length, expected.length, 1);
+  const paddedProvided = Buffer.alloc(maxLen);
+  const paddedExpected = Buffer.alloc(maxLen);
+  provided.copy(paddedProvided);
+  expected.copy(paddedExpected);
+  const equal = timingSafeEqual(paddedProvided, paddedExpected);
+  return equal && provided.length === expected.length;
 }
 
 function sendError(res: ServerResponse, error: unknown): void {

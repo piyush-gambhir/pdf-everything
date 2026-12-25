@@ -1,19 +1,27 @@
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { InvalidPdfError } from '../shared/errors.js';
 
 export interface ExtractTextOptions {
   preserveBlankLines?: boolean;
 }
 
+type PdfjsModule = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
+let pdfjsPromise: Promise<PdfjsModule> | undefined;
+function loadPdfjs(): Promise<PdfjsModule> {
+  pdfjsPromise ??= import('pdfjs-dist/legacy/build/pdf.mjs');
+  return pdfjsPromise;
+}
+
 export async function extractText(
   input: Buffer | Uint8Array,
   opts: ExtractTextOptions = {},
 ): Promise<{ text: string; pageCount: number }> {
+  const { getDocument } = await loadPdfjs();
   const data = new Uint8Array(input);
 
   const task = getDocument({
     data,
     useSystemFonts: true,
+    disableFontFace: true,
   });
 
   let doc;

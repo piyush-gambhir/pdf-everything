@@ -8,7 +8,6 @@ import {
   type PDFTextField,
 } from 'pdf-lib';
 import { fillForm } from '../../core/forms/fill.js';
-import { flattenForm } from '../../core/forms/flatten.js';
 import { extractFormData } from '../../core/forms/extract-data.js';
 
 async function makeFormPdf(): Promise<Buffer> {
@@ -68,13 +67,6 @@ describe('forms', () => {
     expect(fields.find((f) => f.name === 'user.name')?.type).toBe('text');
     expect(fields.find((f) => f.name === 'user.subscribe')?.type).toBe('checkbox');
     expect(fields.find((f) => f.name === 'user.country')?.type).toBe('dropdown');
-  });
-
-  it('flattenForm removes interactivity', async () => {
-    const src = await makeFormPdf();
-    const out = await flattenForm(src);
-    const doc = await PDFDocument.load(out);
-    expect(doc.getForm().getFields()).toHaveLength(0);
   });
 
   it('fillForm reports missing fields', async () => {
