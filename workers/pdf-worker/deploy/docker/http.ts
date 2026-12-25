@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import {
   RenderLimitError,
-  countPdfPages,
+  getCachedPdfPageCount,
   prepareBrowser,
   renderHtmlToPdf,
   resolveChromiumPath,
@@ -122,7 +122,7 @@ function send(res: ServerResponse, reply: Reply): void {
     'Content-Type': 'application/pdf',
     'Content-Length': reply.pdf.length,
     'Cache-Control': 'no-store',
-    'X-PDF-Page-Count': String(countPdfPages(reply.pdf)),
+    'X-PDF-Page-Count': String(getCachedPdfPageCount(reply.pdf)),
   });
   res.end(reply.pdf);
 }

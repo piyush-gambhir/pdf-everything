@@ -11,5 +11,5 @@ export async function loadPdf(input: Buffer | Uint8Array): Promise<PDFDocument> 
 
 export async function savePdf(doc: PDFDocument): Promise<Buffer> {
   const bytes = await doc.save();
-  return Buffer.from(bytes);
+  return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 }
