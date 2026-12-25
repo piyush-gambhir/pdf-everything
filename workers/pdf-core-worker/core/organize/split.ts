@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { parsePageRange, type SplitOptions } from '@pdf-everything/types';
+import { createPageCopier } from '../shared/copy-pages.js';
 import { loadPdf, savePdf } from '../shared/load.js';
 
 export async function splitPdf(input: Buffer | Uint8Array, opts: SplitOptions): Promise<Buffer[]> {
@@ -11,12 +12,15 @@ export async function splitPdf(input: Buffer | Uint8Array, opts: SplitOptions): 
       ? Array.from({ length: total }, (_, i) => [i + 1])
       : opts.ranges.map((r) => parsePageRange(r, total));
 
+  const copyPages = createPageCopier(src);
   const results: Buffer[] = [];
   for (const pages of segments) {
     if (pages.length === 0) continue;
     const out = await PDFDocument.create();
-    const indices = pages.map((p) => p - 1);
-    const copied = await out.copyPages(src, indices);
+    const copied = copyPages(
+      out,
+      pages.map((p) => p - 1),
+    );
     for (const page of copied) out.addPage(page);
     results.push(await savePdf(out));
   }
