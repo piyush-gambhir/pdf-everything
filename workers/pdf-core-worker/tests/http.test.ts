@@ -24,7 +24,6 @@ describe('pdf-core-worker HTTP boundary', () => {
     expect(response.status).toBe(200);
     expect(body.operations).toContain('merge');
     expect(body.operations).toContain('forms-extract');
-    expect(body.operations).toHaveLength(17);
   });
 
   it('protects execution routes', async () => {

@@ -104,46 +104,82 @@ export function resolveChromiumPath(): string | null {
   return null;
 }
 
+const countedPdfPages = new WeakMap<Buffer, number>();
+
+export function getCachedPdfPageCount(pdf: Buffer): number {
+  const cached = countedPdfPages.get(pdf);
+  if (cached !== undefined) return cached;
+  const pages = countPdfPages(pdf);
+  countedPdfPages.set(pdf, pages);
+  return pages;
+}
+
+const ENDSTREAM_BYTES = Buffer.from('endstream');
+const STREAM_BYTES = Buffer.from('stream');
+const TYPE_BYTES = Buffer.from('/Type');
+const OBJ_BYTES = Buffer.from(' obj');
+const PAGE_TYPE_RE = /^\/Page(?![A-Za-z0-9#])/;
+const LENGTH_RE = /\/Length\s+(\d+)(?!\d)(?!\s+\d+\s+R)/;
+
+function isAsciiLetter(byte: number | undefined): boolean {
+  return byte !== undefined && ((byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122));
+}
+
 export function countPdfPages(pdf: Buffer): number {
-  const text = pdf.toString('latin1');
-  const isLetter = (char: string | undefined) => char !== undefined && /[A-Za-z]/.test(char);
+  const len = pdf.length;
   let pages = 0;
   let i = 0;
-  while (i < text.length) {
-    const char = text[i];
-    if (char === '%') {
-      while (i < text.length && text[i] !== '\n' && text[i] !== '\r') i++;
-    } else if (char === '(') {
+  while (i < len) {
+    const b = pdf[i];
+    if (b === 37 /* % */) {
+      while (i < len && pdf[i] !== 10 && pdf[i] !== 13) i++;
+    } else if (b === 40 /* ( */) {
       let depth = 1;
       i++;
-      while (i < text.length && depth > 0) {
-        if (text[i] === '\\') i++;
-        else if (text[i] === '(') depth++;
-        else if (text[i] === ')') depth--;
+      while (i < len && depth > 0) {
+        const c = pdf[i];
+        if (c === 92 /* \ */) i++;
+        else if (c === 40) depth++;
+        else if (c === 41) depth--;
         i++;
       }
-    } else if (char === '<' && text[i + 1] === '<') {
+    } else if (b === 60 /* < */ && pdf[i + 1] === 60) {
       i += 2;
-    } else if (char === '<') {
-      const end = text.indexOf('>', i);
-      i = end === -1 ? text.length : end + 1;
+    } else if (b === 60 /* < */) {
+      const end = pdf.indexOf(62 /* > */, i);
+      i = end === -1 ? len : end + 1;
     } else if (
-      text.startsWith('stream', i) &&
-      !isLetter(text[i - 1]) &&
-      (text[i + 6] === '\r' || text[i + 6] === '\n')
+      b === 115 /* s */ &&
+      i + 6 < len &&
+      !isAsciiLetter(pdf[i - 1]) &&
+      (pdf[i + 6] === 13 || pdf[i + 6] === 10) &&
+      pdf.compare(STREAM_BYTES, 0, 6, i, i + 6) === 0
     ) {
-      const dictionary = text.slice(text.lastIndexOf(' obj', i), i);
-      const length = /\/Length\s+(\d+)(?!\d)(?!\s+\d+\s+R)/.exec(dictionary);
-      const bodyStart = i + 6 + (text[i + 6] === '\r' && text[i + 7] === '\n' ? 2 : 1);
+      const objStart = pdf.lastIndexOf(OBJ_BYTES, i);
+      const dict = pdf.toString('latin1', objStart === -1 ? 0 : objStart, i);
+      const length = LENGTH_RE.exec(dict);
+      const bodyStart = i + 6 + (pdf[i + 6] === 13 && pdf[i + 7] === 10 ? 2 : 1);
       if (length) {
         i = bodyStart + Number(length[1]);
       } else {
-        const end = text.indexOf('endstream', bodyStart);
-        i = end === -1 ? text.length : end + 'endstream'.length;
+        const end = pdf.indexOf(ENDSTREAM_BYTES, bodyStart);
+        i = end === -1 ? len : end + ENDSTREAM_BYTES.length;
       }
-    } else if (text.startsWith('/Type', i)) {
-      if (/^\/Type\s*\/Page(?![A-Za-z0-9#])/.test(text.slice(i, i + 24))) pages++;
-      i += '/Type'.length;
+    } else if (b === 47 /* / */ && i + 5 <= len && pdf.compare(TYPE_BYTES, 0, 5, i, i + 5) === 0) {
+      let j = i + 5;
+      while (
+        j < len &&
+        (pdf[j] === 32 ||
+          pdf[j] === 9 ||
+          pdf[j] === 10 ||
+          pdf[j] === 13 ||
+          pdf[j] === 12 ||
+          pdf[j] === 0)
+      ) {
+        j++;
+      }
+      if (PAGE_TYPE_RE.test(pdf.toString('latin1', j, Math.min(len, j + 16)))) pages++;
+      i += 5;
     } else {
       i++;
     }
@@ -396,7 +432,7 @@ export async function renderHtmlToPdf(
     );
 
     step('validate');
-    const pages = countPdfPages(pdf);
+    const pages = getCachedPdfPageCount(pdf);
     if (!finished) Object.assign(timings, { pages, bytes: pdf.length });
     if (pages > limits.maxPages) {
       throw new RenderLimitError(

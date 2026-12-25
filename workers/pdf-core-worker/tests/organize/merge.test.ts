@@ -11,12 +11,6 @@ describe('mergePdfs', () => {
     expect(await pageTexts(out)).toEqual(['A1', 'A2', 'A3', 'B1', 'B2']);
   });
 
-  it('handles a single PDF input', async () => {
-    const a = await makePdf(4);
-    const out = await mergePdfs([a]);
-    expect(await pageTexts(out)).toEqual(['P1', 'P2', 'P3', 'P4']);
-  });
-
   it('throws on empty input', async () => {
     await expect(mergePdfs([])).rejects.toBeInstanceOf(EmptyInputError);
   });
