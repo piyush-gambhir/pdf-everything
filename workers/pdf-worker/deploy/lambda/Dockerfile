@@ -1,25 +1,31 @@
 
+# syntax=docker/dockerfile:1
+
 ARG NODE_IMAGE=node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 ARG CHROMIUM_VERSION=159.0.8154.58-r0
 ARG LAMBDA_ADAPTER_IMAGE=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0@sha256:17cfd08eff1dfea3f6a9a1e9c65fdac80aa4919b6085e746615530f43f57d2f1
 
 FROM ${LAMBDA_ADAPTER_IMAGE} AS lambda-adapter
 
-FROM ${NODE_IMAGE} AS build
+FROM ${NODE_IMAGE} AS base
 WORKDIR /app
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME/bin:$PNPM_HOME:$PATH
 RUN npm install --global --allow-scripts=pnpm pnpm@12.30.1
+
+FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+  pnpm install --frozen-lockfile
 COPY tsconfig.json ./
 COPY core ./core
 COPY deploy/docker ./deploy/docker
 RUN pnpm run build
 
-FROM ${NODE_IMAGE} AS prod-deps
-WORKDIR /app
-RUN npm install --global --allow-scripts=pnpm pnpm@12.30.1
+FROM base AS prod-deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --prod --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+  pnpm install --prod --frozen-lockfile
 
 FROM ${NODE_IMAGE} AS runner
 ARG CHROMIUM_VERSION
