@@ -29,7 +29,6 @@ export const CATEGORY_META: Record<
 export interface OptionsFormProps<TOptions> {
   value: TOptions
   onChange: (next: TOptions) => void
-  fileNames: string[]
 }
 
 export interface ToolDefinition<TOptions> {
