@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { countPdfPages } from '../../core/html.js';
-import {
-  TEMPLATE_NAMES,
-  TEMPLATES,
-  isTemplateName,
-} from '../../core/templates/index.js';
+import { TEMPLATE_NAMES, TEMPLATES, isTemplateName } from '../../core/templates/index.js';
 
 describe('Markdown template registry', () => {
   it('rejects unknown template names', () => {
