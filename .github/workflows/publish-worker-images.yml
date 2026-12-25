@@ -58,7 +58,7 @@ jobs:
       platforms: linux/amd64,linux/arm64
       artifact-name: image-pdf-everything-api
       job-name-prefix: pdf-everything-api
-      meta-images: ${{ env.API_IMAGE_NAME }}
+      meta-images: ghcr.io/${{ github.repository_owner }}/pdf-everything-api
       meta-tags: |
         type=sha,prefix=sha-,format=long
         type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
@@ -71,7 +71,7 @@ jobs:
       cache-scope: pdf-everything-api
       cache-mode: max
       build-args: |
-        TURBO_TEAMID=${{ vars.TURBO_TEAM || secrets.TURBO_TEAM }}
+        TURBO_TEAMID=${{ vars.TURBO_TEAM }}
     secrets:
       registry-auths: |
         - registry: ghcr.io
@@ -101,7 +101,7 @@ jobs:
       platforms: linux/amd64,linux/arm64
       artifact-name: image-pdf-core-worker
       job-name-prefix: pdf-core-worker
-      meta-images: ${{ env.CORE_IMAGE_NAME }}
+      meta-images: ghcr.io/${{ github.repository_owner }}/pdf-everything-pdf-core-worker
       meta-tags: |
         type=sha,prefix=sha-,format=long
         type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
@@ -114,7 +114,7 @@ jobs:
       cache-scope: pdf-core-worker
       cache-mode: max
       build-args: |
-        TURBO_TEAMID=${{ vars.TURBO_TEAM || secrets.TURBO_TEAM }}
+        TURBO_TEAMID=${{ vars.TURBO_TEAM }}
     secrets:
       registry-auths: |
         - registry: ghcr.io
@@ -144,7 +144,7 @@ jobs:
       platforms: linux/amd64,linux/arm64
       artifact-name: image-pdf-worker-standard
       job-name-prefix: pdf-worker-standard
-      meta-images: ${{ env.IMAGE_NAME }}
+      meta-images: ghcr.io/${{ github.repository_owner }}/pdf-everything-pdf-worker
       meta-tags: |
         type=sha,prefix=sha-,format=long
         type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
