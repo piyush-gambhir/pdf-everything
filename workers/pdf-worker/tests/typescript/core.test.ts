@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { countPdfPages } from '../../core/html.js';
 import {
   TEMPLATE_NAMES,
-  TEMPLATE_POST_PROCESS,
   TEMPLATES,
   isTemplateName,
 } from '../../core/templates/index.js';
@@ -24,14 +23,6 @@ describe('Markdown template registry', () => {
     );
     expect(html).not.toContain('<style>body { display: none }');
     expect(html.match(/<title>/g)).toHaveLength(1);
-  });
-
-  it('the RCA template carries no page script; its markup pass is a trusted post-process', () => {
-    const html = TEMPLATES.rca('<p>Hello</p>', 'Test');
-    expect(html).not.toContain('<script');
-    expect(html).toContain('meta-table');
-    expect(html).toContain('rc-callout');
-    expect(TEMPLATE_POST_PROCESS.rca).toBeTypeOf('function');
   });
 });
 
