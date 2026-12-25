@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 FROM --platform=$BUILDPLATFORM node:26.15.1-bookworm-slim AS prepare
 RUN npm install --global --allow-scripts=pnpm pnpm@12.30.1
 ENV PNPM_HOME=/pnpm
@@ -17,7 +19,8 @@ ENV PATH=$PNPM_HOME/bin:$PNPM_HOME:$PATH
 
 FROM base AS deps
 COPY --from=prepare /app/out/json/ ./
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+  pnpm install --frozen-lockfile
 
 FROM deps AS build
 COPY tsconfig.base.json ./
