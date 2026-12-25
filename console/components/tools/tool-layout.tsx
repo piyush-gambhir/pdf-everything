@@ -2,16 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
-  ArrowRight,
-  Check,
   CheckCircle2,
   Download,
   FileText,
-  FileUp,
   Loader2,
-  LockKeyhole,
   RotateCcw,
-  Settings2,
 } from "lucide-react"
 import { toast } from "sonner"
 import type { FileMeta } from "@pdf-everything/types"
@@ -25,8 +20,6 @@ import {
 } from "@/lib/api"
 import { formatBytes } from "@/lib/format"
 import { getTool } from "@/lib/tools/registry"
-import { CATEGORY_META } from "@/lib/tools/types"
-import type { AnyToolDefinition } from "@/lib/tools/types"
 import { Button } from "@/components/ui/button"
 import { FileDropzone } from "./file-dropzone"
 
@@ -143,108 +136,37 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
     }
   }
 
-  const formatHint = !requiresFiles
-    ? "Text"
-    : tool.acceptExtensions.length
-      ? tool.acceptExtensions
-          .map((e) => e.replace(/^\./, "").toUpperCase())
-          .join(", ")
-      : "PDF"
-  const limitHint = !requiresFiles
-    ? "No file upload"
-    : tool.multiple
-      ? `Up to ${tool.maxFiles} files`
-      : "One file at a time"
   const ToolIcon = tool.Icon
-  const category = CATEGORY_META[tool.category]
-  const inputReady = !requiresFiles || files.length >= tool.minFiles
-  const configureReady = inputReady
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 py-4 sm:px-5 lg:px-6 lg:py-5">
-      <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-accent">
-            <ToolIcon className="size-4" strokeWidth={1.8} />
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="ui-micro font-semibold tracking-[0.08em] text-accent uppercase">
-                {category.label}
-              </span>
-              <span className="size-1 rounded-full bg-muted-foreground/35" />
-              <code className="ui-micro font-mono text-subtle-foreground">
-                {tool.endpoint}
-              </code>
-            </div>
-            <h2 className="ui-title mt-0.5 font-semibold tracking-[-0.02em]">
-              {tool.title}
-            </h2>
-            <p className="ui-body mt-0.5 max-w-2xl text-muted-foreground">
-              {tool.description}
-            </p>
-          </div>
-        </div>
-        <div className="ui-micro flex shrink-0 items-center gap-1.5 rounded-md bg-success-soft px-2 py-1 font-medium text-success">
-          <LockKeyhole className="size-3" />
-          Processed by your workers
-        </div>
-      </section>
-
-      <div className="mt-4 rounded-lg bg-surface-1 px-3 py-2.5">
-        <div className="flex items-center">
-          {requiresFiles && (
-            <>
-              <WorkflowStep
-                number={1}
-                label={tool.multiple ? "Add files" : "Add file"}
-                complete={inputReady}
-                active={!inputReady}
-              />
-              <StepConnector complete={inputReady} />
-            </>
-          )}
-          <WorkflowStep
-            number={requiresFiles ? 2 : 1}
-            label="Configure"
-            complete={Boolean(result)}
-            active={configureReady && !result}
-          />
-          <StepConnector complete={Boolean(result)} />
-          <WorkflowStep
-            number={requiresFiles ? 3 : 2}
-            label="Download"
-            complete={Boolean(result)}
-            active={Boolean(result)}
-          />
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
+      <div className="flex items-start gap-4">
+        <span className="hidden size-12 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand sm:grid">
+          <ToolIcon className="size-5" strokeWidth={1.75} />
+        </span>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
+            {tool.title}
+          </h1>
+          <p className="mt-1 text-muted-foreground">{tool.description}</p>
         </div>
       </div>
 
       {result ? (
-        <div className="app-panel mt-3 p-4 sm:p-5">
-          <ResultView result={result} onReset={reset} tool={tool} />
+        <div className="app-panel mt-8 p-5 sm:p-8">
+          <ResultView result={result} onReset={reset} />
         </div>
       ) : (
         <div
           className={
             requiresFiles
-              ? "mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]"
-              : "mt-3 max-w-4xl"
+              ? "mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
+              : "mt-8 max-w-4xl"
           }
         >
           {requiresFiles && (
-            <section className="app-panel p-4">
-              <StepHeading
-                icon={FileUp}
-                eyebrow="Input"
-                label={tool.multiple ? "Add your files" : "Add your file"}
-                description={
-                  tool.multiple
-                    ? `Choose ${tool.minFiles}–${tool.maxFiles} files. You can review and reorder them before running.`
-                    : "Choose a file to begin. You can replace it at any time."
-                }
-              />
-              <div className="mt-3">
+            <section aria-label="Files">
+              <div>
                 <FileDropzone
                   files={files}
                   onChange={setFiles}
@@ -261,21 +183,15 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
           )}
 
           <section
+            aria-label="Options"
             className={
               requiresFiles
-                ? "app-panel overflow-hidden lg:sticky lg:top-4"
+                ? "app-panel overflow-hidden lg:sticky lg:top-6"
                 : "app-panel overflow-hidden"
             }
           >
-            <div className="p-4">
-              <StepHeading
-                icon={Settings2}
-                eyebrow="Settings"
-                label="Configure the output"
-                description="Adjust the options below, then run this workflow."
-              />
-
-              <div className="mt-4">
+            <div className="p-5">
+              <div>
                 <tool.OptionsForm
                   value={options as never}
                   onChange={setOptions as never}
@@ -284,7 +200,7 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
               </div>
             </div>
 
-            <div className="bg-surface-2 p-4">
+            <div className="border-t bg-surface-1 p-5">
               <Button
                 className="w-full"
                 size="lg"
@@ -297,10 +213,7 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
                     Processing…
                   </>
                 ) : (
-                  <>
-                    {tool.title}
-                    <ArrowRight className="size-4" />
-                  </>
+                  tool.title
                 )}
               </Button>
 
@@ -314,20 +227,9 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
                 </p>
               )}
 
-              <dl className="mt-4 grid grid-cols-2 gap-2">
-                <SummaryItem label="Accepts" value={formatHint} />
-                <SummaryItem label="Limit" value={limitHint} />
-                {files.length > 0 && (
-                  <SummaryItem
-                    label="Selected"
-                    value={`${files.length} ${files.length === 1 ? "file" : "files"}`}
-                  />
-                )}
-                <SummaryItem
-                  label="Output"
-                  value={resultLabel(tool.responseType)}
-                />
-              </dl>
+              <p className="ui-micro mt-4 text-center font-mono break-all text-subtle-foreground">
+                POST {tool.endpoint}
+              </p>
             </div>
           </section>
         </div>
@@ -336,108 +238,12 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
   )
 }
 
-function StepHeading({
-  icon: Icon,
-  eyebrow,
-  label,
-  description,
-}: {
-  icon: typeof FileUp
-  eyebrow: string
-  label: string
-  description: string
-}) {
-  return (
-    <div className="flex items-start gap-3">
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
-        <Icon className="size-4" />
-      </span>
-      <div>
-        <p className="ui-micro font-semibold tracking-[0.08em] text-subtle-foreground uppercase">
-          {eyebrow}
-        </p>
-        <h3 className="ui-heading mt-0.5 font-semibold">{label}</h3>
-        <p className="ui-caption mt-1 text-muted-foreground">{description}</p>
-      </div>
-    </div>
-  )
-}
-
-function WorkflowStep({
-  number,
-  label,
-  complete,
-  active,
-}: {
-  number: number
-  label: string
-  complete: boolean
-  active: boolean
-}) {
-  return (
-    <div className="flex shrink-0 items-center gap-2">
-      <span
-        className={
-          complete
-            ? "ui-micro grid size-5 place-items-center rounded-full bg-success font-semibold text-white"
-            : active
-              ? "ui-micro grid size-5 place-items-center rounded-full bg-accent font-semibold text-accent-foreground"
-              : "ui-micro grid size-5 place-items-center rounded-full bg-muted font-semibold text-muted-foreground"
-        }
-      >
-        {complete ? <Check className="size-3" /> : number}
-      </span>
-      <span
-        className={
-          active || complete
-            ? "ui-caption hidden font-medium text-foreground sm:inline"
-            : "ui-caption hidden font-medium text-subtle-foreground sm:inline"
-        }
-      >
-        {label}
-      </span>
-    </div>
-  )
-}
-
-function StepConnector({ complete }: { complete: boolean }) {
-  return (
-    <span
-      className={
-        complete
-          ? "mx-2 h-px min-w-4 flex-1 bg-success/45 sm:mx-4"
-          : "mx-2 h-px min-w-4 flex-1 bg-muted sm:mx-4"
-      }
-    />
-  )
-}
-
-function SummaryItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg bg-background px-2.5 py-2">
-      <dt className="ui-micro font-semibold tracking-[0.08em] text-subtle-foreground uppercase">
-        {label}
-      </dt>
-      <dd className="ui-caption mt-0.5 truncate font-medium">{value}</dd>
-    </div>
-  )
-}
-
-function resultLabel(responseType: AnyToolDefinition["responseType"]): string {
-  if (responseType === "text") return "Text file"
-  if (responseType === "json") return "JSON"
-  if (responseType === "multi-files") return "Multiple PDFs"
-  return "PDF file"
-}
-
 function ResultView({
   result,
   onReset,
-  tool,
 }: {
   result: Result
   onReset: () => void
-  tool: AnyToolDefinition
 }) {
   if (result.kind === "binary") {
     return (
@@ -446,12 +252,7 @@ function ResultView({
           <CheckCircle2 className="size-5" />
         </div>
         <div>
-          <p className="ui-micro mt-4 font-semibold tracking-[0.08em] text-success uppercase">
-            Processing complete
-          </p>
-          <h3 className="ui-title mt-1 font-semibold">
-            Your {tool.title.toLowerCase()} is ready
-          </h3>
+          <h3 className="ui-title mt-4 font-semibold">Your file is ready</h3>
           <p className="ui-body mt-1 text-muted-foreground">
             {result.filename} · {formatBytes(result.size)}
           </p>
@@ -478,10 +279,7 @@ function ResultView({
           <div className="mx-auto grid size-12 place-items-center rounded-full bg-success-soft text-success">
             <CheckCircle2 className="size-5" />
           </div>
-          <p className="ui-micro mt-4 font-semibold tracking-[0.08em] text-success uppercase">
-            Processing complete
-          </p>
-          <h3 className="ui-title mt-1 font-semibold">
+          <h3 className="ui-title mt-4 font-semibold">
             {result.files.length} files ready
           </h3>
         </div>

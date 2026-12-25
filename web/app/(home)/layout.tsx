@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 
-import { FloatingHeader } from '@/components/floating-header';
+import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <div className="marketing-shell flex min-h-svh flex-col">
-      <FloatingHeader />
-      {children}
-    </div>
+    <>
+      <SiteHeader />
+      <main className="flex-1">{children}</main>
+      <SiteFooter />
+    </>
   );
 }
