@@ -6,6 +6,7 @@ import { SplitOptionsSchema } from '@pdf-everything/types';
 import { FilesService } from '../../../files/files.service.js';
 import { loadInputs } from '../../../common/load-inputs.js';
 import { parseOptions } from '../../../common/parse-options.js';
+import { outputName } from '../shared.js';
 
 @ApiTags('organize')
 @Controller('v1/organize')
@@ -43,20 +44,15 @@ export class SplitController {
     });
     const opts = parseOptions(body.options, SplitOptionsSchema);
     const parts = await splitPdf(buffers[0]!, opts);
-    const baseName = stripExt(originalNames[0] ?? 'document');
     const metas = await Promise.all(
       parts.map((buf, i) =>
         this.files.upload({
           buffer: buf,
-          originalname: `${baseName}-part-${i + 1}.pdf`,
+          originalname: outputName(originalNames[0], `part-${i + 1}`),
           mimetype: 'application/pdf',
         }),
       ),
     );
     return { files: metas };
   }
-}
-
-function stripExt(name: string): string {
-  return name.replace(/\.pdf$/i, '');
 }

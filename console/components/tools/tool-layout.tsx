@@ -195,7 +195,6 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
                 <tool.OptionsForm
                   value={options as never}
                   onChange={setOptions as never}
-                  fileNames={files.map((f) => f.name)}
                 />
               </div>
             </div>
