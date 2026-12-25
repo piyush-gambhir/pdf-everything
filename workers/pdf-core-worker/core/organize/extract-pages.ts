@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { parsePageRange } from '@pdf-everything/types';
+import { createPageCopier } from '../shared/copy-pages.js';
 import { loadPdf, savePdf } from '../shared/load.js';
 import { EmptyInputError } from '../shared/errors.js';
 
@@ -14,8 +15,8 @@ export async function extractPages(
   if (pages.length === 0) throw new EmptyInputError('No valid pages selected');
 
   const out = await PDFDocument.create();
-  const copied = await out.copyPages(
-    src,
+  const copied = createPageCopier(src)(
+    out,
     pages.map((p) => p - 1),
   );
   for (const page of copied) out.addPage(page);
