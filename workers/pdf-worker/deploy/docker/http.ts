@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import {
   RenderLimitError,
@@ -80,7 +81,12 @@ function unauthorized(res: ServerResponse) {
 }
 
 function isAuthorized(req: IncomingMessage, apiToken: string | null): boolean {
-  return !apiToken || req.headers.authorization?.trim() === `Bearer ${apiToken}`;
+  if (!apiToken) return true;
+  const provided = req.headers.authorization?.trim() ?? '';
+  const expected = `Bearer ${apiToken}`;
+  const providedDigest = createHash('sha256').update(provided, 'utf8').digest();
+  const expectedDigest = createHash('sha256').update(expected, 'utf8').digest();
+  return timingSafeEqual(providedDigest, expectedDigest);
 }
 
 function logRender(route: 'html' | 'markdown', inputBytes: number, timings: RenderTimings) {
