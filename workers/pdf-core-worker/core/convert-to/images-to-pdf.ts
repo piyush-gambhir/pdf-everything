@@ -1,10 +1,27 @@
-import { PDFDocument } from 'pdf-lib';
-import sharp from 'sharp';
+import { promisify } from 'node:util';
+import { deflate as zlibDeflate } from 'node:zlib';
+import {
+  PDFDocument,
+  PDFName,
+  concatTransformationMatrix,
+  drawObject,
+  popGraphicsState,
+  pushGraphicsState,
+} from 'pdf-lib';
 import type { ImagesToPdfOptions, PageSize } from '@pdf-everything/types';
 import { EmptyInputError } from '../shared/errors.js';
 import { savePdf } from '../shared/load.js';
 
 export type { ImagesToPdfOptions };
+
+const deflate = promisify(zlibDeflate);
+
+type SharpFn = typeof import('sharp').default;
+let sharpModule: Promise<SharpFn> | undefined;
+function loadSharp(): Promise<SharpFn> {
+  sharpModule ??= import('sharp').then((m) => m.default);
+  return sharpModule;
+}
 
 const SIZES: Record<Exclude<PageSize, 'auto'>, [number, number]> = {
   a4: [595, 842],
@@ -14,41 +31,175 @@ const SIZES: Record<Exclude<PageSize, 'auto'>, [number, number]> = {
   legal: [612, 1008],
 };
 
+type PreparedImage =
+  | { kind: 'jpeg'; bytes: Uint8Array }
+  | {
+      kind: 'raw';
+      width: number;
+      height: number;
+      colorSpace: 'DeviceRGB' | 'DeviceGray';
+      deflatedRgb: Buffer;
+      deflatedAlpha?: Buffer;
+    };
+
+async function prepareImage(input: Buffer | Uint8Array): Promise<PreparedImage> {
+  const sharp = await loadSharp();
+  const buf = Buffer.isBuffer(input)
+    ? input
+    : Buffer.from(input.buffer, input.byteOffset, input.byteLength);
+  const meta = await sharp(buf).metadata();
+  if (meta.format === 'jpeg') {
+    return { kind: 'jpeg', bytes: new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength) };
+  }
+  if (meta.format !== 'png') {
+    const jpg = await sharp(buf).jpeg({ quality: 90 }).toBuffer();
+    return { kind: 'jpeg', bytes: new Uint8Array(jpg.buffer, jpg.byteOffset, jpg.byteLength) };
+  }
+
+  // Embed PNG via libvips decode + native zlib FlateDecode (avoids pdf-lib's
+  // pure-JS UPNG/pako inflate+deflate while remaining 100% lossless).
+  const { data, info } = await sharp(buf)
+    .raw({ depth: 'uchar' })
+    .toBuffer({ resolveWithObject: true });
+  const pixels = info.width * info.height;
+
+  if (info.channels === 1) {
+    return {
+      kind: 'raw',
+      width: info.width,
+      height: info.height,
+      colorSpace: 'DeviceGray',
+      deflatedRgb: await deflate(data, { level: 6 }),
+    };
+  }
+  if (info.channels === 3) {
+    return {
+      kind: 'raw',
+      width: info.width,
+      height: info.height,
+      colorSpace: 'DeviceRGB',
+      deflatedRgb: await deflate(data, { level: 6 }),
+    };
+  }
+
+  const rgb = Buffer.allocUnsafe(pixels * 3);
+  const alpha = Buffer.allocUnsafe(pixels);
+  let hasTransparency = false;
+  if (info.channels === 4) {
+    for (let i = 0, r = 0; i < pixels; i++, r += 3) {
+      const s = i * 4;
+      rgb[r] = data[s]!;
+      rgb[r + 1] = data[s + 1]!;
+      rgb[r + 2] = data[s + 2]!;
+      const a = data[s + 3]!;
+      alpha[i] = a;
+      if (a !== 255) hasTransparency = true;
+    }
+  } else {
+    // 2-channel greyscale + alpha
+    for (let i = 0, r = 0; i < pixels; i++, r += 3) {
+      const s = i * 2;
+      const g = data[s]!;
+      rgb[r] = g;
+      rgb[r + 1] = g;
+      rgb[r + 2] = g;
+      const a = data[s + 1]!;
+      alpha[i] = a;
+      if (a !== 255) hasTransparency = true;
+    }
+  }
+
+  const [deflatedRgb, deflatedAlpha] = await Promise.all([
+    deflate(rgb, { level: 6 }),
+    hasTransparency ? deflate(alpha, { level: 6 }) : Promise.resolve(undefined),
+  ]);
+  return {
+    kind: 'raw',
+    width: info.width,
+    height: info.height,
+    colorSpace: 'DeviceRGB',
+    deflatedRgb,
+    deflatedAlpha,
+  };
+}
+
 export async function imagesToPdf(
   inputs: Array<Buffer | Uint8Array>,
   opts: ImagesToPdfOptions,
 ): Promise<Buffer> {
   if (inputs.length === 0) throw new EmptyInputError('At least one image is required');
 
-  const doc = await PDFDocument.create();
+  const [doc, prepared] = await Promise.all([
+    PDFDocument.create(),
+    Promise.all(inputs.map(prepareImage)),
+  ]);
 
-  for (const input of inputs) {
-    const buf = Buffer.isBuffer(input) ? input : Buffer.from(input);
-    const meta = await sharp(buf).metadata();
-    const isJpeg = meta.format === 'jpeg';
-
-    let imgBytes: Buffer = buf;
-    let asJpeg = isJpeg;
-    if (!isJpeg && meta.format !== 'png') {
-      imgBytes = await sharp(buf).jpeg({ quality: 90 }).toBuffer();
-      asJpeg = true;
+  let imageIndex = 0;
+  for (const item of prepared) {
+    if (item.kind === 'jpeg') {
+      const embedded = await doc.embedJpg(item.bytes);
+      const [pageW, pageH] = computePageDims(opts, embedded.width, embedded.height);
+      const page = doc.addPage([pageW, pageH]);
+      const availW = pageW - opts.margin * 2;
+      const availH = pageH - opts.margin * 2;
+      const { drawW, drawH } = computeDrawSize(
+        opts.fit,
+        embedded.width,
+        embedded.height,
+        availW,
+        availH,
+      );
+      page.drawImage(embedded, {
+        x: opts.margin + (availW - drawW) / 2,
+        y: opts.margin + (availH - drawH) / 2,
+        width: drawW,
+        height: drawH,
+      });
+      continue;
     }
 
-    const tight = Uint8Array.from(imgBytes);
-    const embedded = asJpeg ? await doc.embedJpg(tight) : await doc.embedPng(tight);
+    const sMaskRef = item.deflatedAlpha
+      ? doc.context.register(
+          doc.context.stream(item.deflatedAlpha, {
+            Type: 'XObject',
+            Subtype: 'Image',
+            Width: item.width,
+            Height: item.height,
+            BitsPerComponent: 8,
+            ColorSpace: 'DeviceGray',
+            Decode: [0, 1],
+            Filter: 'FlateDecode',
+          }),
+        )
+      : undefined;
+    const xObjectRef = doc.context.register(
+      doc.context.stream(item.deflatedRgb, {
+        Type: 'XObject',
+        Subtype: 'Image',
+        Width: item.width,
+        Height: item.height,
+        BitsPerComponent: 8,
+        ColorSpace: item.colorSpace,
+        Filter: 'FlateDecode',
+        ...(sMaskRef ? { SMask: sMaskRef } : {}),
+      }),
+    );
 
-    const imgW = embedded.width;
-    const imgH = embedded.height;
-
-    const [pageW, pageH] = computePageDims(opts, imgW, imgH);
+    const [pageW, pageH] = computePageDims(opts, item.width, item.height);
     const page = doc.addPage([pageW, pageH]);
-
     const availW = pageW - opts.margin * 2;
     const availH = pageH - opts.margin * 2;
-    const { drawW, drawH } = computeDrawSize(opts.fit, imgW, imgH, availW, availH);
+    const { drawW, drawH } = computeDrawSize(opts.fit, item.width, item.height, availW, availH);
     const x = opts.margin + (availW - drawW) / 2;
     const y = opts.margin + (availH - drawH) / 2;
-    page.drawImage(embedded, { x, y, width: drawW, height: drawH });
+    const xObjName = PDFName.of(`Image-${++imageIndex}`);
+    page.node.setXObject(xObjName, xObjectRef);
+    page.pushOperators(
+      pushGraphicsState(),
+      concatTransformationMatrix(drawW, 0, 0, drawH, x, y),
+      drawObject(xObjName),
+      popGraphicsState(),
+    );
   }
 
   return savePdf(doc);

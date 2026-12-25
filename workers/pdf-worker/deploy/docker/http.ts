@@ -1,7 +1,8 @@
+import { timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import {
   RenderLimitError,
-  countPdfPages,
+  getCachedPdfPageCount,
   prepareBrowser,
   renderHtmlToPdf,
   resolveChromiumPath,
@@ -80,7 +81,16 @@ function unauthorized(res: ServerResponse) {
 }
 
 function isAuthorized(req: IncomingMessage, apiToken: string | null): boolean {
-  return !apiToken || req.headers.authorization?.trim() === `Bearer ${apiToken}`;
+  if (!apiToken) return true;
+  const provided = Buffer.from(req.headers.authorization?.trim() ?? '', 'utf8');
+  const expected = Buffer.from(`Bearer ${apiToken}`, 'utf8');
+  const maxLen = Math.max(provided.length, expected.length, 1);
+  const paddedProvided = Buffer.alloc(maxLen);
+  const paddedExpected = Buffer.alloc(maxLen);
+  provided.copy(paddedProvided);
+  expected.copy(paddedExpected);
+  const equal = timingSafeEqual(paddedProvided, paddedExpected);
+  return equal && provided.length === expected.length;
 }
 
 function logRender(route: 'html' | 'markdown', inputBytes: number, timings: RenderTimings) {
@@ -122,7 +132,7 @@ function send(res: ServerResponse, reply: Reply): void {
     'Content-Type': 'application/pdf',
     'Content-Length': reply.pdf.length,
     'Cache-Control': 'no-store',
-    'X-PDF-Page-Count': String(countPdfPages(reply.pdf)),
+    'X-PDF-Page-Count': String(getCachedPdfPageCount(reply.pdf)),
   });
   res.end(reply.pdf);
 }
