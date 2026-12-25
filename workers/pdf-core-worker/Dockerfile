@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 # Default target: the standard container image. `--target lambda` builds the
 # AWS Lambda image (same app plus the Lambda Web Adapter extension).
 ARG LAMBDA_ADAPTER_IMAGE=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0@sha256:17cfd08eff1dfea3f6a9a1e9c65fdac80aa4919b6085e746615530f43f57d2f1
@@ -23,7 +25,8 @@ ENV PATH=$PNPM_HOME/bin:$PNPM_HOME:$PATH
 
 FROM base AS deps
 COPY --from=prepare /app/out/json/ ./
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+  pnpm install --frozen-lockfile
 
 FROM deps AS build
 COPY tsconfig.base.json ./
