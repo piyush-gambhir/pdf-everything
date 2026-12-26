@@ -45,16 +45,16 @@ export function ToolExplorer() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder={`Search ${TOOLS.length} tools`}
           aria-label="Search PDF tools"
-          className="h-12 pl-11 text-base"
+          className="h-12 rounded-full pl-11 text-base"
         />
       </div>
 
-      <div aria-live="polite" className="mt-10 space-y-10">
+      <div aria-live="polite" className="mt-12 space-y-12">
         {groups.map(([category, tools]) => (
           <section key={category} aria-labelledby={`group-${category}`}>
             <h2
               id={`group-${category}`}
-              className="border-b pb-3 font-semibold tracking-[-0.01em]"
+              className="text-lg font-semibold tracking-[-0.02em]"
             >
               {CATEGORY_META[category].label}
             </h2>
@@ -63,9 +63,9 @@ export function ToolExplorer() {
                 <li key={id}>
                   <Link
                     href={`/${id}`}
-                    className="group flex h-full gap-3.5 rounded-xl p-3 transition-colors hover:bg-surface-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                    className="group flex h-full gap-3.5 rounded-xl p-3 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                   >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-lg border bg-surface-2 text-muted-foreground transition-colors group-hover:border-brand/40 group-hover:text-brand">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-3 text-muted-foreground transition-colors group-hover:bg-brand-soft group-hover:text-brand">
                       <Icon className="size-[1.125rem]" strokeWidth={1.75} />
                     </span>
                     <span className="min-w-0">
@@ -84,7 +84,7 @@ export function ToolExplorer() {
         ))}
 
         {groups.length === 0 && (
-          <div className="rounded-xl border border-dashed px-6 py-14 text-center">
+          <div className="rounded-2xl bg-surface-2 px-6 py-14 text-center">
             <p className="font-medium">No tool matches “{query}”</p>
             <p className="ui-body mt-1 text-muted-foreground">
               Try a word like merge, rotate, HTML or form.

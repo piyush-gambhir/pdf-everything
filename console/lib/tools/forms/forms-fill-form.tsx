@@ -62,7 +62,7 @@ export function FormsFillOptionsForm({
           Forms → Extract tool to discover field names.
         </p>
         {rows.length === 0 && (
-          <p className="ui-caption rounded-lg bg-surface-1 px-3 py-2.5 text-muted-foreground">
+          <p className="ui-caption rounded-lg bg-surface-3 px-3 py-2.5 text-muted-foreground">
             No fields yet — click Add field below.
           </p>
         )}
@@ -94,7 +94,7 @@ export function FormsFillOptionsForm({
           <Plus className="size-3.5" /> Add field
         </Button>
       </div>
-      <div className="flex items-center justify-between rounded-lg bg-surface-1 px-3 py-2.5">
+      <div className="flex items-center justify-between rounded-lg bg-surface-3 px-3 py-2.5">
         <Label htmlFor={flattenId} className="flex flex-col items-start gap-1">
           <span>Flatten after fill</span>
           <span className="ui-caption font-normal text-muted-foreground">

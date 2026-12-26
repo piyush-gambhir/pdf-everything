@@ -3,8 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useTheme } from "next-themes"
-import { Menu, Moon, Sun, X } from "lucide-react"
+import { Menu, X } from "lucide-react"
 
 import { ToolNav } from "@/components/site-sidebar"
 import { Button } from "@/components/ui/button"
@@ -14,13 +13,12 @@ import { TOOLS } from "@/lib/tools/registry"
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
-  const { resolvedTheme, setTheme } = useTheme()
   const id = usePathname().replace(/^\/+|\/+$/g, "")
   const tool = TOOLS.find((item) => item.id === id)
 
   return (
     <>
-      <header className="flex h-16 shrink-0 items-center gap-3 border-b px-4 sm:px-8">
+      <header className="flex h-16 shrink-0 items-center gap-3 px-4 sm:px-8">
         <Link href="/" className="flex rounded-md md:hidden">
           <Wordmark />
         </Link>
@@ -41,18 +39,6 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1">
           <Button asChild variant="ghost">
             <a href={DOCS_URL}>Docs</a>
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Toggle theme"
-            onClick={() =>
-              setTheme(resolvedTheme === "dark" ? "light" : "dark")
-            }
-          >
-            <Moon className="size-4 dark:hidden" />
-            <Sun className="hidden size-4 dark:block" />
           </Button>
           <Button
             type="button"
