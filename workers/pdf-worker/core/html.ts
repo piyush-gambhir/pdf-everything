@@ -341,8 +341,12 @@ async function bounded(promise: Promise<unknown>, ms: number): Promise<'done' | 
   return outcome;
 }
 
-async function closePage(page: Page, entry: SharedBrowser): Promise<void> {
-  if ((await bounded(page.close(), CLOSE_TIMEOUT_MS)) === 'timeout') discard(entry);
+async function closePage(
+  page: Page,
+  entry: SharedBrowser,
+  timeoutMs = CLOSE_TIMEOUT_MS,
+): Promise<void> {
+  if ((await bounded(page.close(), timeoutMs)) === 'timeout') discard(entry);
 }
 
 export async function renderHtmlToPdf(
@@ -487,7 +491,10 @@ export async function renderHtmlToPdf(
     if (cancel) signal?.removeEventListener('abort', cancel);
     const closing = performance.now();
     if (open) {
-      await closePage(open.page, open.entry);
+      // A page that is still laying out cannot close yet. Giving up on it ends the browser, and
+      // every other render in it, so a caller that leaves must not bring that forward.
+      const patience = timings.outcome === 'cancelled' ? remainingMs() : 0;
+      await closePage(open.page, open.entry, Math.max(CLOSE_TIMEOUT_MS, patience));
       timings.ms.close = Math.round(performance.now() - closing);
     }
     timings.ms.total = Date.now() - startedAt;

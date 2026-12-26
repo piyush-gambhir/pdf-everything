@@ -1,4 +1,4 @@
-import { mkdtemp, access, readdir, rm, stat, truncate, writeFile } from 'node:fs/promises';
+import { mkdtemp, access, readdir, rm, stat, truncate, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -119,11 +119,16 @@ describe('local file retention', () => {
     expect(await tempFiles()).toEqual([]);
   });
 
-  it('removes temporary files left by a crash at startup', async () => {
+  it('removes temporary files left by a crash, but not those another process is writing', async () => {
     await storage.onModuleDestroy();
-    await writeFile(join(root, '.tmp', 'leftover'), 'partial');
+    const leftover = join(root, '.tmp', 'leftover');
+    await writeFile(leftover, 'partial');
+    const old = new Date(Date.now() - 2 * 3600_000);
+    await utimes(leftover, old, old);
+    await writeFile(join(root, '.tmp', 'in-progress'), 'partial');
     storage = new LocalFsStorage(root, 1);
-    expect(await tempFiles()).toEqual([]);
+    await storage.onModuleInit();
+    expect(await tempFiles()).toEqual(['in-progress']);
   });
 
   it('waits for an upload that is still hashing before closing', async () => {
@@ -156,7 +161,9 @@ describe('local file retention', () => {
     await expect(access(join(root, other.sha256.slice(0, 2), other.sha256))).rejects.toMatchObject({
       code: 'ENOENT',
     });
-    await expect(access(join(root, first.sha256.slice(0, 2), first.sha256))).resolves.toBeUndefined();
+    await expect(
+      access(join(root, first.sha256.slice(0, 2), first.sha256)),
+    ).resolves.toBeUndefined();
     expect(await storage.cleanupExpired()).toBe(0);
   });
 

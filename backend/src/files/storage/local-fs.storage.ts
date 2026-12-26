@@ -1,6 +1,16 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync, rmSync } from 'node:fs';
-import { mkdir, open, readFile, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { mkdirSync } from 'node:fs';
+import {
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  unlink,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import type { Readable } from 'node:stream';
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
@@ -12,6 +22,8 @@ import type { ByteRange, StorageService } from './storage.service.js';
 // Larger than the 64 KB default: fewer reads and writes per download, at most a few chunks in memory.
 const READ_CHUNK_BYTES = 512 * 1024;
 const HASH_SLICE_BYTES = 256 * 1024;
+// Far longer than any upload takes to store.
+const STALE_TEMP_MS = 3600_000;
 
 interface FileRow {
   id: string;
@@ -43,8 +55,6 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
     this.rootDir = resolve(rootDir);
     this.tempDir = join(this.rootDir, '.tmp');
     const dbPath = join(this.rootDir, '.metadata.sqlite');
-    // No upload is running yet, so anything in here was left by a crash.
-    rmSync(this.tempDir, { recursive: true, force: true });
     mkdirSync(this.tempDir, { recursive: true });
     this.db = new Database(dbPath);
     this.db.pragma('journal_mode = WAL');
@@ -190,7 +200,23 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
     });
   }
 
+  /**
+   * Removes what a crash left behind. Only by age: during a rolling restart another process can
+   * still be writing here.
+   */
+  private async removeStaleTempFiles(): Promise<void> {
+    const oldest = Date.now() - STALE_TEMP_MS;
+    for (const name of await readdir(this.tempDir)) {
+      const path = join(this.tempDir, name);
+      const stats = await stat(path).catch(() => null);
+      if (stats && stats.mtimeMs < oldest) await rm(path, { force: true }).catch(() => undefined);
+    }
+  }
+
   async cleanupExpired(): Promise<number> {
+    await this.removeStaleTempFiles().catch((error: unknown) =>
+      this.logger.warn(`Temporary files were not cleaned up: ${String(error)}`),
+    );
     return this.mutate(async () => {
       const now = new Date().toISOString();
       const { deletedCount, orphanPaths } = this.db.transaction(() => {

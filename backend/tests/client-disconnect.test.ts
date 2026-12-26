@@ -57,9 +57,10 @@ describe('a client that disconnects', () => {
       bodyParser: false,
     });
     app.useBodyParser('json', { limit: '8mb' });
+    app.setGlobalPrefix('api');
     app.useGlobalFilters(new AllExceptionsFilter());
     await app.listen(0, '127.0.0.1');
-    origin = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}`;
+    origin = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}/api`;
   });
 
   afterAll(async () => {

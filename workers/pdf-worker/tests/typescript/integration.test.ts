@@ -233,6 +233,11 @@ describe.skipIf(!chromium)('integration: a client that disconnects', () => {
           () => expect(outcomes().filter((outcome) => outcome === 'ok')).toHaveLength(round),
           { timeout: 5_000 },
         );
+        // The abandoned render keeps its slot until its page has closed.
+        const browser = await launch.mock.results[0]?.value;
+        await vi.waitFor(async () => expect(await browser.pages()).toHaveLength(1), {
+          timeout: 10_000,
+        });
       }
       await vi.waitFor(async () => expect((await render('<p>next</p>')).status).toBe(200));
       expect(outcomes()).toContain('cancelled');
