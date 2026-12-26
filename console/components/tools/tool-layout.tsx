@@ -22,6 +22,7 @@ import { formatBytes } from "@/lib/format"
 import { getTool } from "@/lib/tools/registry"
 import { Button } from "@/components/ui/button"
 import { FileDropzone } from "./file-dropzone"
+import { TextPreview } from "./text-preview"
 
 interface ToolLayoutProps {
   toolId: string
@@ -340,9 +341,7 @@ function ResultView({
             </Button>
           </div>
         </div>
-        <pre className="ui-caption max-h-96 overflow-auto rounded-xl bg-background p-4 font-mono whitespace-pre-wrap">
-          {result.text || "(no text extracted)"}
-        </pre>
+        <TextPreview text={result.text} />
       </div>
     )
   }
