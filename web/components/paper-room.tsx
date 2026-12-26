@@ -40,6 +40,13 @@ export function PaperRoom({ children }: { children: ReactNode }) {
     }));
     let frame = 0;
     const copy = box.querySelector<HTMLElement>('.room-copy')!;
+    // Nobody starts on top of the words.
+    for (const page of pages) {
+      const inside =
+        Math.abs(page.x - w / 2) < copy.offsetWidth / 2 + page.r &&
+        Math.abs(page.y - h / 2) < copy.offsetHeight / 2 + page.r;
+      if (inside) page.y = page.y < h / 2 ? page.r : h - page.r;
+    }
 
     const draw = () => {
       for (const page of pages) {
