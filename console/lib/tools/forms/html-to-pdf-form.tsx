@@ -62,7 +62,7 @@ export function HtmlToPdfOptionsForm({
           </Select>
         </div>
         <div className="flex items-end">
-          <div className="flex w-full items-center justify-between rounded-lg bg-surface-1 px-3 py-2">
+          <div className="flex w-full items-center justify-between rounded-lg bg-surface-3 px-3 py-2">
             <Label htmlFor={backgroundId} className="mb-0">
               Print backgrounds
             </Label>

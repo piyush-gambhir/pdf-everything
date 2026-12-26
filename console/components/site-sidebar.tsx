@@ -62,7 +62,7 @@ export function ToolNav({ onNavigate }: { onNavigate?: () => void }) {
 
 export function SiteSidebar() {
   return (
-    <aside className="hidden h-full w-64 shrink-0 flex-col border-r bg-sidebar md:flex">
+    <aside className="hidden h-full w-64 shrink-0 flex-col bg-sidebar md:flex">
       <div className="flex h-16 shrink-0 items-center px-5">
         <Link
           href="/"

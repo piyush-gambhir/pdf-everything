@@ -98,7 +98,7 @@ export function MarkdownToPdfOptionsForm({
           </span>
         </div>
       </div>
-      <div className="flex items-center justify-between rounded-lg bg-surface-1 px-3 py-2.5">
+      <div className="flex items-center justify-between rounded-lg bg-surface-3 px-3 py-2.5">
         <Label
           htmlFor={backgroundId}
           className="mb-0 flex flex-col items-start gap-1"

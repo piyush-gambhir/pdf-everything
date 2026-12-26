@@ -27,7 +27,7 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn(
-        "grid gap-1 rounded-xl bg-muted p-1",
+        "grid gap-1 rounded-xl bg-input p-1",
         columns === 3 ? "grid-cols-3" : "grid-cols-2"
       )}
     >
@@ -44,14 +44,14 @@ export function SegmentedControl<T extends string>({
             className={cn(
               "ui-caption h-auto min-h-8 rounded-lg px-2.5 py-1.5",
               active
-                ? "bg-background text-foreground shadow-xs hover:bg-background"
+                ? "bg-foreground text-background hover:bg-foreground hover:text-background"
                 : "text-muted-foreground hover:bg-transparent hover:text-foreground"
             )}
           >
             <span className="min-w-0">
               <span className="block truncate">{option.label}</span>
               {option.description && (
-                <span className="ui-micro mt-0.5 block truncate font-normal text-muted-foreground">
+                <span className="ui-micro mt-0.5 block truncate font-normal opacity-75">
                   {option.description}
                 </span>
               )}

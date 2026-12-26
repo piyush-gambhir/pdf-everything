@@ -3,7 +3,6 @@ import type { ReactNode } from "react"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { SiteSidebar } from "@/components/site-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { Toaster } from "@/components/ui/sonner"
@@ -45,49 +44,44 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
-  ],
+  colorScheme: "dark",
+  themeColor: "#0a0a0a",
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       className={cn(
-        "antialiased",
+        "dark antialiased",
         fontMono.variable,
         "font-sans",
         geist.variable
       )}
     >
       <body>
-        <ThemeProvider>
-          <div className="flex h-svh overflow-hidden">
-            <SiteSidebar />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <SiteHeader />
-              {HAS_SERVER ? null : (
-                <p className="border-b bg-muted px-4 py-3 text-sm sm:px-8">
-                  You can look around, but no PDF server is connected here and
-                  nothing is uploaded.{" "}
-                  <a
-                    href={`${DOCS_URL}quickstart/`}
-                    className="font-medium underline underline-offset-4"
-                  >
-                    Run your own to use the tools
-                  </a>
-                </p>
-              )}
-              <main className="scroll-subtle flex-1 overflow-y-auto">
-                {children}
-              </main>
-            </div>
+        <div className="flex h-svh overflow-hidden">
+          <SiteSidebar />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <SiteHeader />
+            {HAS_SERVER ? null : (
+              <p className="bg-surface-2 px-4 py-3 text-sm sm:px-8">
+                You can look around, but no PDF server is connected here and
+                nothing is uploaded.{" "}
+                <a
+                  href={`${DOCS_URL}quickstart/`}
+                  className="font-medium underline underline-offset-4"
+                >
+                  Run your own to use the tools
+                </a>
+              </p>
+            )}
+            <main className="scroll-subtle flex-1 overflow-y-auto">
+              {children}
+            </main>
           </div>
-          <Toaster richColors position="top-right" />
-        </ThemeProvider>
+        </div>
+        <Toaster richColors position="top-right" />
       </body>
     </html>
   )
