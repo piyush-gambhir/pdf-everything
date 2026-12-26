@@ -25,6 +25,7 @@ import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
 
 import { CodeTabs } from '@/components/code-tabs';
 import { Play } from '@/components/play';
+import { Rise } from '@/components/rise';
 import { ToolTiles } from '@/components/tool-tiles';
 import { Workbench } from '@/components/workbench';
 import { CONSOLE_URL, consoleToolUrl } from '@/lib/links';
@@ -85,9 +86,11 @@ export default function HomePage() {
   return (
     <>
       <section className="sky">
-        <div className="site-container flex flex-col items-center pt-16 pb-16 text-center sm:pt-20 sm:pb-20">
-          <h1 className="display-1 max-w-3xl">Every PDF tool you need, on your own server</h1>
-          <p className="lead mt-5 max-w-lg">
+        <div className="site-container flex flex-col items-center pt-16 pb-20 text-center sm:pt-24 sm:pb-28">
+          <h1 className="display-1 max-w-5xl">
+            <Rise>Every PDF tool you need, on your own server</Rise>
+          </h1>
+          <p className="lead mt-7 max-w-xl">
             Merge, split, stamp, convert and fill PDFs in the browser, or call the same nineteen
             tools from your code.
           </p>
@@ -99,20 +102,20 @@ export default function HomePage() {
               Read the quickstart
             </Link>
           </div>
-          <div className="mt-12 w-full text-left sm:mt-14">
+          <div className="hero-stage mt-14 w-full text-left sm:mt-20">
             <Workbench />
           </div>
         </div>
       </section>
 
-      <section className="border-t">
+      <section>
         <div className="site-container site-section">
-          <h2 className="display-2 max-w-xl">The small jobs that keep coming back</h2>
+          <h2 className="display-2 max-w-3xl">The small jobs that keep coming back</h2>
           <ToolTiles />
         </div>
       </section>
 
-      <section id="tools" className="border-t">
+      <section id="tools">
         <div className="site-container site-section">
           <h2 className="display-2">Nineteen tools, grouped by job</h2>
           <div className="mt-10 sm:mt-14">
@@ -155,7 +158,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="api" className="border-t">
+      <section id="api">
         <div className="site-container site-section grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-20">
           <div>
             <h2 className="display-2">What you click is what you can call</h2>
@@ -177,9 +180,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="self-host" className="border-t">
+      <section id="self-host" className="band dark">
         <div className="site-container site-section">
-          <div className="max-w-2xl">
+          <div className="max-w-3xl">
             <h2 className="display-2">Your documents stay on your servers</h2>
             <p className="lead mt-4">
               Run the published containers wherever you already run things. One API faces your
