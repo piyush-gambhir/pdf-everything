@@ -9,6 +9,7 @@ import {
 } from 'pdf-lib';
 import type { FormsFillOptions, FormFieldValue } from '@pdf-everything/types';
 import { loadPdf, savePdf } from '../shared/load.js';
+import { updateFieldAppearances } from './appearances.js';
 
 export type { FormsFillOptions, FormFieldValue };
 
@@ -63,7 +64,8 @@ export async function fillForm(
     }
   }
 
-  if (opts.flatten) form.flatten();
+  updateFieldAppearances(form);
+  if (opts.flatten) form.flatten({ updateFieldAppearances: false });
 
   return { pdf: await savePdf(doc), filled, missing };
 }

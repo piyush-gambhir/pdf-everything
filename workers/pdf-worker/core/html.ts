@@ -37,6 +37,8 @@ export const DEFAULT_LIMITS: RenderLimits = {
 export interface RenderRuntime {
   executablePath?: string;
   limits?: Partial<RenderLimits>;
+  /** Aborting it ends the render and closes its page; the shared browser stays. */
+  signal?: AbortSignal;
   postProcess?: () => void;
   onTimings?: (timings: RenderTimings) => void | Promise<void>;
 }
@@ -47,7 +49,7 @@ export type RenderPhase =
   'browser' | 'newPage' | 'setContent' | 'postProcess' | 'pdf' | 'validate' | 'close';
 
 export interface RenderTimings {
-  outcome: 'ok' | RenderErrorCode | 'failed';
+  outcome: 'ok' | RenderErrorCode | 'cancelled' | 'failed';
   failedIn?: RenderPhase;
   browser: 'warm' | 'launch';
   ms: Partial<Record<RenderPhase, number>> & { total: number };
@@ -339,8 +341,12 @@ async function bounded(promise: Promise<unknown>, ms: number): Promise<'done' | 
   return outcome;
 }
 
-async function closePage(page: Page, entry: SharedBrowser): Promise<void> {
-  if ((await bounded(page.close(), CLOSE_TIMEOUT_MS)) === 'timeout') discard(entry);
+async function closePage(
+  page: Page,
+  entry: SharedBrowser,
+  timeoutMs = CLOSE_TIMEOUT_MS,
+): Promise<void> {
+  if ((await bounded(page.close(), timeoutMs)) === 'timeout') discard(entry);
 }
 
 export async function renderHtmlToPdf(
@@ -391,7 +397,9 @@ export async function renderHtmlToPdf(
     phaseStart = now;
   };
 
+  const { signal } = runtime;
   const render = async (): Promise<Buffer> => {
+    signal?.throwIfAborted();
     const { page, entry } = await openPage(executablePath, () => finished, {
       waiting: (warm) => {
         step('browser');
@@ -450,7 +458,10 @@ export async function renderHtmlToPdf(
   };
 
   let timer: NodeJS.Timeout | undefined;
-  const deadline = new Promise<never>((_, reject) => {
+  let cancel: (() => void) | undefined;
+  const stopped = new Promise<never>((_, reject) => {
+    cancel = () => reject(signal?.reason);
+    signal?.addEventListener('abort', cancel, { once: true });
     timer = setTimeout(() => {
       reject(
         new RenderLimitError(
@@ -465,20 +476,25 @@ export async function renderHtmlToPdf(
   rendering.catch(() => undefined);
 
   try {
-    const pdf = await Promise.race([rendering, deadline]);
+    const pdf = await Promise.race([rendering, stopped]);
     step('close');
     return pdf;
   } catch (error) {
-    timings.outcome = error instanceof RenderLimitError ? error.code : 'failed';
+    if (error instanceof RenderLimitError) timings.outcome = error.code;
+    else timings.outcome = signal?.aborted ? 'cancelled' : 'failed';
     timings.failedIn = phase;
     step('close');
     throw error;
   } finally {
     finished = true;
     clearTimeout(timer);
+    if (cancel) signal?.removeEventListener('abort', cancel);
     const closing = performance.now();
     if (open) {
-      await closePage(open.page, open.entry);
+      // A page that is still laying out cannot close yet. Giving up on it ends the browser, and
+      // every other render in it, so a caller that leaves must not bring that forward.
+      const patience = timings.outcome === 'cancelled' ? remainingMs() : 0;
+      await closePage(open.page, open.entry, Math.max(CLOSE_TIMEOUT_MS, patience));
       timings.ms.close = Math.round(performance.now() - closing);
     }
     timings.ms.total = Date.now() - startedAt;

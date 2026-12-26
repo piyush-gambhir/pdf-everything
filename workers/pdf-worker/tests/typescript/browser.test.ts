@@ -54,4 +54,30 @@ describe('the shared browser', () => {
     await new Promise((resolve) => setTimeout(resolve, 1_500));
     expect(browser.count()).toBe(1);
   });
+
+  it('is not launched again for a render that was cancelled, and reports it as such', async () => {
+    const browser = failingBrowser(0.5);
+    const client = new AbortController();
+    const reports: RenderTimings[] = [];
+    const runtime = {
+      executablePath: browser.path,
+      signal: client.signal,
+      onTimings: (timings: RenderTimings) => void reports.push(timings),
+    };
+    const render = renderHtmlToPdf('<p>x</p>', {}, runtime);
+    client.abort();
+    await expect(render).rejects.toMatchObject({ name: 'AbortError' });
+    await shutdownBrowser();
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    expect(browser.count()).toBe(1);
+
+    await expect(renderHtmlToPdf('<p>x</p>', {}, runtime)).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    expect(browser.count()).toBe(1);
+    expect(reports).toMatchObject([
+      { outcome: 'cancelled', failedIn: 'browser' },
+      { outcome: 'cancelled', failedIn: 'browser' },
+    ]);
+  });
 });

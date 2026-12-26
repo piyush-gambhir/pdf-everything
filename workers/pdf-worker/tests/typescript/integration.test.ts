@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
+import puppeteer from 'puppeteer-core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   RenderLimitError,
@@ -190,6 +191,70 @@ describe.skipIf(!chromium)('integration: one browser serves every render', () =>
     );
     expect(countPdfPages(await renderHtmlToPdf('<p>after</p>'))).toBe(1);
     expect(browserPid()).toBe(before);
+  }, 60_000);
+});
+
+describe.skipIf(!chromium)('integration: a client that disconnects', () => {
+  it('gives up its page at any step, while its neighbour and the browser go on', async () => {
+    await shutdownBrowser();
+    const launch = vi.spyOn(puppeteer, 'launch');
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on('unhandledRejection', onUnhandled);
+    const server = await createHttpServer({
+      port: 0,
+      apiToken: null,
+      maxActiveRenders: 2,
+      logRenderTimings: true,
+    });
+    const render = (html: string, signal?: AbortSignal) =>
+      fetch(`${getServerOrigin(server)}/v1/render/html`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ html }),
+        signal,
+      });
+    const table = (rows: number) =>
+      `<!doctype html><table>${'<tr><td>row</td><td>cell</td></tr>'.repeat(rows)}</table>`;
+    const outcomes = () => log.mock.calls.map(([line]) => JSON.parse(String(line)).outcome);
+    try {
+      let round = 0;
+      for (const leaveAfterMs of [0, 30, 100, 300, 600]) {
+        const client = new AbortController();
+        const abandoned = render(table(60_000), client.signal).catch(() => 'left');
+        const neighbour = render(table(500));
+        await new Promise((resolve) => setTimeout(resolve, leaveAfterMs));
+        client.abort();
+        expect(await abandoned).toBe('left');
+        await expectPdf(await neighbour);
+        round++;
+        await vi.waitFor(
+          () => expect(outcomes().filter((outcome) => outcome === 'ok')).toHaveLength(round),
+          { timeout: 5_000 },
+        );
+        // The abandoned render keeps its slot until its page has closed.
+        const browser = await launch.mock.results[0]?.value;
+        await vi.waitFor(async () => expect(await browser.pages()).toHaveLength(1), {
+          timeout: 10_000,
+        });
+      }
+      await vi.waitFor(async () => expect((await render('<p>next</p>')).status).toBe(200));
+      expect(outcomes()).toContain('cancelled');
+      expect(outcomes().filter((o) => o !== 'ok' && o !== 'cancelled')).toEqual([]);
+
+      expect(launch).toHaveBeenCalledOnce();
+      const browser = await launch.mock.results[0]?.value;
+      await vi.waitFor(async () => expect(await browser.pages()).toHaveLength(1), {
+        timeout: 5_000,
+      });
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+      log.mockRestore();
+      launch.mockRestore();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   }, 60_000);
 });
 

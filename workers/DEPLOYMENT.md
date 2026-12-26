@@ -130,6 +130,8 @@ The worker treats every document as untrusted and renders it sealed:
   its response is written, so a caller that sends one request at a time (a
   Lambda environment, which takes one invocation at a time) is never refused.
   Set it at or above the platform's per-instance concurrency.
+- **Cancellation.** A render whose caller disconnects is stopped and its slot
+  freed. Its log line has the outcome `cancelled`.
 
 Each render writes one JSON line to stdout at info level (turn it off with
 `RENDER_TIMING_LOG=off`): the route, the outcome and, for a failure, the step

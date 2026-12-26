@@ -49,17 +49,18 @@ export async function executeOperation(
   operation: CoreOperation,
   files: Buffer[],
   rawOptions: unknown,
+  signal?: AbortSignal,
 ): Promise<ExecuteResult> {
   const options = rawOptions ?? {};
 
   switch (operation) {
     case 'merge':
       MergeOptionsSchema.parse(options);
-      return pdf(await mergePdfs(files));
+      return pdf(await mergePdfs(files, signal));
     case 'split':
       return {
         kind: 'pdfs',
-        data: (await splitPdf(one(files), SplitOptionsSchema.parse(options))).map((part) =>
+        data: (await splitPdf(one(files), SplitOptionsSchema.parse(options), signal)).map((part) =>
           part.toString('base64'),
         ),
       };
@@ -82,7 +83,7 @@ export async function executeOperation(
     case 'images-to-pdf':
       return pdf(await imagesToPdf(files, ImagesToPdfOptionsSchema.parse(options)));
     case 'extract-text': {
-      const result = await extractText(one(files), ExtractTextOptionsSchema.parse(options));
+      const result = await extractText(one(files), ExtractTextOptionsSchema.parse(options), signal);
       return { kind: 'text', text: result.text, meta: { pageCount: result.pageCount } };
     }
     case 'resize-pages':

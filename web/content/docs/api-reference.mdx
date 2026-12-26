@@ -228,4 +228,6 @@ Treat `title` and `detail` as user-safe summaries. Do not retry validation
 errors. Retry worker-unavailable responses only with bounded exponential
 backoff. A `503` titled `worker_busy` means a worker is at its concurrency
 limit; a `504` means a worker did not answer within the gateway's deadline.
+If you disconnect before the reply, the job is stopped where possible, and with
+`?output=ref` its result may not be stored.
 Uploads above `MAX_UPLOAD_MB` (default 100) are refused with `413`.

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ClientSignalModule } from './common/client-signal.js';
 import { UploadLimitsModule } from './common/upload-limits.js';
 import { FilesModule } from './files/files.module.js';
 import { OrganizeModule } from './modules/organize/organize.module.js';
@@ -13,6 +14,7 @@ import { HealthController } from './health.controller.js';
 @Module({
   controllers: [HealthController],
   imports: [
+    ClientSignalModule,
     UploadLimitsModule,
     FilesModule,
     OrganizeModule,

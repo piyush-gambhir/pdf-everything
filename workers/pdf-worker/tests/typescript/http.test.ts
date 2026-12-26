@@ -227,7 +227,7 @@ describe('HTTP render options', () => {
         margin: { top: '12mm', left: '0.5in' },
         navigationTimeoutMs: 30000,
       },
-      { limits: { maxPages: 7 } },
+      { limits: { maxPages: 7 }, signal: expect.any(AbortSignal) },
     );
   });
 
@@ -258,7 +258,7 @@ describe('HTTP render options', () => {
     expect(vi.mocked(renderMarkdownToPdf)).toHaveBeenLastCalledWith(
       '# Hi',
       { template: 'rca', title: 'RCA' },
-      { limits: { maxPages: 7 } },
+      { limits: { maxPages: 7 }, signal: expect.any(AbortSignal) },
     );
 
     const refused = await request(origin, '/v1/render/markdown', {
@@ -325,6 +325,58 @@ describe('HTTP admission', () => {
     vi.mocked(renderHtmlToPdf).mockRejectedValueOnce(new Error('Chromium crashed.'));
     expect((await renderHtml()).status).toBe(500);
     for (let i = 0; i < 5; i++) expect((await renderHtml()).status).toBe(200);
+  });
+});
+
+describe('HTTP client disconnect', () => {
+  let server: Server;
+  let origin: string;
+
+  beforeAll(async () => {
+    server = await createHttpServer({ port: 0, apiToken: null, maxActiveRenders: 1 });
+    origin = getServerOrigin(server);
+  });
+
+  afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
+
+  const renderHtml = (signal?: AbortSignal) =>
+    fetch(`${origin}/v1/render/html`, {
+      method: 'POST',
+      body: JSON.stringify({ html: '<p>Hello</p>' }),
+      headers: jsonHeaders,
+      signal,
+    });
+
+  it('cancels the render and frees its slot', async () => {
+    let cancelled = false;
+    let started = false;
+    vi.mocked(renderHtmlToPdf).mockImplementationOnce(
+      (_html, _options, runtime) =>
+        new Promise((_, reject) => {
+          started = true;
+          runtime?.signal?.addEventListener('abort', () => {
+            cancelled = true;
+            reject(runtime.signal?.reason);
+          });
+        }),
+    );
+    const client = new AbortController();
+    const reply = renderHtml(client.signal);
+    reply.catch(() => undefined);
+    await vi.waitFor(() => expect(started).toBe(true));
+    expect((await renderHtml()).status).toBe(503);
+
+    client.abort();
+    await expect(reply).rejects.toMatchObject({ name: 'AbortError' });
+    await vi.waitFor(() => expect(cancelled).toBe(true));
+    expect((await renderHtml()).status).toBe(200);
+  });
+
+  it('does not cancel a render that was answered', async () => {
+    expect((await renderHtml()).status).toBe(200);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const runtime = vi.mocked(renderHtmlToPdf).mock.lastCall?.[2];
+    expect(runtime?.signal?.aborted).toBe(false);
   });
 });
 

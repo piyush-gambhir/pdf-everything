@@ -143,16 +143,21 @@ export function createCoreWorkerServer(options: CoreWorkerServerOptions): Promis
       return;
     }
     active++;
+    const client = new AbortController();
+    res.once('close', () => {
+      if (!res.writableFinished) client.abort();
+    });
     try {
       const request = decodeRequest(JSON.parse(await readBody(req, maxBytes)));
       const result: ExecuteResult = await executeOperation(
         operation,
         request.files,
         request.options,
+        client.signal,
       );
       json(res, 200, result);
     } catch (error) {
-      sendError(res, error);
+      if (!client.signal.aborted) sendError(res, error);
     } finally {
       active--;
     }

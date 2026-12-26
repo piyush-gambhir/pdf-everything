@@ -1,4 +1,5 @@
 import { InvalidPdfError } from '../shared/errors.js';
+import { checkpoint } from '../shared/checkpoint.js';
 
 export interface ExtractTextOptions {
   preserveBlankLines?: boolean;
@@ -14,6 +15,7 @@ function loadPdfjs(): Promise<PdfjsModule> {
 export async function extractText(
   input: Buffer | Uint8Array,
   opts: ExtractTextOptions = {},
+  signal?: AbortSignal,
 ): Promise<{ text: string; pageCount: number }> {
   const { getDocument } = await loadPdfjs();
   const data = new Uint8Array(input);
@@ -35,6 +37,7 @@ export async function extractText(
   try {
     const pages: string[] = [];
     for (let i = 1; i <= doc.numPages; i++) {
+      await checkpoint(signal);
       const page = await doc.getPage(i);
       const content = await page.getTextContent();
       let pageText = '';

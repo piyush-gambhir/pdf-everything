@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { PdfCoreWorkerError } from '../../workers/pdf-core-worker.client.js';
 import { PdfRenderWorkerError } from '../../workers/pdf-render-worker.client.js';
+import { ClientGoneError } from '../client-signal.js';
 import type { Problem } from '@pdf-everything/types';
 
 @Catch()
@@ -13,6 +14,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const res = ctx.getResponse<Response>();
     const req = ctx.getRequest<Request>();
+    // Nobody is left to answer, and a client that leaves is not a failure here.
+    const uploadCutOff = req.destroyed && !req.complete;
+    if (exception instanceof ClientGoneError || uploadCutOff) return;
+
     const problem = toProblem(exception, req.url);
 
     if (problem.status >= 500) {

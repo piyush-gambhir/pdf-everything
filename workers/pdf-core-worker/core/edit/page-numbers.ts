@@ -6,6 +6,7 @@ import {
 } from '@pdf-everything/types';
 import { loadPdf, savePdf } from '../shared/load.js';
 import { computeAnchor } from '../shared/positioning.js';
+import { isolateResources } from '../shared/resources.js';
 
 export type { PageNumberOptions, PageNumberFormat };
 
@@ -24,6 +25,7 @@ export async function addPageNumbers(
   for (let i = 0; i < targets.length; i++) {
     const pageNum = targets[i]!;
     const page = doc.getPage(pageNum - 1);
+    isolateResources(page);
     const label = renderLabel(opts.format, opts.startNumber + i, targets.length);
     const textWidth = font.widthOfTextAtSize(label, opts.fontSize);
     const textHeight = font.heightAtSize(opts.fontSize);

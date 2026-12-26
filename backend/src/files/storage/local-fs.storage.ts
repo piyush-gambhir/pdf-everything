@@ -1,8 +1,19 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
-import { mkdir, open, readFile, unlink, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  unlink,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import type { Readable } from 'node:stream';
+import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
 import Database from 'better-sqlite3';
 import { Logger, type OnModuleInit, type OnModuleDestroy } from '@nestjs/common';
 import type { FileMeta } from '@pdf-everything/types';
@@ -10,6 +21,9 @@ import type { ByteRange, StorageService } from './storage.service.js';
 
 // Larger than the 64 KB default: fewer reads and writes per download, at most a few chunks in memory.
 const READ_CHUNK_BYTES = 512 * 1024;
+const HASH_SLICE_BYTES = 256 * 1024;
+// Far longer than any upload takes to store.
+const STALE_TEMP_MS = 3600_000;
 
 interface FileRow {
   id: string;
@@ -28,6 +42,8 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
   private cleanupTimer?: ReturnType<typeof setInterval>;
   private cleanupTask?: Promise<void>;
   private mutation: Promise<unknown> = Promise.resolve();
+  private readonly uploads = new Set<Promise<unknown>>();
+  private readonly tempDir: string;
 
   constructor(
     private readonly rootDir: string,
@@ -37,8 +53,9 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
       throw new Error('FILE_TTL_HOURS must be a positive number');
     }
     this.rootDir = resolve(rootDir);
+    this.tempDir = join(this.rootDir, '.tmp');
     const dbPath = join(this.rootDir, '.metadata.sqlite');
-    mkdirSync(this.rootDir, { recursive: true });
+    mkdirSync(this.tempDir, { recursive: true });
     this.db = new Database(dbPath);
     this.db.pragma('journal_mode = WAL');
     this.db.exec(`
@@ -74,26 +91,49 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
   async onModuleDestroy(): Promise<void> {
     clearInterval(this.cleanupTimer);
     await this.cleanupTask;
+    await Promise.allSettled(this.uploads);
     await this.mutation;
     this.db.close();
   }
 
   async put(input: { buffer: Buffer; originalName: string; mime: string }): Promise<FileMeta> {
+    const tempPath = join(this.tempDir, randomUUID());
+    const upload = this.store(input, tempPath);
+    this.uploads.add(upload);
+    try {
+      return await upload;
+    } catch (error) {
+      await rm(tempPath, { force: true }).catch(() => undefined);
+      throw error;
+    } finally {
+      this.uploads.delete(upload);
+    }
+  }
+
+  /** Hashes and writes before queueing, so the queue only waits for a rename and an insert. */
+  private async store(
+    input: { buffer: Buffer; originalName: string; mime: string },
+    tempPath: string,
+  ): Promise<FileMeta> {
+    const sha256 = await hashWithoutBlocking(input.buffer);
+    const relPath = join(sha256.slice(0, 2), sha256);
+    const absPath = join(this.rootDir, relPath);
+    const writeTemp = () => writeFile(tempPath, input.buffer, { flag: 'wx' });
+
+    let reuse = await hasSize(absPath, input.buffer.byteLength);
+    if (!reuse) await writeTemp();
+
     return this.mutate(async () => {
-      const sha256 = createHash('sha256').update(input.buffer).digest('hex');
+      if (reuse && !(await hasSize(absPath, input.buffer.byteLength))) {
+        // A delete removed the existing bytes while this upload was queued.
+        reuse = false;
+        await writeTemp();
+      }
+      if (!reuse) await moveIntoPlace(tempPath, absPath);
+
       const id = randomUUID();
       const now = new Date();
       const expires = new Date(now.getTime() + this.ttlHours * 3600_000);
-      const relPath = join(sha256.slice(0, 2), sha256);
-      const absPath = join(this.rootDir, relPath);
-
-      await mkdir(dirname(absPath), { recursive: true });
-      try {
-        await writeFile(absPath, input.buffer, { flag: 'wx' });
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-      }
-
       this.db
         .prepare(
           `INSERT INTO files (id, sha256, size, mime, original_name, created_at, expires_at, path)
@@ -160,7 +200,23 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
     });
   }
 
+  /**
+   * Removes what a crash left behind. Only by age: during a rolling restart another process can
+   * still be writing here.
+   */
+  private async removeStaleTempFiles(): Promise<void> {
+    const oldest = Date.now() - STALE_TEMP_MS;
+    for (const name of await readdir(this.tempDir)) {
+      const path = join(this.tempDir, name);
+      const stats = await stat(path).catch(() => null);
+      if (stats && stats.mtimeMs < oldest) await rm(path, { force: true }).catch(() => undefined);
+    }
+  }
+
   async cleanupExpired(): Promise<number> {
+    await this.removeStaleTempFiles().catch((error: unknown) =>
+      this.logger.warn(`Temporary files were not cleaned up: ${String(error)}`),
+    );
     return this.mutate(async () => {
       const now = new Date().toISOString();
       const { deletedCount, orphanPaths } = this.db.transaction(() => {
@@ -239,6 +295,34 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
       .prepare<[string, string], FileRow>('SELECT * FROM files WHERE id = ? AND expires_at > ?')
       .get(id, new Date().toISOString());
   }
+}
+
+async function hashWithoutBlocking(buffer: Buffer): Promise<string> {
+  const hash = createHash('sha256');
+  for (let offset = 0; offset < buffer.byteLength; offset += HASH_SLICE_BYTES) {
+    if (offset > 0) await yieldToEventLoop();
+    hash.update(buffer.subarray(offset, offset + HASH_SLICE_BYTES));
+  }
+  return hash.digest('hex');
+}
+
+/** Creates the target directory only when it is missing, which saves a disk call per upload. */
+async function moveIntoPlace(from: string, to: string): Promise<void> {
+  try {
+    await rename(from, to);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    await mkdir(dirname(to), { recursive: true });
+    await rename(from, to);
+  }
+}
+
+/** The size check also rejects a file cut short by a crash. */
+async function hasSize(path: string, size: number): Promise<boolean> {
+  return stat(path).then(
+    (stats) => stats.size === size,
+    () => false,
+  );
 }
 
 function rowToMeta(row: FileRow): FileMeta {
