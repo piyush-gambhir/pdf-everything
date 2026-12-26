@@ -12,6 +12,11 @@
   --color-fd-primary-foreground: var(--brand-foreground);
   --color-fd-card: var(--surface-1);
   --color-fd-secondary: var(--surface-1);
+  /* Shades separate things here, not lines. */
+  --surface-1: oklch(0.175 0 0);
+  --surface-2: oklch(0.215 0 0);
+  --border: transparent;
+  --color-fd-border: transparent;
 }
 
 @theme inline {
@@ -48,8 +53,8 @@
   }
 
   html {
-    /* One pixel less than the header, so its border covers the section's. */
-    scroll-padding-top: calc(4rem - 1px);
+    
+    scroll-padding-top: 4rem;
   }
 
   ::selection {
@@ -60,13 +65,13 @@
 @layer components {
   .site-container {
     width: 100%;
-    max-width: 100rem;
+    max-width: 74rem;
     margin-inline: auto;
-    padding-inline: clamp(1rem, 3.4vw, 3.5rem);
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
   }
 
   .site-section {
-    padding-block: clamp(5rem, 10vw, 8.5rem);
+    padding-block: clamp(3.5rem, 7vw, 5rem);
   }
 
   .focus-ring:focus-visible {
@@ -105,12 +110,11 @@
   }
 
   .btn-secondary {
-    border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
-    background: color-mix(in oklab, var(--surface-2) 70%, transparent);
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
   }
 
   .btn-secondary:hover {
-    background: var(--surface-3);
+    background: color-mix(in oklab, var(--foreground) 16%, transparent);
   }
 
   .lede {
@@ -126,6 +130,10 @@
 
   .prose {
     --tw-prose-body: color-mix(in oklab, var(--foreground) 86%, transparent);
+  }
+
+  .prose :where(thead, tbody tr:nth-child(even)) {
+    background: var(--surface-1);
   }
 
   .prose :where(h1, h2, h3, h4) {

@@ -3,9 +3,9 @@ import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
 
 import { CodeTabs } from '@/components/code-tabs';
 import { PaperRoom } from '@/components/paper-room';
-import { PaperStory } from '@/components/paper-story';
 import { StampPad } from '@/components/stamp-pad';
 import { ToolWall } from '@/components/tool-wall';
+import { Workbench } from '@/components/workbench';
 import { CONSOLE_URL } from '@/lib/links';
 
 const CURL = `curl --fail -X POST "$API_ORIGIN/api/v1/organize/rotate" \\
@@ -39,29 +39,32 @@ open("rotated.pdf", "wb").write(response.content)`;
 export default function HomePage() {
   return (
     <>
-      <PaperStory>
-        <h1 className="giga">Push PDFs around.</h1>
-        <div className="mt-[clamp(1.25rem,2.4vw,2.25rem)] flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
-          <p className="story-lead">
-            Nineteen tools to merge, split, stamp and fill PDFs, on your own server. Use them in the
-            browser or from your code.
+      <section className="sky">
+        <div className="site-container flex flex-col items-center pt-14 pb-16 text-center sm:pt-14 sm:pb-20">
+          <h1 className="display-1 max-w-3xl">Every PDF tool you need, on your own server</h1>
+          <p className="lead mt-5 max-w-lg">
+            Merge, split, stamp, convert and fill PDFs in the browser, or call the same nineteen
+            tools from your code.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <a href={CONSOLE_URL} className="btn btn-primary btn-large">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <a href={CONSOLE_URL} className="btn btn-primary">
               Open the console
             </a>
-            <Link href="/docs/quickstart" className="btn btn-secondary btn-large">
+            <Link href="/docs/quickstart" className="btn btn-secondary">
               Read the quickstart
             </Link>
           </div>
+          <div className="mt-10 w-full text-left">
+            <Workbench />
+          </div>
         </div>
-      </PaperStory>
+      </section>
 
       <section className="px-[clamp(0.5rem,1.2vw,1.25rem)] pt-[clamp(0.5rem,1.2vw,1.25rem)]">
         <StampPad />
       </section>
 
-      <section id="tools" className="site-wide py-[clamp(6rem,13vw,12rem)]">
+      <section id="tools" className="site-container py-[clamp(6rem,13vw,12rem)]">
         <h2 className="mb-8 text-lg font-medium sm:mb-10">All nineteen tools</h2>
         <ToolWall />
       </section>
@@ -86,7 +89,7 @@ export default function HomePage() {
         </PaperRoom>
       </section>
 
-      <section id="api" className="site-wide py-[clamp(6rem,13vw,12rem)]">
+      <section id="api" className="site-container py-[clamp(6rem,13vw,12rem)]">
         <h2 className="mega max-w-[11ch]">What you click is what you can call.</h2>
         <div className="mt-[clamp(2.5rem,5vw,4.5rem)] grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-20">
           <div>
