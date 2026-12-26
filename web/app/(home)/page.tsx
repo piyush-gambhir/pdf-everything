@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
 
+import { CardFan } from '@/components/card-fan';
 import { CodeTabs } from '@/components/code-tabs';
 import { PaperRoom } from '@/components/paper-room';
+import { ReportPage } from '@/components/report-page';
 import { StampPad } from '@/components/stamp-pad';
 import { ToolWall } from '@/components/tool-wall';
 import { Workbench } from '@/components/workbench';
@@ -40,7 +42,7 @@ export default function HomePage() {
   return (
     <>
       <section className="sky">
-        <div className="site-container flex flex-col items-center pt-14 pb-16 text-center sm:pt-14 sm:pb-20">
+        <div className="hero-copy site-container flex flex-col items-center pt-14 text-center">
           <h1 className="display-1 max-w-3xl">Every PDF tool you need, on your own server</h1>
           <p className="lead mt-5 max-w-lg">
             Merge, split, stamp, convert and fill PDFs in the browser, or call the same nineteen
@@ -54,10 +56,19 @@ export default function HomePage() {
               Read the quickstart
             </Link>
           </div>
-          <div className="mt-10 w-full text-left">
-            <Workbench />
-          </div>
         </div>
+        <div className="mt-12 sm:mt-14">
+          <CardFan
+            cards={[0, 1, 2, 3, 4, 5].map((page) => (
+              <ReportPage key={page} index={page} />
+            ))}
+          />
+        </div>
+      </section>
+
+      <section className="site-container py-[clamp(5rem,11vw,10rem)]">
+        <h2 className="mega mb-[clamp(2rem,4vw,3.5rem)] max-w-[12ch]">Now put them in order.</h2>
+        <Workbench />
       </section>
 
       <section className="px-[clamp(0.5rem,1.2vw,1.25rem)] pt-[clamp(0.5rem,1.2vw,1.25rem)]">

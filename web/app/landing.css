@@ -47,7 +47,6 @@
     outline: 2px solid var(--ring);
     outline-offset: -2px;
   }
-
 }
 
 /* Leave room for the copy button, so long lines stop before it. */
@@ -191,8 +190,7 @@ figure.shiki > div:first-child:has(button) + div {
   cursor: crosshair;
   border-radius: 0.375rem;
   background: #ffffff;
-  box-shadow:
-    0 3rem 5rem -2.5rem rgb(0 0 0 / 0.4);
+  box-shadow: 0 3rem 5rem -2.5rem rgb(0 0 0 / 0.4);
   touch-action: manipulation;
   user-select: none;
   container-type: inline-size;
@@ -456,8 +454,69 @@ figure.shiki > div:first-child:has(button) + div {
   }
 }
 
-/* The hero demo: six pages on glass, over the sky. */
-.sky .desk {
+/* Cards spread over the bottom of the hero. They pass behind the words. */
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-copy a {
+  pointer-events: auto;
+}
+
+.fan {
+  --card: clamp(11rem, 21.5vw, 21rem);
+  --ratio: 1.36;
+  container-type: inline-size;
+  position: relative;
+  height: calc(var(--card) * var(--ratio) * 1.02);
+}
+
+.fan-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card);
+  height: calc(var(--card) * var(--ratio));
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #17181c;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 1.5rem 3.5rem -0.75rem rgb(0 0 0 / 0.6);
+  transform: translate(calc(-50% + var(--x) * 100cqw), calc(var(--y) * var(--card) * var(--ratio)))
+    rotate(var(--turn));
+}
+
+.fan-card:active {
+  cursor: grabbing;
+}
+
+.fan-card > * {
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .fan {
+    --card: 43vw;
+    height: calc(var(--card) * var(--ratio) * 1.72);
+  }
+
+  .fan-card {
+    transform: translate(
+        calc(-50% + var(--tall-x) * 100cqw),
+        calc(var(--tall-y) * var(--card) * var(--ratio))
+      )
+      rotate(var(--tall-turn));
+  }
+}
+
+/* Six pages to work on by hand. */
+.desk {
   border-radius: 1.25rem;
   background: color-mix(in oklab, var(--surface-2) 56%, transparent);
 }
@@ -549,7 +608,10 @@ figure.shiki > div:first-child:has(button) + div {
 
 .desk-number {
   position: absolute;
-  font: 400 4.7cqw / 1 Helvetica, Arial, sans-serif;
+  font:
+    400 4.7cqw / 1 Helvetica,
+    Arial,
+    sans-serif;
   animation: desk-number 420ms cubic-bezier(0.2, 1.6, 0.4, 1) var(--wait) backwards;
 }
 
