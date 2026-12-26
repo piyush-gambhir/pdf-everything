@@ -2,6 +2,7 @@ import { degrees, rgb, StandardFonts } from 'pdf-lib';
 import { parsePageRange, type WatermarkOptions } from '@pdf-everything/types';
 import { loadPdf, savePdf } from '../shared/load.js';
 import { computeAnchor } from '../shared/positioning.js';
+import { isolateResources } from '../shared/resources.js';
 
 export type { WatermarkOptions };
 
@@ -22,6 +23,7 @@ export async function watermarkPdf(
 
   for (const p of targets) {
     const page = doc.getPage(p - 1);
+    isolateResources(page);
     const { x, y } = computeAnchor(
       opts.position,
       page.getSize(),
