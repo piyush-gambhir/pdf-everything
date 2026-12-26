@@ -141,13 +141,21 @@ export function createHttpServer(opts: HttpServerOptions): Promise<Server> {
   const maxRequestBytes = opts.maxRequestBytes ?? DEFAULT_MAX_REQUEST_BYTES;
   const maxActiveRenders = opts.maxActiveRenders ?? DEFAULT_MAX_ACTIVE_RENDERS;
   const runtime: RenderRuntime = { limits: opts.limits };
-  const runtimeFor = (route: 'html' | 'markdown', inputBytes: number): RenderRuntime =>
+  const runtimeFor = (
+    route: 'html' | 'markdown',
+    inputBytes: number,
+    signal: AbortSignal,
+  ): RenderRuntime =>
     opts.logRenderTimings
-      ? { ...runtime, onTimings: (timings) => logRender(route, inputBytes, timings) }
-      : runtime;
+      ? { ...runtime, signal, onTimings: (timings) => logRender(route, inputBytes, timings) }
+      : { ...runtime, signal };
   let activeRenders = 0;
 
-  async function handleRender(req: IncomingMessage, pathname: string): Promise<Reply> {
+  async function handleRender(
+    req: IncomingMessage,
+    pathname: string,
+    signal: AbortSignal,
+  ): Promise<Reply> {
     let body: RenderRequest;
     let inputBytes: number;
     try {
@@ -188,7 +196,7 @@ export function createHttpServer(opts: HttpServerOptions): Promise<Server> {
       } catch (error) {
         return refusedOptions(error);
       }
-      return rendered(() => renderHtmlToPdf(html, options, runtimeFor('html', inputBytes)));
+      return rendered(() => renderHtmlToPdf(html, options, runtimeFor('html', inputBytes, signal)));
     }
 
     if (hasHtml || typeof body.markdown !== 'string' || body.markdown.length === 0) {
@@ -202,7 +210,7 @@ export function createHttpServer(opts: HttpServerOptions): Promise<Server> {
       return refusedOptions(error);
     }
     return rendered(() =>
-      renderMarkdownToPdf(markdown, options, runtimeFor('markdown', inputBytes)),
+      renderMarkdownToPdf(markdown, options, runtimeFor('markdown', inputBytes, signal)),
     );
   }
 
@@ -264,13 +272,17 @@ export function createHttpServer(opts: HttpServerOptions): Promise<Server> {
       return;
     }
     activeRenders++;
+    const client = new AbortController();
+    res.once('close', () => {
+      if (!res.writableFinished) client.abort();
+    });
     let reply: Reply;
     try {
-      reply = await handleRender(req, pathname);
+      reply = await handleRender(req, pathname, client.signal);
     } finally {
       activeRenders--;
     }
-    send(res, reply);
+    if (!client.signal.aborted) send(res, reply);
   });
 
   return new Promise<Server>((resolve, reject) => {

@@ -15,6 +15,7 @@ import type {
   SplitOptions,
   WatermarkOptions,
 } from '@pdf-everything/types';
+import { ClientGoneError, workerSignal } from '../common/client-signal.js';
 import { timerMs } from '../common/env.js';
 
 type WorkerResult =
@@ -46,13 +47,15 @@ async function execute(
   files: Array<Buffer | Uint8Array>,
   options: unknown = {},
 ): Promise<WorkerResult> {
-  const signal = AbortSignal.timeout(workerTimeoutMs);
-  const timedOut = () =>
-    new PdfCoreWorkerError(
-      'worker_timeout',
-      504,
-      `The PDF core worker did not answer within ${workerTimeoutMs} ms.`,
-    );
+  const signal = workerSignal(workerTimeoutMs);
+  const stopped = () =>
+    signal.reason instanceof ClientGoneError
+      ? signal.reason
+      : new PdfCoreWorkerError(
+          'worker_timeout',
+          504,
+          `The PDF core worker did not answer within ${workerTimeoutMs} ms.`,
+        );
   let response: Response;
   try {
     response = await fetch(`${workerOrigin}/v1/execute/${operation}`, {
@@ -68,7 +71,7 @@ async function execute(
       signal,
     });
   } catch (error) {
-    if (signal.aborted) throw timedOut();
+    if (signal.aborted) throw stopped();
     throw new PdfCoreWorkerError(
       'worker_unavailable',
       503,
@@ -78,7 +81,7 @@ async function execute(
 
   const body = (await response.json().catch(() => null)) as
     WorkerResult | { error?: string; message?: string } | null;
-  if (signal.aborted) throw timedOut();
+  if (signal.aborted) throw stopped();
   if (!response.ok) {
     const problem = body && 'error' in body ? body : null;
     throw new PdfCoreWorkerError(

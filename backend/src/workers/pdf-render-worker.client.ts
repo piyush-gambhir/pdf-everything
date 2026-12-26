@@ -1,4 +1,5 @@
 import type { HtmlToPdfRequest, MarkdownToPdfRequest } from '@pdf-everything/types';
+import { ClientGoneError, workerSignal } from '../common/client-signal.js';
 import { timerMs } from '../common/env.js';
 
 export class PdfRenderWorkerError extends Error {
@@ -20,7 +21,7 @@ const workerToken = process.env.PDF_RENDER_WORKER_TOKEN?.trim();
 const workerTimeoutMs = timerMs(process.env.PDF_RENDER_WORKER_TIMEOUT_MS) ?? 60_000;
 
 async function render(path: 'html' | 'markdown', body: unknown): Promise<Buffer> {
-  const signal = AbortSignal.timeout(workerTimeoutMs);
+  const signal = workerSignal(workerTimeoutMs);
   try {
     let response: Response;
     try {
@@ -55,6 +56,7 @@ async function render(path: 'html' | 'markdown', body: unknown): Promise<Buffer>
     }
     return Buffer.from(await response.arrayBuffer());
   } catch (error) {
+    if (signal.reason instanceof ClientGoneError) throw signal.reason;
     if (signal.aborted) {
       throw new PdfRenderWorkerError(
         'render_worker_timeout',
