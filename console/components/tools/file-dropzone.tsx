@@ -109,7 +109,7 @@ export function FileDropzone({
           }
         }}
         className={cn(
-          "group flex cursor-pointer flex-col items-center justify-center rounded-2xl px-6 text-center",
+          "upload-area group flex cursor-pointer flex-col items-center justify-center rounded-2xl px-6 text-center",
           "transition-colors duration-150",
           files.length > 0 ? "py-6" : "py-20",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -121,7 +121,7 @@ export function FileDropzone({
             "mb-3 grid size-11 place-items-center rounded-xl transition-colors",
             isDragging
               ? "bg-accent text-accent-foreground"
-              : "bg-input text-muted-foreground group-hover:text-accent"
+              : "bg-input text-muted-foreground group-hover:text-brand"
           )}
         >
           <UploadCloud className="size-4.5" />
@@ -135,7 +135,7 @@ export function FileDropzone({
         </p>
         <p className="ui-caption mt-1 text-muted-foreground">
           Drag and drop or{" "}
-          <span className="font-medium text-accent">
+          <span className="font-medium text-brand">
             choose from your device
           </span>
         </p>
@@ -150,6 +150,7 @@ export function FileDropzone({
         <input
           ref={inputRef}
           type="file"
+          data-page-drop={multiple ? "files" : "a file"}
           accept={acceptStr}
           multiple={multiple}
           className="hidden"
@@ -176,7 +177,7 @@ export function FileDropzone({
                 variant="ghost"
                 size="xs"
                 onClick={() => inputRef.current?.click()}
-                className="text-accent"
+                className="text-brand"
               >
                 <Plus className="size-3" />
                 Add more
