@@ -11,6 +11,26 @@ export function HomeSearch({ items }: { items: Destination[] }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function focusSearch(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.key.toLowerCase() !== 'k'
+      )
+        return;
+      event.preventDefault();
+      input.current?.focus({ preventScroll: true });
+      input.current?.select();
+      input.current?.scrollIntoView({ block: 'center' });
+      setOpen(true);
+    }
+    document.addEventListener('keydown', focusSearch);
+    return () => document.removeEventListener('keydown', focusSearch);
+  }, []);
   const terms =
     query
       .toLowerCase()
@@ -21,19 +41,24 @@ export function HomeSearch({ items }: { items: Destination[] }) {
             word,
           ),
       ) ?? [];
-  const score = (item: Destination) =>
-    terms.reduce((sum, term) => {
+  const score = (item: Destination) => {
+    const title = item.title.toLowerCase();
+    if (title === query.trim().toLowerCase()) return 100;
+    return terms.reduce((sum, term) => {
       const word = term.replace(/s$/, '');
       if (!word) return sum;
       return (
         sum +
-        (item.title.toLowerCase().includes(word)
-          ? 4
-          : item.keywords?.toLowerCase().includes(word)
-            ? 1
-            : 0)
+        (title.startsWith(word)
+          ? 6
+          : title.includes(word)
+            ? 4
+            : item.keywords?.toLowerCase().includes(word)
+              ? 1
+              : 0)
       );
     }, 0);
+  };
   const matches = (
     terms.length ? items.filter(score).sort((a, b) => score(b) - score(a)) : items
   ).slice(0, 5);
@@ -49,6 +74,7 @@ export function HomeSearch({ items }: { items: Destination[] }) {
       onSubmit={(event) => {
         event.preventDefault();
         if (!open) {
+          input.current?.focus();
           setOpen(true);
           return;
         }
@@ -56,6 +82,7 @@ export function HomeSearch({ items }: { items: Destination[] }) {
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
+          event.preventDefault();
           input.current?.focus();
           setOpen(false);
         }
@@ -64,7 +91,8 @@ export function HomeSearch({ items }: { items: Destination[] }) {
         setOpen(true);
         const links = Array.from(event.currentTarget.querySelectorAll('a'));
         const active = links.findIndex((link) => link === document.activeElement);
-        const index = event.key === 'ArrowDown' ? active + 1 : active - 1;
+        const index =
+          event.key === 'ArrowDown' ? active + 1 : active === -1 ? links.length - 1 : active - 1;
         (links[index] ?? input.current)?.focus();
       }}
     >
@@ -73,6 +101,7 @@ export function HomeSearch({ items }: { items: Destination[] }) {
       </span>
       <input
         type="search"
+        aria-keyshortcuts="Control+k Meta+k"
         enterKeyHint="search"
         autoComplete="off"
         ref={input}
@@ -86,6 +115,16 @@ export function HomeSearch({ items }: { items: Destination[] }) {
           setOpen(true);
         }}
       />
+      <kbd
+        aria-hidden="true"
+        className={styles.hotkey}
+        ref={(node) => {
+          if (node)
+            node.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
+        }}
+      >
+        Ctrl K
+      </kbd>
       <button
         aria-label="Find a match"
         type="submit"
@@ -95,6 +134,15 @@ export function HomeSearch({ items }: { items: Destination[] }) {
       </button>
       {open && (
         <div className={styles.results} onMouseDown={(event) => event.preventDefault()}>
+          <p className={styles.resultLabel} role="status">
+            {!matches.length
+              ? 'No matches'
+              : !terms.length
+                ? 'Quick links'
+                : matches.length === 1
+                  ? 'One suggestion'
+                  : 'Suggestions'}
+          </p>
           {results.map((item) => (
             <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
               {item.title}

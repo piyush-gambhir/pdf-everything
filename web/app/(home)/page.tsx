@@ -172,7 +172,7 @@ export default function HomePage() {
       </section>
 
       <section id="tools" className="site-container py-[clamp(6rem,13vw,12rem)]">
-        <h2 className="mb-8 text-lg font-medium sm:mb-10">All nineteen tools</h2>
+        <h2 className="mega mb-10 sm:mb-16">All nineteen tools</h2>
         <ToolWall />
       </section>
 
@@ -218,25 +218,29 @@ export default function HomePage() {
         </div>
       </section>
       <section id="faq" className={styles.faq}>
-        <small>FAQ</small>
-        <h2>Common questions</h2>
-        <details>
-          <summary>
-            How many PDFs can I merge?
-            <Plus />
-          </summary>
-          <p>Combine up to 50 files at once. Arrange them in the console before merging.</p>
-        </details>
-        <details>
-          <summary>
-            Can I automate a PDF task?
-            <Plus />
-          </summary>
-          <p>
-            Yes. Each console tool has a matching REST endpoint. Start with the rotation example
-            above, then change the options for your documents.
-          </p>
-        </details>
+        <div>
+          <small>FAQ</small>
+          <h2>Common questions</h2>
+        </div>
+        <div>
+          <details>
+            <summary>
+              How many PDFs can I merge?
+              <Plus />
+            </summary>
+            <p>Combine up to 50 files at once. Arrange them in the console before merging.</p>
+          </details>
+          <details>
+            <summary>
+              Can I automate a PDF task?
+              <Plus />
+            </summary>
+            <p>
+              Yes. Each console tool has a matching REST endpoint. Start with the rotation example
+              above, then change the options for your documents.
+            </p>
+          </details>
+        </div>
       </section>
     </>
   );
