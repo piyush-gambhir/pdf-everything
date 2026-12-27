@@ -489,3 +489,20 @@ html:root {
   margin-top: 0.25rem;
   opacity: 0.78;
 }
+
+@media (max-width: 767px) {
+  #nd-page figure.shiki pre {
+    width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  #nd-page figure.shiki .line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #nd-page figure.shiki button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
   CheckCircle2,
+  SlidersHorizontal,
   Download,
   FileText,
   Loader2,
   RotateCcw,
 } from "lucide-react"
-import { toast } from "sonner"
+
 import type { FileMeta } from "@pdf-everything/types"
 import {
   ApiError,
@@ -40,11 +41,15 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
   const [options, setOptions] = useState<unknown>(tool?.defaultOptions)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const resultPanel = useRef<HTMLElement>(null)
+  const editor = useRef<HTMLDivElement>(null)
   const request = useRef<AbortController | null>(null)
 
   useEffect(() => () => request.current?.abort(), [])
 
   useEffect(() => {
+    if (result) resultPanel.current?.focus()
     if (result && result.kind !== "multi-files") {
       return () => URL.revokeObjectURL(result.url)
     }
@@ -53,10 +58,14 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
   if (!tool) return <div className="p-6">Unknown tool: {toolId}</div>
   const requiresFiles = tool.requiresFiles !== false
 
+  const edit = () => {
+    setResult(null)
+    requestAnimationFrame(() => editor.current?.focus())
+  }
   const reset = () => {
     setFiles([])
     setOptions(tool.defaultOptions)
-    setResult(null)
+    edit()
   }
 
   const canSubmit =
@@ -66,13 +75,14 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
     const controller = new AbortController()
     request.current?.abort()
     request.current = controller
+    setError(null)
     setBusy(true)
     try {
       const parsed = tool.schema.safeParse(options)
       if (!parsed.success) {
-        toast.error("Invalid options", {
-          description: parsed.error.issues[0]?.message ?? "Validation failed",
-        })
+        setError(
+          parsed.error.issues[0]?.message ?? "Check the options and try again."
+        )
         return
       }
       const payload = {
@@ -93,12 +103,10 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
             parsed.data
           ) ?? deriveFilename(files[0]?.name, tool.id)
         setResult({ kind: "binary", url, filename, size: blob.size })
-        toast.success("Done — your file is ready")
       } else if (tool.responseType === "multi-files") {
         const json = await postJson<SplitResponse>(payload)
         controller.signal.throwIfAborted()
         setResult({ kind: "multi-files", files: json.files })
-        toast.success(`Done — ${json.files.length} files ready`)
       } else if (tool.responseType === "text") {
         const text = await postText(payload)
         controller.signal.throwIfAborted()
@@ -114,24 +122,22 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
           url: URL.createObjectURL(blob),
           size: blob.size,
         })
-        toast.success("Done — text extracted")
       } else {
         const data = await postJson<unknown>(payload)
         controller.signal.throwIfAborted()
         const json = JSON.stringify(data, null, 2)
         const blob = new Blob([json], { type: "application/json" })
         setResult({ kind: "json", json, url: URL.createObjectURL(blob) })
-        toast.success("Done")
       }
     } catch (err) {
       if (controller.signal.aborted) return
-      if (err instanceof ApiError) {
-        toast.error(err.problem.title, { description: err.problem.detail })
-      } else {
-        toast.error("Request failed", {
-          description: err instanceof Error ? err.message : "Unknown error",
-        })
-      }
+      setError(
+        err instanceof ApiError
+          ? err.problem.detail || err.problem.title
+          : err instanceof Error
+            ? err.message
+            : "The request failed. Try again."
+      )
     } finally {
       if (!controller.signal.aborted) setBusy(false)
     }
@@ -154,23 +160,45 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
       </div>
 
       {result ? (
-        <div className="app-panel mt-8 p-5 sm:p-8">
-          <ResultView result={result} onReset={reset} />
-        </div>
+        <section
+          tabIndex={-1}
+          ref={resultPanel}
+          aria-label="Result"
+          className="result-panel app-panel mt-6 p-5 sm:p-8"
+        >
+          <ResultView result={result} />
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <Button variant="outline" size="lg" onClick={edit}>
+              <SlidersHorizontal />
+              Edit settings
+            </Button>
+            <Button variant="ghost" size="lg" onClick={reset}>
+              <RotateCcw />
+              Start over
+            </Button>
+          </div>
+        </section>
       ) : (
         <div
+          ref={editor}
+          tabIndex={-1}
+          aria-label="Tool settings"
+          role="group"
           className={
             requiresFiles
-              ? "mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
+              ? "mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
               : "mt-8 max-w-4xl"
           }
         >
           {requiresFiles && (
-            <section aria-label="Files">
+            <section aria-label="Files" className="min-w-0" inert={busy}>
               <div>
                 <FileDropzone
                   files={files}
-                  onChange={setFiles}
+                  onChange={(next) => {
+                    setError(null)
+                    setFiles(next)
+                  }}
                   acceptMimes={tool.acceptMimes}
                   acceptExtensions={tool.acceptExtensions}
                   multiple={tool.multiple}
@@ -191,16 +219,27 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
                 : "app-panel overflow-hidden"
             }
           >
-            <div className="p-5">
+            <div className="p-5" inert={busy}>
               <div>
                 <tool.OptionsForm
                   value={options as never}
-                  onChange={setOptions as never}
+                  onChange={(next) => {
+                    setError(null)
+                    setOptions(next)
+                  }}
                 />
               </div>
             </div>
 
             <div className="px-5 pb-5">
+              {error && (
+                <p
+                  role="alert"
+                  className="mb-3 rounded-xl bg-danger-soft p-3 text-sm wrap-anywhere text-danger"
+                >
+                  {error}
+                </p>
+              )}
               <Button
                 className="w-full"
                 size="lg"
@@ -217,13 +256,25 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
                 )}
               </Button>
 
-              {!canSubmit && requiresFiles && (
+              {busy && (
+                <Button
+                  variant="ghost"
+                  className="mt-2 w-full"
+                  onClick={() => {
+                    request.current?.abort()
+                    setBusy(false)
+                  }}
+                >
+                  Cancel request
+                </Button>
+              )}
+              {!busy && !canSubmit && requiresFiles && (
                 <p className="ui-caption mt-2.5 text-center text-muted-foreground">
-                  Add{" "}
-                  {tool.minFiles === 1
-                    ? "a file"
-                    : `at least ${tool.minFiles} files`}{" "}
-                  to continue
+                  {files.length === 0
+                    ? tool.minFiles === 1
+                      ? "Choose a file to continue"
+                      : `Choose at least ${tool.minFiles} files`
+                    : `Add ${tool.minFiles - files.length} more ${tool.minFiles - files.length === 1 ? "file" : "files"} to continue`}
                 </p>
               )}
 
@@ -238,21 +289,15 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
   )
 }
 
-function ResultView({
-  result,
-  onReset,
-}: {
-  result: Result
-  onReset: () => void
-}) {
+function ResultView({ result }: { result: Result }) {
   if (result.kind === "binary") {
     return (
-      <div className="py-3 text-center">
+      <div className="text-center">
         <div className="mx-auto grid size-12 place-items-center rounded-full bg-success-soft text-success">
           <CheckCircle2 className="size-5" />
         </div>
         <div>
-          <h3 className="ui-title mt-4 font-semibold">Your file is ready</h3>
+          <h3 className="mt-4 text-2xl font-semibold">Your file is ready</h3>
           <p className="ui-body mt-1 text-muted-foreground">
             {result.filename} · {formatBytes(result.size)}
           </p>
@@ -263,10 +308,6 @@ function ResultView({
               <Download className="size-4" />
               Download
             </a>
-          </Button>
-          <Button variant="outline" size="lg" onClick={onReset}>
-            <RotateCcw className="size-4" />
-            Start over
           </Button>
         </div>
       </div>
@@ -279,7 +320,7 @@ function ResultView({
           <div className="mx-auto grid size-12 place-items-center rounded-full bg-success-soft text-success">
             <CheckCircle2 className="size-5" />
           </div>
-          <h3 className="ui-title mt-4 font-semibold">
+          <h3 className="mt-4 text-2xl font-semibold">
             {result.files.length} files ready
           </h3>
         </div>
@@ -304,12 +345,6 @@ function ResultView({
             </li>
           ))}
         </ul>
-        <div className="flex justify-center">
-          <Button variant="outline" onClick={onReset}>
-            <RotateCcw className="size-4" />
-            Start over
-          </Button>
-        </div>
       </div>
     )
   }
@@ -335,10 +370,6 @@ function ResultView({
                 Download
               </a>
             </Button>
-            <Button variant="outline" onClick={onReset}>
-              <RotateCcw className="size-4" />
-              Start over
-            </Button>
           </div>
         </div>
         <TextPreview text={result.text} />
@@ -360,10 +391,6 @@ function ResultView({
               <Download className="size-4" />
               Download
             </a>
-          </Button>
-          <Button variant="outline" onClick={onReset}>
-            <RotateCcw className="size-4" />
-            Start over
           </Button>
         </div>
       </div>
