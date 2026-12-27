@@ -56,16 +56,15 @@ export default function HomePage() {
         <header className={styles.hero} id="home">
           <HomeMotion />
           <HomeNav>
-            <Link href="#tools">Tools</Link>
-            <Link href="#api">API</Link>
             <Link className={styles.brand} href="#home">
               <Files />
               PDF Everything
             </Link>
+            <Link href="#tools">Tools</Link>
+            <Link href="#api">API</Link>
+
             <Link href="/docs">Docs</Link>
             <Link href="#faq">FAQ</Link>
-          </HomeNav>
-          <div className={styles.orbit}>
             <HomeSearch
               items={TOOL_GROUPS.flatMap((group) =>
                 group.tools.map((tool) => ({
@@ -75,25 +74,31 @@ export default function HomePage() {
                 })),
               )}
             />
-          </div>
+            <a href="#demo" className={styles.demoLink}>
+              Try the demo <ArrowUpRight />
+            </a>
+          </HomeNav>
           <div className={styles.pitch}>
             <div>
-              <small>Your PDF toolkit</small>
-              <h1>
-                <span>Every page, exactly</span> <span>where you want it.</span>
-              </h1>
+              <h1>Every page in its place</h1>
               <p>
-                Merge files, rearrange pages and fill forms. <br />
-                Use the console or call the same 19 tools by API.
+                Merge reports, reorder scans and fill forms. Work with 19 PDF tools in the console
+                or run the same steps through the API.
               </p>
             </div>
             <a className={styles.pill} href={CONSOLE_URL}>
               Open console <ArrowRight />
             </a>
           </div>
+          <div className={styles.art}>
+            <a className={styles.pin} href="#demo">
+              <strong>One PDF</strong>Merge up to 50 files
+            </a>
+          </div>
         </header>
         <div className={styles.grid}>
           <section className={styles.shortcuts} aria-label="Shortcuts">
+            <span>Go straight to a PDF tool</span>
             <a href={consoleToolUrl('merge')}>
               <Files />
               Merge
@@ -116,18 +121,11 @@ export default function HomePage() {
             </a>
           </section>
           <section className={styles.intro}>
-            <small>How it works</small>
-            <h2>
-              Start with your pages.{' '}
-              <span>
-                Combine reports, remove a blank sheet or turn a stack of images into one PDF.
-              </span>{' '}
-              Keep the final file in order.
-            </h2>
+            <h2>A better way to handle paperwork</h2>
+            <p>Combine files, pull out a chapter or turn a sideways scan upright.</p>
           </section>
           <div className={styles.cards}>
             <a data-feature href={consoleToolUrl('merge')}>
-              <Files />
               <h3>
                 Merge PDFs
                 <ArrowUpRight />
@@ -135,7 +133,6 @@ export default function HomePage() {
               <p>Combine separate documents into one file in the order you choose.</p>
             </a>
             <a data-feature href={consoleToolUrl('split')}>
-              <Scissors />
               <h3>
                 Split a PDF
                 <ArrowUpRight />
@@ -143,7 +140,6 @@ export default function HomePage() {
               <p>Save a chapter or a range of pages as a separate document.</p>
             </a>
             <a data-feature href={consoleToolUrl('rotate')}>
-              <RotateCw />
               <h3>
                 Rotate pages
                 <ArrowUpRight />
