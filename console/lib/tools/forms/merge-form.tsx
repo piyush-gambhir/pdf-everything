@@ -10,7 +10,8 @@ export function MergeOptionsForm({
   onChange,
 }: OptionsFormProps<MergeOptions>) {
   return (
-    <div className="space-y-2">
+    <details className="settings-fold space-y-2">
+      <summary>Save as {value.outputFilename || "merged.pdf"}</summary>
       <Label htmlFor="merge-filename">Output filename</Label>
       <Input
         id="merge-filename"
@@ -23,6 +24,6 @@ export function MergeOptionsForm({
       <p className="ui-caption text-muted-foreground">
         Drag PDFs in the order you want them combined.
       </p>
-    </div>
+    </details>
   )
 }

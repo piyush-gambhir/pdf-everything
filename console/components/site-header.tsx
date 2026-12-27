@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
@@ -13,12 +13,24 @@ import { TOOLS } from "@/lib/tools/registry"
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    function close(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false)
+        menuButton.current?.focus()
+      }
+    }
+    document.addEventListener("keydown", close)
+    return () => document.removeEventListener("keydown", close)
+  }, [open])
   const id = usePathname().replace(/^\/+|\/+$/g, "")
   const tool = TOOLS.find((item) => item.id === id)
 
   return (
     <>
-      <header className="flex h-16 shrink-0 items-center gap-3 px-4 sm:px-8">
+      <header className="workbar flex h-16 shrink-0 items-center gap-3 px-4 sm:px-8">
         <Link href="/" className="flex rounded-md md:hidden">
           <Wordmark />
         </Link>
@@ -46,6 +58,7 @@ export function SiteHeader() {
             size="icon"
             className="md:hidden"
             aria-label={open ? "Close tools" : "Open tools"}
+            ref={menuButton}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
@@ -54,7 +67,7 @@ export function SiteHeader() {
         </div>
       </header>
       {open && (
-        <div className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-background pt-3 md:hidden">
+        <div className="mobile-tools fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-background pt-3 md:hidden">
           <ToolNav onNavigate={() => setOpen(false)} />
         </div>
       )}

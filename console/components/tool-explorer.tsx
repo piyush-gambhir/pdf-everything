@@ -32,22 +32,25 @@ export function ToolExplorer() {
   )
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-        What do you need to do?
-      </h1>
+    <div className="directory mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
+      <header className="product-banner">
+        <span className="product-label">PDF Everything tools</span>
+        <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+          What do you need to do?
+        </h1>
 
-      <div className="relative mt-6 max-w-xl">
-        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={`Search ${TOOLS.length} tools`}
-          aria-label="Search PDF tools"
-          className="h-12 rounded-full pl-11 text-base"
-        />
-      </div>
+        <div className="relative mt-6 max-w-xl">
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={`Search ${TOOLS.length} tools`}
+            aria-label="Search PDF tools"
+            className="h-12 rounded-full pl-11 text-base"
+          />
+        </div>
+      </header>
 
       <div aria-live="polite" className="mt-12 space-y-12">
         {groups.map(([category, tools]) => (

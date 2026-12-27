@@ -1,3 +1,4 @@
+import { CopyFallback } from '@/components/docs/copy-fallback';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Geist, Geist_Mono } from 'next/font/google';
@@ -6,6 +7,7 @@ import { RootProvider } from 'fumadocs-ui/provider/next';
 import SearchDialog from '@/components/search-dialog';
 
 import './global.css';
+import './design.css';
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
@@ -36,8 +38,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#0a0a0a',
+  colorScheme: 'light',
+  themeColor: '#fbfaf8',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -45,12 +47,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`dark ${geist.variable} ${geistMono.variable} font-sans antialiased`}
+      className={`light ${geist.variable} ${geistMono.variable} font-sans antialiased`}
     >
       <body className="flex min-h-svh flex-col">
-        <RootProvider search={{ SearchDialog }} theme={{ forcedTheme: 'dark' }}>
+        <RootProvider search={{ SearchDialog }} theme={{ forcedTheme: 'light' }}>
           {children}
         </RootProvider>
+        <CopyFallback />
       </body>
     </html>
   );

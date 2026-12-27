@@ -1,8 +1,10 @@
+import { PageDrop } from "@/components/page-drop"
 import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
+import "./design.css"
 import { SiteSidebar } from "@/components/site-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { Toaster } from "@/components/ui/sonner"
@@ -44,8 +46,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
-  themeColor: "#0a0a0a",
+  colorScheme: "light",
+  themeColor: "#fbfaf8",
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -53,7 +55,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       className={cn(
-        "dark antialiased",
+        "light antialiased",
         fontMono.variable,
         "font-sans",
         geist.variable
@@ -64,15 +66,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <SiteSidebar />
           <div className="flex min-w-0 flex-1 flex-col">
             <SiteHeader />
+            <PageDrop />
             {HAS_SERVER ? null : (
               <p className="bg-surface-2 px-4 py-3 text-sm sm:px-8">
-                You can look around, but no PDF server is connected here and
-                nothing is uploaded.{" "}
+                Preview mode. Files stay on this device.{" "}
                 <a
                   href={`${DOCS_URL}quickstart/`}
                   className="font-medium underline underline-offset-4"
                 >
-                  Run your own to use the tools
+                  Set up a PDF server
                 </a>
               </p>
             )}

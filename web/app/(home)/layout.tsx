@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
 
 import { SiteFooter } from '@/components/site-footer';
-import { SiteHeader } from '@/components/site-header';
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <>
-      <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main className="dark flex-1 bg-background text-foreground">{children}</main>
       <SiteFooter />
     </>
   );

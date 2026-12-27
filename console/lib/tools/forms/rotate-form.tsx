@@ -33,7 +33,8 @@ export function RotateOptionsForm({
           ]}
         />
       </div>
-      <div className="space-y-2">
+      <details className="settings-fold space-y-2">
+        <summary>{value.pages ? "Pages " + value.pages : "All pages"}</summary>
         <Label htmlFor={pagesId}>Pages (optional)</Label>
         <Input
           id={pagesId}
@@ -47,7 +48,7 @@ export function RotateOptionsForm({
           Leave blank to rotate every page. Format:{" "}
           <code className="rounded bg-muted px-1">1-3, 5, 7-9</code>
         </p>
-      </div>
+      </details>
     </div>
   )
 }
