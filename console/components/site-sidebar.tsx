@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutGrid } from "lucide-react"
+import { ChevronDown, LayoutGrid } from "lucide-react"
 
 import { Wordmark } from "@/components/wordmark"
 import { toolsByCategory } from "@/lib/tools/registry"
@@ -29,10 +29,11 @@ export function ToolNav({ onNavigate }: { onNavigate?: () => void }) {
         All tools
       </Link>
       {GROUPS.map(([category, tools]) => (
-        <div key={category} className="mt-5">
-          <p className="ui-caption px-2.5 pb-1 font-semibold">
+        <details key={category} open className="mt-6">
+          <summary className="rail-toggle px-2.5 pb-2">
             {CATEGORY_META[category].label}
-          </p>
+            <ChevronDown className="size-3.5" />
+          </summary>
           <ul>
             {tools.map(({ id, title, Icon }) => (
               <li key={id}>
@@ -54,7 +55,7 @@ export function ToolNav({ onNavigate }: { onNavigate?: () => void }) {
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       ))}
     </nav>
   )
@@ -62,7 +63,7 @@ export function ToolNav({ onNavigate }: { onNavigate?: () => void }) {
 
 export function SiteSidebar() {
   return (
-    <aside className="hidden h-full w-64 shrink-0 flex-col bg-sidebar md:flex">
+    <aside className="workrail hidden h-full w-64 shrink-0 flex-col bg-sidebar md:flex">
       <div className="flex h-16 shrink-0 items-center px-5">
         <Link
           href="/"

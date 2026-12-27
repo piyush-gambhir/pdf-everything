@@ -141,7 +141,7 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
-      <div className="flex items-start gap-4">
+      <div className="product-banner flex items-start gap-4">
         <span className="hidden size-12 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand sm:grid">
           <ToolIcon className="size-5" strokeWidth={1.75} />
         </span>

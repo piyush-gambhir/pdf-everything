@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
+import "./design.css"
 import { SiteSidebar } from "@/components/site-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { Toaster } from "@/components/ui/sonner"
@@ -44,8 +45,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
-  themeColor: "#0a0a0a",
+  colorScheme: "light",
+  themeColor: "#fbfaf8",
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -53,7 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       className={cn(
-        "dark antialiased",
+        "light antialiased",
         fontMono.variable,
         "font-sans",
         geist.variable
