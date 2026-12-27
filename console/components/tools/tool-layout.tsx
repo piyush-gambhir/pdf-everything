@@ -12,6 +12,7 @@ import {
 
 import type { FileMeta } from "@pdf-everything/types"
 import {
+  HAS_SERVER,
   ApiError,
   postBinary,
   postJson,
@@ -244,9 +245,11 @@ export function ToolLayout({ toolId }: ToolLayoutProps) {
                 className="w-full"
                 size="lg"
                 onClick={submit}
-                disabled={!canSubmit}
+                disabled={!HAS_SERVER || !canSubmit}
               >
-                {busy ? (
+                {!HAS_SERVER ? (
+                  "Server required"
+                ) : busy ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
                     Processing…

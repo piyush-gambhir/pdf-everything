@@ -1,3 +1,4 @@
+import { site } from '@/lib/site';
 import {
   Files,
   Scissors,
@@ -6,6 +7,7 @@ import {
   Stamp,
   ArrowRight,
   ArrowUpRight,
+  Server,
   Plus,
 } from 'lucide-react';
 import { HomeSearch, HomeNav, HomeMotion } from './home-search';
@@ -64,7 +66,7 @@ export default function HomePage() {
             <Link href="#api">API</Link>
 
             <Link href="/docs">Docs</Link>
-            <Link href="#faq">FAQ</Link>
+            <Link href="/docs/deployment">Self-host</Link>
             <HomeSearch
               items={TOOL_GROUPS.flatMap((group) =>
                 group.tools.map((tool) => ({
@@ -74,13 +76,22 @@ export default function HomePage() {
                 })),
               )}
             />
-            <a href="#demo" className={styles.demoLink}>
-              Try the demo <ArrowUpRight />
+            <a href={site.repository} className={styles.demoLink}>
+              GitHub <ArrowUpRight />
             </a>
           </HomeNav>
+          <div className={styles.mobileLinks}>
+            <Link href="/docs/deployment">
+              <Server size={17} />
+              Self-host
+            </Link>
+            <a href={site.repository}>
+              GitHub <ArrowUpRight size={17} />
+            </a>
+          </div>
           <div className={styles.pitch}>
             <div>
-              <h1>Every page in its place</h1>
+              <h1>Open-source tools for every PDF</h1>
               <p>
                 Merge reports, reorder scans and fill forms. Work with 19 PDF tools in the console
                 or run the same steps through the API.

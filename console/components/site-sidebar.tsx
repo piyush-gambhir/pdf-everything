@@ -29,7 +29,11 @@ export function ToolNav({ onNavigate }: { onNavigate?: () => void }) {
         All tools
       </Link>
       {GROUPS.map(([category, tools]) => (
-        <details key={category} open className="mt-6">
+        <details
+          key={category}
+          open={!current || tools.some((tool) => tool.id === current)}
+          className="mt-4"
+        >
           <summary className="rail-toggle px-2.5 pb-2">
             {CATEGORY_META[category].label}
             <ChevronDown className="size-3.5" />

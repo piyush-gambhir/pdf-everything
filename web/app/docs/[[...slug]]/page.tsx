@@ -12,8 +12,7 @@ export default async function Page(props: { params: Promise<{ slug?: string[] }>
 
   return (
     <DocsPage toc={toc} full={page.data.full}>
-      <header className="product-banner">
-        <span className="product-label">PDF Everything docs</span>
+      <header className="docs-heading">
         <DocsTitle>{page.data.title}</DocsTitle>
         <DocsDescription>{page.data.description}</DocsDescription>
       </header>

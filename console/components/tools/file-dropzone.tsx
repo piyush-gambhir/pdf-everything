@@ -150,6 +150,7 @@ export function FileDropzone({
         <input
           ref={inputRef}
           type="file"
+          data-page-drop={multiple ? "files" : "a file"}
           accept={acceptStr}
           multiple={multiple}
           className="hidden"

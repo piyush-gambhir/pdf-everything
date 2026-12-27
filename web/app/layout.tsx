@@ -1,3 +1,4 @@
+import { CopyFallback } from '@/components/docs/copy-fallback';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Geist, Geist_Mono } from 'next/font/google';
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <RootProvider search={{ SearchDialog }} theme={{ forcedTheme: 'light' }}>
           {children}
         </RootProvider>
+        <CopyFallback />
       </body>
     </html>
   );
