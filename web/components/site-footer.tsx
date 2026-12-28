@@ -1,37 +1,48 @@
-import { BrandIcon } from '@/components/brand-icon';
 import Link from 'next/link';
-
-import { Wordmark } from '@/components/wordmark';
+import { GithubIcon } from '@/components/github-icon';
 import { site } from '@/lib/site';
+import { CONSOLE_URL } from '@/lib/links';
 
-const linkClass =
-  'focus-ring flex min-h-9 items-center rounded-md text-sm transition-opacity hover:opacity-70';
+const item = 'inline-flex min-h-11 min-w-11 items-center gap-2 hover:text-ink';
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="site-container flex flex-col gap-8 py-10 md:flex-row md:items-start md:justify-between">
-        <div>
-          <Wordmark />
-          <p className="mt-3 text-sm">{site.footnote}</p>
-        </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
+    <footer className="bg-raised">
+      <div className="wrap grid gap-5 py-10 text-[0.9375rem] text-soft">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-7">
           {site.footer.map(({ label, href }) =>
-            href.startsWith('/') && href !== site.action.href ? (
-              <Link key={label} href={href} className={linkClass}>
+            // The console is a separate app, so the router must stay out of it.
+            href.startsWith('/') && href !== CONSOLE_URL ? (
+              <Link key={label} href={href} className={item}>
                 {label}
               </Link>
             ) : (
-              <a key={label} href={href} className={linkClass}>
-                {label === 'GitHub' && <BrandIcon name="github" />} {label}
+              <a key={label} href={href} className={item}>
+                {label === 'GitHub' ? <GithubIcon /> : null}
+                {label}
               </a>
             ),
           )}
         </nav>
+        <p className="text-sm leading-relaxed">
+          Open source under the MIT license. See also{' '}
+          <a href={site.sisters[0]!.href} className="text-link">
+            {site.sisters[0]!.label}
+          </a>{' '}
+          and{' '}
+          <a href={site.sisters[1]!.href} className="text-link">
+            {site.sisters[1]!.label}
+          </a>
+          .
+        </p>
+        <p className="text-sm">
+          © {new Date().getFullYear()} {site.name}. Built by{' '}
+          <a href="https://www.piyushgambhir.com" className="text-link">
+            Piyush Gambhir
+          </a>
+          .
+        </p>
       </div>
-      <p aria-hidden className="footer-name" style={{ fontSize: '14.6vw' }}>
-        {site.name}
-      </p>
     </footer>
   );
 }

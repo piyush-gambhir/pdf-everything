@@ -1,25 +1,37 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { SiteProvider } from '@/components/provider';
+import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { destinations } from '@/lib/destinations';
+import { CONSOLE_URL } from '@/lib/links';
+
+export const metadata: Metadata = { title: 'Page not found' };
 
 export default function NotFound() {
   return (
-    <>
-      <SiteHeader />
-      <main className="flex flex-1 flex-col justify-center py-24">
-        <div className="site-container">
-          <h1 className="display-2">This page does not exist</h1>
-          <p className="lead mt-4">The address may have changed.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/" className="btn btn-primary">
-              Go to the home page
-            </Link>
-            <Link href="/docs" className="btn btn-secondary">
-              Read the docs
-            </Link>
-          </div>
-        </div>
+    <SiteProvider>
+      <SiteHeader destinations={destinations} />
+      <main className="wrap flex flex-1 flex-col justify-center py-24">
+        <h1 className="display">Page not found</h1>
+        <p className="mt-4 max-w-[34rem] text-lg text-soft">
+          This address doesn’t match any page. Try the{' '}
+          <Link href="/docs" className="text-link">
+            docs
+          </Link>
+          , open the{' '}
+          <a href={CONSOLE_URL} className="text-link">
+            console
+          </a>{' '}
+          or go back to the{' '}
+          <Link href="/" className="text-link">
+            home page
+          </Link>
+          .
+        </p>
       </main>
-    </>
+      <SiteFooter />
+    </SiteProvider>
   );
 }
