@@ -23,6 +23,7 @@ process.env.MAX_UPLOAD_MB = '1';
 process.env.STORAGE_DIR = storage;
 process.env.PDF_RENDER_WORKER_URL = `http://127.0.0.1:${(worker.address() as AddressInfo).port}`;
 
+const { loadInputs } = await import('../src/common/load-inputs.js');
 const { NestFactory } = await import('@nestjs/core');
 const { AppModule } = await import('../src/app.module.js');
 const { AllExceptionsFilter } = await import('../src/common/filters/all-exceptions.filter.js');
@@ -32,6 +33,11 @@ function form(fields: Record<string, string | Blob>): FormData {
   for (const [name, value] of Object.entries(fields)) body.append(name, value);
   return body;
 }
+
+it('rejects a scalar upload before attempting to process its length', async () => {
+  const malformed = { uploads: 'invalid' } as unknown as Parameters<typeof loadInputs>[0];
+  await expect(loadInputs(malformed)).rejects.toThrow('Expected an array of uploads');
+});
 
 describe('gateway upload limits', () => {
   let app: NestExpressApplication;
@@ -53,6 +59,18 @@ describe('gateway upload limits', () => {
     await new Promise((resolve) => worker.close(resolve));
     rmSync(storage, { recursive: true, force: true });
   });
+
+  it.each([{}, 'bad-id', ['one', 'two'], [''], [42]].map((fileIds) => ({ fileIds })))(
+    'validates $fileIds before a single-PDF lookup',
+    async ({ fileIds }) => {
+      const response = await fetch(`${origin}/v1/organize/rotate`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ fileIds, options: { angle: 90 } }),
+      });
+      expect(response.status).toBe(400);
+    },
+  );
 
   it('stores an upload within the limit', async () => {
     const response = await fetch(`${origin}/v1/files`, {

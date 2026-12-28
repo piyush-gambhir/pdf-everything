@@ -45,7 +45,8 @@ export class MergeController {
   ) {
     const { buffers } = await loadInputs({
       uploads,
-      fileIds: body.fileIds,
+      maxFiles: 50,
+      fileIds: body?.fileIds,
       files: this.files,
     });
     const opts = parseOptions(body.options, MergeOptionsSchema);

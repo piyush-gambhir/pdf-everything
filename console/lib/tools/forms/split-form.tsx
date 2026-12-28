@@ -2,9 +2,9 @@
 
 import { useId } from "react"
 import type { SplitOptions } from "@pdf-everything/types"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { SegmentedControl } from "@/components/tools/segmented-control"
+import { CommaListInput } from "./comma-list-input"
 import type { OptionsFormProps } from "../types"
 
 export function SplitOptionsForm({
@@ -44,19 +44,11 @@ export function SplitOptionsForm({
       {value.mode === "ranges" && (
         <div className="space-y-2">
           <Label htmlFor={rangesId}>Ranges (one per output)</Label>
-          <Input
+          <CommaListInput
             id={rangesId}
             placeholder="1-2, 3-5"
-            value={value.ranges.join(", ")}
-            onChange={(e) =>
-              onChange({
-                mode: "ranges",
-                ranges: e.target.value
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean),
-              })
-            }
+            value={value.ranges}
+            onChange={(items) => onChange({ mode: "ranges", ranges: items })}
           />
           <p className="ui-caption text-muted-foreground">
             Each comma-separated entry becomes a separate output PDF.

@@ -1,5 +1,6 @@
 import { degrees, rgb, StandardFonts } from 'pdf-lib';
-import { parsePageRange, type WatermarkOptions } from '@pdf-everything/types';
+import { type WatermarkOptions } from '@pdf-everything/types';
+import { selectedPages } from '../shared/pages.js';
 import { loadPdf, savePdf } from '../shared/load.js';
 import { computeAnchor } from '../shared/positioning.js';
 import { isolateResources } from '../shared/resources.js';
@@ -12,11 +13,7 @@ export async function watermarkPdf(
 ): Promise<Buffer> {
   const doc = await loadPdf(input);
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
-  const total = doc.getPageCount();
-  const targets =
-    opts.pages === undefined
-      ? Array.from({ length: total }, (_, i) => i + 1)
-      : parsePageRange(opts.pages, total);
+  const targets = selectedPages(doc, opts.pages);
 
   const textWidth = font.widthOfTextAtSize(opts.text, opts.fontSize);
   const textHeight = font.heightAtSize(opts.fontSize);

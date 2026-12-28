@@ -30,7 +30,7 @@ export function rcaTemplate(bodyHtml: string, title: string): string {
     padding-top: 1.1em;
     position: relative;
   }
-  h1::before {
+  h1::after {
     content: '';
     display: block;
     position: absolute;
@@ -83,7 +83,6 @@ export function rcaTemplate(bodyHtml: string, title: string): string {
     flex-shrink: 0;
   }
 
-  /* ── H3: Subsection headings ── */
   h3 {
     font-size: 0.95em;
     font-weight: 700;
@@ -161,7 +160,6 @@ export function rcaTemplate(bodyHtml: string, title: string): string {
   table.meta-table td { border-bottom: 1px solid #e2e8f0; }
   table.meta-table tr:last-child td { border-bottom: none; }
 
-  /* ── Regular tables ── */
   table {
     border-collapse: collapse;
     width: 100%;
@@ -177,11 +175,9 @@ export function rcaTemplate(bodyHtml: string, title: string): string {
   tbody tr:nth-child(even) td { background: #f8fafc; }
   tbody tr:last-child td { border-bottom: none; }
 
-  /* ── Paragraphs ── */
   p { margin-top: 0; margin-bottom: 0.8em; }
   strong { font-weight: 700; color: #0f172a; }
 
-  /* ── Inline code ── */
   code {
     font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
     font-size: 83%;
@@ -191,7 +187,6 @@ export function rcaTemplate(bodyHtml: string, title: string): string {
     border-radius: 3px;
   }
 
-  /* ── Code blocks ── */
   pre {
     background: #0f172a;
     border-radius: 8px;
@@ -205,7 +200,6 @@ export function rcaTemplate(bodyHtml: string, title: string): string {
   }
   pre code { background: transparent; color: inherit; padding: 0; font-size: 100%; border: none; }
 
-  /* ── Blockquotes ── */
   blockquote {
     border-left: 4px solid #e2e8f0;
     padding: 0.3em 1em;

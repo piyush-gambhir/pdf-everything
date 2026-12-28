@@ -74,9 +74,6 @@ export function renderHtml(request: HtmlToPdfRequest): Promise<Buffer> {
 }
 
 export function renderMarkdown(request: MarkdownToPdfRequest): Promise<Buffer> {
-  const { markdown, template, title, ...pdfOptions } = request;
-  return render('markdown', {
-    markdown,
-    options: { ...pdfOptions, template, title },
-  });
+  const { markdown, ...options } = request;
+  return render('markdown', { markdown, options });
 }

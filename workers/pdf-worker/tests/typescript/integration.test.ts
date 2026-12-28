@@ -11,6 +11,7 @@ import {
   shutdownBrowser,
   type RenderTimings,
 } from '../../core/html.js';
+import { rcaTemplate } from '../../core/templates/rca.js';
 import { createHttpServer } from '../../deploy/docker/http.js';
 
 const chromium = process.env.RUN_BROWSER_INTEGRATION === '1' ? resolveChromiumPath() : null;
@@ -53,6 +54,28 @@ describe.skipIf(!chromium)('integration: real Chromium rendering', () => {
       }),
     });
     await expectPdf(response);
+  }, 30_000);
+
+  it('renders both the RCA label and the incident heading stripe', async () => {
+    const html = rcaTemplate('<h1>Incident</h1>', 'Report');
+    const pdf = await renderHtmlToPdf(
+      html,
+      {},
+      {
+        postProcess: () => {
+          const heading = document.querySelector('h1')!;
+          const label = getComputedStyle(heading, '::before');
+          const stripe = getComputedStyle(heading, '::after');
+          if (!label.content.includes('ROOT CAUSE ANALYSIS') || label.position === 'absolute') {
+            throw new Error('The report label must occupy its own line');
+          }
+          if (stripe.content === 'none' || !stripe.backgroundImage.includes('linear-gradient')) {
+            throw new Error('Missing incident heading stripe');
+          }
+        },
+      },
+    );
+    expect(countPdfPages(pdf)).toBe(1);
   }, 30_000);
 
   it('renders Markdown through the shared HTML renderer', async () => {

@@ -71,6 +71,16 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
       );
       CREATE INDEX IF NOT EXISTS idx_files_sha ON files(sha256);
       CREATE INDEX IF NOT EXISTS idx_files_expires ON files(expires_at);
+      CREATE TABLE IF NOT EXISTS pending_unlinks (sha256 TEXT PRIMARY KEY, path TEXT NOT NULL);
+      CREATE TRIGGER IF NOT EXISTS enqueue_orphan AFTER DELETE ON files
+      WHEN NOT EXISTS (SELECT 1 FROM files WHERE sha256 = OLD.sha256)
+      BEGIN
+        INSERT OR IGNORE INTO pending_unlinks VALUES (OLD.sha256, OLD.path);
+      END;
+      CREATE TRIGGER IF NOT EXISTS cancel_unlink AFTER INSERT ON files
+      BEGIN
+        DELETE FROM pending_unlinks WHERE sha256 = NEW.sha256;
+      END;
     `);
   }
 
@@ -181,23 +191,30 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
 
   async delete(id: string): Promise<boolean> {
     return this.mutate(async () => {
-      const row = this.db
-        .prepare<[string], Pick<FileRow, 'sha256' | 'path'>>(
-          'SELECT sha256, path FROM files WHERE id = ?',
-        )
+      const deleted = this.db
+        .prepare<[string], { sha256: string }>('DELETE FROM files WHERE id = ? RETURNING sha256')
         .get(id);
-      if (!row) return false;
-      this.db.prepare('DELETE FROM files WHERE id = ?').run(id);
-      const remaining = this.db
-        .prepare<[string], { '1': number }>('SELECT 1 FROM files WHERE sha256 = ? LIMIT 1')
-        .get(row.sha256);
-      if (!remaining) {
-        try {
-          await unlink(join(this.rootDir, row.path));
-        } catch {}
-      }
+      if (!deleted) return false;
+      const pending = this.db
+        .prepare<[string], { path: string }>('SELECT path FROM pending_unlinks WHERE sha256 = ?')
+        .get(deleted.sha256);
+      if (pending) await this.unlinkOrphan(deleted.sha256, pending.path);
       return true;
     });
+  }
+
+  // The delete trigger journals the last reference in the same transaction as
+  // the metadata deletion. A restart or temporary filesystem error is retryable.
+  private async unlinkOrphan(sha256: string, path: string): Promise<void> {
+    try {
+      await unlink(join(this.rootDir, path));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        this.logger.warn(`File removal failed, will retry: ${String(error)}`);
+        return;
+      }
+    }
+    this.db.prepare('DELETE FROM pending_unlinks WHERE sha256 = ?').run(sha256);
   }
 
   /**
@@ -219,46 +236,12 @@ export class LocalFsStorage implements StorageService, OnModuleInit, OnModuleDes
     );
     return this.mutate(async () => {
       const now = new Date().toISOString();
-      const { deletedCount, orphanPaths } = this.db.transaction(() => {
-        const candidates = this.db
-          .prepare<[string], Pick<FileRow, 'sha256' | 'path'>>(
-            'SELECT DISTINCT sha256, path FROM files WHERE expires_at <= ?',
-          )
-          .all(now);
-        if (candidates.length === 0) {
-          return { deletedCount: 0, orphanPaths: [] as string[] };
-        }
-
-        const deleteResult = this.db.prepare('DELETE FROM files WHERE expires_at <= ?').run(now);
-
-        const stillReferenced = new Set<string>();
-        const chunkSize = 500;
-        for (let i = 0; i < candidates.length; i += chunkSize) {
-          const chunk = candidates.slice(i, i + chunkSize).map((row) => row.sha256);
-          const placeholders = chunk.map(() => '?').join(', ');
-          const rows = this.db
-            .prepare<string[], { sha256: string }>(
-              `SELECT DISTINCT sha256 FROM files WHERE sha256 IN (${placeholders})`,
-            )
-            .all(...chunk);
-          for (const row of rows) {
-            stillReferenced.add(row.sha256);
-          }
-        }
-
-        const orphans = candidates
-          .filter((row) => !stillReferenced.has(row.sha256))
-          .map((row) => row.path);
-        return { deletedCount: deleteResult.changes, orphanPaths: orphans };
-      })();
-
-      for (const relPath of orphanPaths) {
-        try {
-          await unlink(join(this.rootDir, relPath));
-        } catch {}
-      }
-
-      return deletedCount;
+      const result = this.db.prepare('DELETE FROM files WHERE expires_at <= ?').run(now);
+      const pending = this.db
+        .prepare<[], Pick<FileRow, 'sha256' | 'path'>>('SELECT sha256, path FROM pending_unlinks')
+        .all();
+      for (const row of pending) await this.unlinkOrphan(row.sha256, row.path);
+      return result.changes;
     });
   }
 

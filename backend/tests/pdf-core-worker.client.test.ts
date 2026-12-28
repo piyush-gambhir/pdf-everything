@@ -45,14 +45,18 @@ describe('Nest Chromium worker client', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    await renderMarkdown({
-      markdown: '# Hello',
-      template: 'academic',
-      title: 'Paper',
-      format: 'A4',
-      printBackground: true,
-      navigationTimeoutMs: 30000,
-    });
+    await expect(
+      renderMarkdown({
+        markdown: '# Hello',
+        template: 'academic',
+        title: 'Paper',
+        format: 'A4',
+        printBackground: true,
+        navigationTimeoutMs: 30000,
+      }),
+    ).resolves.toEqual(Buffer.from('%PDF-test'));
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('http://127.0.0.1:8010/v1/render/markdown');
   });
 
   it('turns worker failures into public gateway errors', async () => {

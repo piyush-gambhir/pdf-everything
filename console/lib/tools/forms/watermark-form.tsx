@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { OptionalPages } from "./optional-pages"
 import type { OptionsFormProps } from "../types"
 
 const POSITIONS: Position[] = [
@@ -34,7 +35,6 @@ export function WatermarkOptionsForm({
   const fId = useId()
   const oId = useId()
   const rId = useId()
-  const pgId = useId()
 
   return (
     <div className="space-y-3">
@@ -110,14 +110,9 @@ export function WatermarkOptionsForm({
         </div>
       </div>
       <div>
-        <Label htmlFor={pgId}>Pages (optional)</Label>
-        <Input
-          id={pgId}
-          placeholder="all pages"
-          value={value.pages ?? ""}
-          onChange={(e) =>
-            onChange({ ...value, pages: e.target.value || undefined })
-          }
+        <OptionalPages
+          value={value.pages}
+          onChange={(pages) => onChange({ ...value, pages })}
         />
       </div>
     </div>

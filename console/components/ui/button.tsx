@@ -12,13 +12,8 @@ const buttonVariants = cva(
         default:
           "bg-foreground text-background hover:bg-foreground/85 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100",
         outline: "bg-input hover:bg-input/70",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/75 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
-        destructive:
-          "bg-destructive/20 text-destructive hover:bg-destructive/30",
-        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default:
@@ -28,8 +23,6 @@ const buttonVariants = cva(
         lg: "h-10 gap-1.5 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         icon: "size-9",
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-7",
-        "icon-lg": "size-10",
       },
     },
     defaultVariants: {

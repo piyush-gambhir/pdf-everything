@@ -8,8 +8,9 @@ import {
   popGraphicsState,
   pushGraphicsState,
 } from 'pdf-lib';
-import type { ImagesToPdfOptions, PageSize } from '@pdf-everything/types';
+import type { ImagesToPdfOptions } from '@pdf-everything/types';
 import { EmptyInputError } from '../shared/errors.js';
+import { SIZES } from '../shared/pages.js';
 import { savePdf } from '../shared/load.js';
 
 export type { ImagesToPdfOptions };
@@ -22,14 +23,6 @@ function loadSharp(): Promise<SharpFn> {
   sharpModule ??= import('sharp').then((m) => m.default);
   return sharpModule;
 }
-
-const SIZES: Record<Exclude<PageSize, 'auto'>, [number, number]> = {
-  a4: [595, 842],
-  a3: [842, 1191],
-  a5: [420, 595],
-  letter: [612, 792],
-  legal: [612, 1008],
-};
 
 type PreparedImage =
   | { kind: 'jpeg'; bytes: Uint8Array }
@@ -49,11 +42,11 @@ async function prepareImage(input: Buffer | Uint8Array): Promise<PreparedImage> 
     : Buffer.from(input.buffer, input.byteOffset, input.byteLength);
   const meta = await sharp(buf).metadata();
   if (meta.format === 'jpeg') {
-    return { kind: 'jpeg', bytes: new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength) };
+    return { kind: 'jpeg', bytes: buf };
   }
   if (meta.format !== 'png') {
     const jpg = await sharp(buf).jpeg({ quality: 90 }).toBuffer();
-    return { kind: 'jpeg', bytes: new Uint8Array(jpg.buffer, jpg.byteOffset, jpg.byteLength) };
+    return { kind: 'jpeg', bytes: jpg };
   }
 
   // Embed PNG via libvips decode + native zlib FlateDecode (avoids pdf-lib's
@@ -63,21 +56,12 @@ async function prepareImage(input: Buffer | Uint8Array): Promise<PreparedImage> 
     .toBuffer({ resolveWithObject: true });
   const pixels = info.width * info.height;
 
-  if (info.channels === 1) {
+  if (info.channels === 1 || info.channels === 3) {
     return {
       kind: 'raw',
       width: info.width,
       height: info.height,
-      colorSpace: 'DeviceGray',
-      deflatedRgb: await deflate(data, { level: 6 }),
-    };
-  }
-  if (info.channels === 3) {
-    return {
-      kind: 'raw',
-      width: info.width,
-      height: info.height,
-      colorSpace: 'DeviceRGB',
+      colorSpace: info.channels === 1 ? 'DeviceGray' : 'DeviceRGB',
       deflatedRgb: await deflate(data, { level: 6 }),
     };
   }
@@ -137,7 +121,10 @@ export async function imagesToPdf(
   let imageIndex = 0;
   for (const item of prepared) {
     if (item.kind === 'jpeg') {
-      const embedded = await doc.embedJpg(item.bytes);
+      // pdf-lib reads JPEG markers from offset zero of the backing ArrayBuffer.
+      const embedded = await doc.embedJpg(
+        item.bytes.byteOffset ? Uint8Array.from(item.bytes) : item.bytes,
+      );
       const [pageW, pageH] = computePageDims(opts, embedded.width, embedded.height);
       const page = doc.addPage([pageW, pageH]);
       const availW = pageW - opts.margin * 2;
@@ -213,7 +200,6 @@ function computePageDims(opts: ImagesToPdfOptions, imgW: number, imgH: number): 
   const wantLandscape =
     opts.orientation === 'landscape' || (opts.orientation === 'auto' && imgW > imgH);
   if (wantLandscape && w < h) [w, h] = [h, w];
-  if (!wantLandscape && opts.orientation !== 'auto' && w > h) [w, h] = [h, w];
   return [w, h];
 }
 

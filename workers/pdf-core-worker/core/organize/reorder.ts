@@ -1,3 +1,4 @@
+import { createPageCopier } from '../shared/copy-pages.js';
 import { PDFDocument } from 'pdf-lib';
 import { loadPdf, savePdf } from '../shared/load.js';
 import { PageOutOfRangeError } from '../shared/errors.js';
@@ -24,8 +25,8 @@ export async function reorderPages(
   }
 
   const out = await PDFDocument.create();
-  const copied = await out.copyPages(
-    src,
+  const copied = createPageCopier(src)(
+    out,
     opts.order.map((p) => p - 1),
   );
   for (const page of copied) out.addPage(page);

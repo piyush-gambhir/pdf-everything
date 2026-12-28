@@ -5,25 +5,22 @@ import type { ZodType } from "zod"
 export type ToolCategory =
   "organize" | "edit" | "convert-to" | "convert-from" | "forms" | "misc"
 
-export const CATEGORY_META: Record<
-  ToolCategory,
-  { label: string; description: string }
-> = {
-  organize: {
-    label: "Organize",
-    description: "Merge, split, reorder, rotate pages",
-  },
-  edit: { label: "Edit", description: "Watermark, page numbers, metadata" },
-  "convert-to": {
-    label: "Convert to PDF",
-    description: "Images, HTML, and Markdown to PDF",
-  },
-  "convert-from": {
-    label: "Convert from PDF",
-    description: "Extract text from PDFs",
-  },
-  forms: { label: "Forms", description: "Fill, extract, and flatten forms" },
-  misc: { label: "Other", description: "Resize pages and convert page sizes" },
+export const CATEGORY_META: Record<ToolCategory, { label: string }> = {
+  organize: { label: "Organize" },
+  edit: { label: "Edit" },
+  "convert-to": { label: "Convert to PDF" },
+  "convert-from": { label: "Convert from PDF" },
+  forms: { label: "Forms" },
+  misc: { label: "Other" },
+}
+
+export const singlePdfInput = {
+  acceptMimes: ["application/pdf"],
+  acceptExtensions: [".pdf"],
+  multiple: false,
+  minFiles: 1,
+  maxFiles: 1,
+  fileFieldName: "file" as const,
 }
 
 export interface OptionsFormProps<TOptions> {

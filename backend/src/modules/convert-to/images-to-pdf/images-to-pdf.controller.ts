@@ -51,7 +51,8 @@ export class ImagesToPdfController {
   ) {
     const { buffers } = await loadInputs({
       uploads,
-      fileIds: body.fileIds,
+      maxFiles: 100,
+      fileIds: body?.fileIds,
       files: this.files,
     });
     const opts = parseOptions(body.options, ImagesToPdfOptionsSchema);

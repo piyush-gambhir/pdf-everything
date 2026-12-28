@@ -85,11 +85,6 @@ case "$INVOKE_MODE" in
   *) echo "error: INVOKE_MODE must be RESPONSE_STREAM or BUFFERED (got '$INVOKE_MODE')" >&2; exit 1 ;;
 esac
 
-if [[ -z "$ALIAS_NAME" ]]; then
-  echo "error: ALIAS_NAME must not be empty; callers use the alias's function URL." >&2
-  exit 1
-fi
-
 # An AWS_IAM caller signs the request in the Authorization header, so a worker
 # that reads its token from that header cannot also require one.
 if [[ -n "$TOKEN" && "$FUNCTION_URL_AUTH" == "AWS_IAM" && "$TOKEN_HEADER" == "Authorization" ]]; then

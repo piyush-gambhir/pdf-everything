@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { BASE_PATH } from '@/lib/links';
-const asset = (path: string) => BASE_PATH + path;
 export function BrandIcon({ name, size = 18 }: { name: string; size?: number }) {
   return (
     <Image
@@ -17,7 +16,7 @@ export function BrandIcon({ name, size = 18 }: { name: string; size?: number }) 
         verticalAlign: 'middle',
         flexShrink: 0,
       }}
-      src={asset(`/brands/${name}.png`)}
+      src={`${BASE_PATH}/brands/${name}.png`}
     />
   );
 }

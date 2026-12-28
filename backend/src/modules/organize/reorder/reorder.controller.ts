@@ -14,10 +14,7 @@ import { reorderPages } from '../../../workers/pdf-core-worker.client.js';
 import { ReorderOptionsSchema } from '@pdf-everything/types';
 import type { Response } from 'express';
 import { FilesService } from '../../../files/files.service.js';
-import { loadInputs } from '../../../common/load-inputs.js';
-import { parseOptions } from '../../../common/parse-options.js';
-import { respondWithPdf } from '../../../common/respond.js';
-import { outputName } from '../shared.js';
+import { transformPdf } from '../../../common/transform-pdf.js';
 
 @ApiTags('organize')
 @Controller('v1/organize')
@@ -44,19 +41,11 @@ export class ReorderController {
     @Query('output') output: 'binary' | 'ref' = 'binary',
     @Res() res: Response,
   ) {
-    const { buffers, originalNames } = await loadInputs({
-      uploads: upload ? [upload] : undefined,
-      fileIds: body.fileIds,
-      files: this.files,
-    });
-    const opts = parseOptions(body.options, ReorderOptionsSchema);
-    const out = await reorderPages(buffers[0]!, opts);
-    await respondWithPdf({
-      res,
-      buffer: out,
-      filename: outputName(originalNames[0], 'reordered'),
-      outputMode: output,
-      files: this.files,
-    });
+    return transformPdf(
+      { upload, body, output, res, files: this.files },
+      ReorderOptionsSchema,
+      reorderPages,
+      'reordered',
+    );
   }
 }

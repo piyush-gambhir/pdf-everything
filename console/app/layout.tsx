@@ -7,7 +7,6 @@ import "./globals.css"
 import "./design.css"
 import { SiteSidebar } from "@/components/site-sidebar"
 import { SiteHeader } from "@/components/site-header"
-import { Toaster } from "@/components/ui/sonner"
 import { HAS_SERVER } from "@/lib/api"
 import { DOCS_URL } from "@/lib/links"
 import { cn } from "@/lib/utils"
@@ -83,7 +82,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </main>
           </div>
         </div>
-        <Toaster richColors position="top-right" />
       </body>
     </html>
   )

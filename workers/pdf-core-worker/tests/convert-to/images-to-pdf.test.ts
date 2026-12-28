@@ -27,7 +27,10 @@ async function makePngBuffer(width: number, height: number): Promise<Buffer> {
 
 describe('imagesToPdf', () => {
   it('combines jpeg images into a single PDF', async () => {
-    const a = await makeJpegBuffer(400, 600);
+    const jpeg = await makeJpegBuffer(400, 600);
+    const container = Buffer.alloc(jpeg.length + 4);
+    jpeg.copy(container, 4);
+    const a = container.subarray(4);
     const b = await makeJpegBuffer(800, 400);
     const out = await imagesToPdf([a, b], {
       pageSize: 'a4',
@@ -52,7 +55,12 @@ describe('imagesToPdf', () => {
 
   it('preserves PNG transparency with an SMask soft mask', async () => {
     const png = await sharp({
-      create: { width: 80, height: 60, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 0.5 } },
+      create: {
+        width: 80,
+        height: 60,
+        channels: 4,
+        background: { r: 255, g: 0, b: 0, alpha: 0.5 },
+      },
     })
       .png()
       .toBuffer();
