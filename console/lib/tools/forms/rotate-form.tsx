@@ -1,17 +1,15 @@
 "use client"
 
-import { useId } from "react"
 import type { RotateOptions } from "@pdf-everything/types"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { SegmentedControl } from "@/components/tools/segmented-control"
+import { OptionalPages } from "./optional-pages"
 import type { OptionsFormProps } from "../types"
 
 export function RotateOptionsForm({
   value,
   onChange,
 }: OptionsFormProps<RotateOptions>) {
-  const pagesId = useId()
   return (
     <div className="space-y-3">
       <div className="space-y-2">
@@ -35,14 +33,9 @@ export function RotateOptionsForm({
       </div>
       <details className="settings-fold space-y-2">
         <summary>{value.pages ? "Pages " + value.pages : "All pages"}</summary>
-        <Label htmlFor={pagesId}>Pages (optional)</Label>
-        <Input
-          id={pagesId}
-          placeholder="all pages"
-          value={value.pages ?? ""}
-          onChange={(e) =>
-            onChange({ ...value, pages: e.target.value || undefined })
-          }
+        <OptionalPages
+          value={value.pages}
+          onChange={(pages) => onChange({ ...value, pages })}
         />
         <p className="ui-caption text-muted-foreground">
           Leave blank to rotate every page. Format:{" "}

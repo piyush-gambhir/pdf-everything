@@ -1,15 +1,12 @@
-import { parsePageRange, type CropOptions } from '@pdf-everything/types';
+import { type CropOptions } from '@pdf-everything/types';
+import { selectedPages } from '../shared/pages.js';
 import { loadPdf, savePdf } from '../shared/load.js';
 
 export type { CropOptions };
 
 export async function cropPdf(input: Buffer | Uint8Array, opts: CropOptions): Promise<Buffer> {
   const doc = await loadPdf(input);
-  const total = doc.getPageCount();
-  const targets =
-    opts.pages === undefined
-      ? Array.from({ length: total }, (_, i) => i + 1)
-      : parsePageRange(opts.pages, total);
+  const targets = selectedPages(doc, opts.pages);
 
   for (const p of targets) {
     const page = doc.getPage(p - 1);

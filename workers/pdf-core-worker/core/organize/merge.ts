@@ -1,3 +1,4 @@
+import { createPageCopier } from '../shared/copy-pages.js';
 import { PDFDocument } from 'pdf-lib';
 import { checkpoint } from '../shared/checkpoint.js';
 import { EmptyInputError } from '../shared/errors.js';
@@ -15,7 +16,7 @@ export async function mergePdfs(
     const src = await loadPdf(input);
     await checkpoint(signal);
     const indices = src.getPageIndices();
-    const copied = await out.copyPages(src, indices);
+    const copied = createPageCopier(src)(out, indices);
     for (const page of copied) out.addPage(page);
   }
   await checkpoint(signal);

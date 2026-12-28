@@ -2,7 +2,6 @@
 
 import { useId } from "react"
 import type { PageSizeConvertOptions } from "@pdf-everything/types"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
   Select,
@@ -11,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { OptionalPages } from "./optional-pages"
 import type { OptionsFormProps } from "../types"
 
 const TARGETS: PageSizeConvertOptions["targetSize"][] = [
@@ -28,7 +28,6 @@ export function PageSizeConvertOptionsForm({
   const tId = useId()
   const oId = useId()
   const fId = useId()
-  const pId = useId()
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -92,14 +91,9 @@ export function PageSizeConvertOptionsForm({
           </Select>
         </div>
         <div>
-          <Label htmlFor={pId}>Pages (optional)</Label>
-          <Input
-            id={pId}
-            placeholder="all"
-            value={value.pages ?? ""}
-            onChange={(e) =>
-              onChange({ ...value, pages: e.target.value || undefined })
-            }
+          <OptionalPages
+            value={value.pages}
+            onChange={(pages) => onChange({ ...value, pages })}
           />
         </div>
       </div>

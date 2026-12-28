@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { OptionalPages } from "./optional-pages"
 import type { OptionsFormProps } from "../types"
 
 const POSITIONS: Position[] = [
@@ -42,7 +43,6 @@ export function PageNumberOptionsForm({
   const sId = useId()
   const mId = useId()
   const stId = useId()
-  const pgId = useId()
 
   return (
     <div className="space-y-3">
@@ -112,7 +112,7 @@ export function PageNumberOptionsForm({
               onChange({
                 ...value,
                 margin:
-                  e.target.value === ''
+                  e.target.value === ""
                     ? 28
                     : Math.max(0, Number(e.target.value)),
               })
@@ -132,14 +132,9 @@ export function PageNumberOptionsForm({
           />
         </div>
         <div>
-          <Label htmlFor={pgId}>Pages (optional)</Label>
-          <Input
-            id={pgId}
-            placeholder="all"
-            value={value.pages ?? ""}
-            onChange={(e) =>
-              onChange({ ...value, pages: e.target.value || undefined })
-            }
+          <OptionalPages
+            value={value.pages}
+            onChange={(pages) => onChange({ ...value, pages })}
           />
         </div>
       </div>

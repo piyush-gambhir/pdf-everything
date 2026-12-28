@@ -10,7 +10,7 @@ export async function extractPages(
 ): Promise<Buffer> {
   const src = await loadPdf(input);
   const total = src.getPageCount();
-  const pages = parsePageRange(opts.pages, total);
+  const pages = parsePageRange(opts.pages, total, 'input');
 
   if (pages.length === 0) throw new EmptyInputError('No valid pages selected');
 

@@ -4,6 +4,7 @@ import { useId } from "react"
 import type { MetadataOptions } from "@pdf-everything/types"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { CommaListInput } from "./comma-list-input"
 import type { OptionsFormProps } from "../types"
 
 export function MetadataOptionsForm({
@@ -49,18 +50,10 @@ export function MetadataOptionsForm({
         </div>
         <div className="sm:col-span-2">
           <Label htmlFor={kId}>Keywords (comma-separated)</Label>
-          <Input
+          <CommaListInput
             id={kId}
-            value={(value.keywords ?? []).join(", ")}
-            onChange={(e) =>
-              onChange({
-                ...value,
-                keywords: e.target.value
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean),
-              })
-            }
+            value={value.keywords ?? []}
+            onChange={(items) => onChange({ ...value, keywords: items })}
           />
         </div>
         <div>

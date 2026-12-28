@@ -127,58 +127,26 @@ export async function splitPdf(
   return result.data.map((part) => Buffer.from(part, 'base64'));
 }
 
-export async function rotatePdf(
-  input: Buffer | Uint8Array,
-  options: RotateOptions,
-): Promise<Buffer> {
-  return (await expectPdf('rotate', [input], options)).pdf;
+function singlePdf<T>(operation: string) {
+  return async (input: Buffer | Uint8Array, options: T) =>
+    (await expectPdf(operation, [input], options)).pdf;
 }
 
-export async function removePages(
-  input: Buffer | Uint8Array,
-  options: RemovePagesOptions,
-): Promise<Buffer> {
-  return (await expectPdf('remove-pages', [input], options)).pdf;
-}
+export const rotatePdf = singlePdf<RotateOptions>('rotate');
 
-export async function extractPages(
-  input: Buffer | Uint8Array,
-  options: ExtractPagesOptions,
-): Promise<Buffer> {
-  return (await expectPdf('extract-pages', [input], options)).pdf;
-}
+export const removePages = singlePdf<RemovePagesOptions>('remove-pages');
 
-export async function reorderPages(
-  input: Buffer | Uint8Array,
-  options: ReorderOptions,
-): Promise<Buffer> {
-  return (await expectPdf('reorder', [input], options)).pdf;
-}
+export const extractPages = singlePdf<ExtractPagesOptions>('extract-pages');
 
-export async function cropPdf(input: Buffer | Uint8Array, options: CropOptions): Promise<Buffer> {
-  return (await expectPdf('crop', [input], options)).pdf;
-}
+export const reorderPages = singlePdf<ReorderOptions>('reorder');
 
-export async function watermarkPdf(
-  input: Buffer | Uint8Array,
-  options: WatermarkOptions,
-): Promise<Buffer> {
-  return (await expectPdf('watermark', [input], options)).pdf;
-}
+export const cropPdf = singlePdf<CropOptions>('crop');
 
-export async function addPageNumbers(
-  input: Buffer | Uint8Array,
-  options: PageNumberOptions,
-): Promise<Buffer> {
-  return (await expectPdf('page-numbers', [input], options)).pdf;
-}
+export const watermarkPdf = singlePdf<WatermarkOptions>('watermark');
 
-export async function editMetadata(
-  input: Buffer | Uint8Array,
-  options: MetadataOptions,
-): Promise<Buffer> {
-  return (await expectPdf('metadata', [input], options)).pdf;
-}
+export const addPageNumbers = singlePdf<PageNumberOptions>('page-numbers');
+
+export const editMetadata = singlePdf<MetadataOptions>('metadata');
 
 export async function imagesToPdf(
   inputs: Array<Buffer | Uint8Array>,
@@ -198,19 +166,9 @@ export async function extractText(
   return { text: result.text, pageCount: Number(result.meta?.pageCount ?? 0) };
 }
 
-export async function resizePages(
-  input: Buffer | Uint8Array,
-  options: ResizePagesOptions,
-): Promise<Buffer> {
-  return (await expectPdf('resize-pages', [input], options)).pdf;
-}
+export const resizePages = singlePdf<ResizePagesOptions>('resize-pages');
 
-export async function convertPageSize(
-  input: Buffer | Uint8Array,
-  options: PageSizeConvertOptions,
-): Promise<Buffer> {
-  return (await expectPdf('page-size-convert', [input], options)).pdf;
-}
+export const convertPageSize = singlePdf<PageSizeConvertOptions>('page-size-convert');
 
 export async function fillForm(
   input: Buffer | Uint8Array,

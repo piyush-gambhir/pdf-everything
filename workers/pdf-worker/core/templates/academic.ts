@@ -17,7 +17,6 @@ export function academicTemplate(bodyHtml: string, title: string): string {
     margin: 0 auto;
   }
 
-  /* Title — centered, large, bottom border */
   h1 {
     font-size: 1.75em;
     font-weight: bold;

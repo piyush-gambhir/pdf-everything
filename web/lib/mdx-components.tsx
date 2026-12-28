@@ -2,7 +2,7 @@ import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentProps } from 'react';
 
-import { CONSOLE_URL } from '@/lib/layout.shared';
+import { CONSOLE_URL } from '@/lib/links';
 
 function ConsoleLink({ children, ...props }: ComponentProps<'a'>) {
   return (

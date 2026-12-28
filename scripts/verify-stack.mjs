@@ -49,7 +49,9 @@ async function stop() {
   for (const child of children) child.kill('SIGTERM');
   await Promise.all(
     children.map((child) =>
-      child.exitCode !== null ? undefined : new Promise((r) => child.once('exit', r)),
+      child.exitCode !== null || child.signalCode !== null
+        ? undefined
+        : new Promise((r) => child.once('exit', r)),
     ),
   );
 }
@@ -146,9 +148,11 @@ try {
     source.addPage([400, 600]).drawText(`PAGE${page}`, { x: 40, y: 500, font });
   const input = await source.save();
   await check('merge: multipart transport and page order', async () => {
+    const second = await PDFDocument.create();
+    second.addPage().drawText('SECOND');
     const response = await multipart(
       'organize/merge',
-      [input, input],
+      [input, await second.save()],
       { outputFilename: 'joined.pdf' },
       'files',
     );
@@ -157,9 +161,7 @@ try {
       'PAGE1',
       'PAGE2',
       'PAGE3',
-      'PAGE1',
-      'PAGE2',
-      'PAGE3',
+      'SECOND',
     ]);
   });
   await check('split: stored outputs and content downloads', async () => {

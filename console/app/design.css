@@ -10,16 +10,6 @@
   font-display: swap;
 }
 :root {
-  --paper: #fbfaf8;
-  --ink: #141312;
-  --canvas: color-mix(in srgb, var(--tint) 15%, #f9f9f8);
-  --rail: #f1f0ee;
-  --field: color-mix(in srgb, var(--tint) 25%, #ecebea);
-  --tint: #ffe1d6;
-  --wash:
-    radial-gradient(ellipse 65% 160% at 96% 40%, #bfdcff, transparent 83%),
-    radial-gradient(ellipse 52% 130% at 3% 110%, #ffb9a3, transparent 78%),
-    linear-gradient(112deg, #ffe2e4, #fff5ec 58%, #bfdcff);
   --snap: cubic-bezier(0.19, 1, 0.22, 1);
 }
 body,
@@ -40,9 +30,6 @@ body {
   align-items: center;
   gap: 0.48rem;
   line-height: 1.15;
-  color: white;
-  background: #111;
-  padding: 0.58rem 0.78rem;
   border-radius: 0.8rem;
   font-size: 0.94rem;
   font-weight: 600;
@@ -50,22 +37,11 @@ body {
   white-space: nowrap;
 }
 .product-mark svg {
-  width: 1.22em;
-  height: 1.22em;
   flex: none;
 }
 .product-banner {
-  padding: clamp(1.4rem, 3.4vw, 3.25rem);
-  background: var(--wash);
   color: var(--ink);
   border-radius: 1.4rem;
-}
-.product-banner h1,
-#nd-page h1 {
-  font-size: clamp(2rem, 3.5vw, 3.35rem);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.055em;
 }
 .product-banner p {
   color: #4b4544;
@@ -79,21 +55,6 @@ body {
   color: #524948;
   margin-bottom: 0.7rem;
   letter-spacing: 0.02em;
-}
-.site-footer {
-  background: #111;
-  color: #fbfaf8;
-}
-.site-footer .product-mark {
-  color: #101010;
-  background: #fff;
-}
-.site-footer .footer-name {
-  font-family: HomeSans, sans-serif;
-}
-.site-footer a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
 }
 @keyframes product-enter {
   from {
@@ -237,7 +198,6 @@ html:root {
   color: #fff;
   border-radius: 999px;
   padding: 0.5rem 1rem;
-  font-weight: 500;
 }
 .workbar a[href*="docs"]:hover {
   background: #363536;
@@ -269,7 +229,6 @@ html:root {
 }
 .directory section li a {
   background: #fff;
-  padding: 1.15rem;
   border-radius: 1.15rem;
 }
 .directory section li a > span:first-child {
@@ -494,11 +453,7 @@ details:not([open]) > .rail-toggle svg,
     scroll-margin-block: 5rem 7rem;
   }
   .product-banner {
-    padding: 1.25rem;
     border-radius: 1.25rem;
-  }
-  .product-banner h1 {
-    font-size: clamp(1.8rem, 8vw, 2.25rem);
   }
   .product-banner p {
     line-height: 1.45;

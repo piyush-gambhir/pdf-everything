@@ -2,7 +2,6 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 
-/** The client disconnected before its reply was sent. Nobody is left to answer. */
 export class ClientGoneError extends Error {
   constructor() {
     super('The client disconnected before the reply was sent.');

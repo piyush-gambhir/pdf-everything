@@ -1,4 +1,6 @@
 import {
+  decodePDFRawStream,
+  PDFRawStream,
   PDFArray,
   PDFDict,
   PDFDocument,
@@ -10,6 +12,9 @@ import {
 } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { extractPages } from '../../core/organize/extract-pages.js';
+import { mergePdfs } from '../../core/organize/merge.js';
+import { reorderPages } from '../../core/organize/reorder.js';
+import { removePages } from '../../core/organize/remove-pages.js';
 import { splitPdf } from '../../core/organize/split.js';
 import { pageTexts } from '../fixtures.js';
 
@@ -59,6 +64,61 @@ async function linkTargets(pdf: Buffer): Promise<Array<Array<number | null>>> {
 }
 
 describe('pages that refer to other pages', () => {
+  it('retains destinations only inside the corresponding merged or reordered pages', async () => {
+    const input = await linkedPdf(3);
+    expect(await linkTargets(await mergePdfs([input, input]))).toEqual([
+      [2, 3],
+      [1],
+      [1],
+      [5, 6],
+      [4],
+      [4],
+    ]);
+    expect(await linkTargets(await reorderPages(input, { order: [2, 3, 1] }))).toEqual([
+      [3],
+      [3],
+      [1, 2],
+    ]);
+    const extracted = await extractPages(input, { pages: '3,1,3' });
+    expect(await pageTexts(extracted)).toEqual(['P3', 'P1']);
+    expect(await linkTargets(extracted)).toEqual([[2], [null, 1]]);
+  });
+
+  it('removes unreachable streams and widgets while preserving live forms and metadata', async () => {
+    const source = await PDFDocument.load(await linkedPdf(3));
+    source.setTitle('Kept');
+    const form = source.getForm();
+    for (const [i, page] of source.getPages().entries()) {
+      const field = form.createTextField('root.name' + i);
+      field.setText('value' + i);
+      field.addToPage(page);
+    }
+    source.getPage(1).drawText('REMOVED-MARKER');
+    const out = await PDFDocument.load(await removePages(await source.save(), { pages: '2' }));
+    expect(out.getTitle()).toBe('Kept');
+    expect(allPageObjects(out)).toBe(2);
+    expect(
+      out
+        .getForm()
+        .getFields()
+        .map((f) => f.getName()),
+    ).toEqual(['root.name0', 'root.name2']);
+    const streams = out.context
+      .enumerateIndirectObjects()
+      .flatMap(([, o]) =>
+        o instanceof PDFRawStream
+          ? [Buffer.from(decodePDFRawStream(o).decode()).toString('latin1')]
+          : [],
+      )
+      .join('');
+    expect(streams).toContain('<5031>');
+    expect(streams).not.toContain(Buffer.from('REMOVED-MARKER').toString('hex').toUpperCase());
+    expect(await linkTargets(await removePages(await linkedPdf(3), { pages: '2' }))).toEqual([
+      [null, 2],
+      [1],
+    ]);
+  });
+
   it('leaves the other pages out when splitting', async () => {
     const parts = await splitPdf(await linkedPdf(4), { mode: 'each' });
     expect(await Promise.all(parts.map(pageTexts))).toEqual([['P1'], ['P2'], ['P3'], ['P4']]);

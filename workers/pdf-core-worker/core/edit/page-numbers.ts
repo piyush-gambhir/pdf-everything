@@ -1,9 +1,6 @@
 import { rgb, StandardFonts } from 'pdf-lib';
-import {
-  parsePageRange,
-  type PageNumberOptions,
-  type PageNumberFormat,
-} from '@pdf-everything/types';
+import { type PageNumberOptions, type PageNumberFormat } from '@pdf-everything/types';
+import { selectedPages } from '../shared/pages.js';
 import { loadPdf, savePdf } from '../shared/load.js';
 import { computeAnchor } from '../shared/positioning.js';
 import { isolateResources } from '../shared/resources.js';
@@ -16,11 +13,7 @@ export async function addPageNumbers(
 ): Promise<Buffer> {
   const doc = await loadPdf(input);
   const font = await doc.embedFont(StandardFonts.Helvetica);
-  const total = doc.getPageCount();
-  const targets =
-    opts.pages === undefined
-      ? Array.from({ length: total }, (_, i) => i + 1)
-      : parsePageRange(opts.pages, total);
+  const targets = selectedPages(doc, opts.pages);
 
   for (let i = 0; i < targets.length; i++) {
     const pageNum = targets[i]!;

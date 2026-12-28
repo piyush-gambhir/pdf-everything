@@ -75,7 +75,6 @@ function parseArgs(argv: string[]): CliArgs {
       case '-h':
       case '--help':
         fail('Showing usage');
-        break;
       default:
         if (arg.startsWith('-')) fail(`Unknown option ${arg}`);
         if (input) fail(`Unexpected extra argument "${arg}"`);

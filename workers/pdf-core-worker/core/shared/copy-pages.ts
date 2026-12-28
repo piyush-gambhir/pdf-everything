@@ -15,7 +15,7 @@ const ANNOTS = PDFName.of('Annots');
 const PARENT = PDFName.of('Parent');
 
 /** The page's annotations, plus the form fields its widgets belong to. */
-function annotationsAndFields(page: PDFPage): Map<PDFRef, PDFObject> {
+export function annotationsAndFields(page: PDFPage): Map<PDFRef, PDFObject> {
   const { context } = page.doc;
   const found = new Map<PDFRef, PDFObject>();
   const annots = page.node.lookup(ANNOTS);

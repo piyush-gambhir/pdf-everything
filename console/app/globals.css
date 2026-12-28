@@ -3,26 +3,6 @@
 @import "shadcn/tailwind.css";
 @import "../../styles/foundation.css";
 
-@custom-variant dark (&:is(.dark *));
-
-/* Dark only. Shades separate things here, not lines. */
-.dark {
-  --surface-1: oklch(0.175 0 0);
-  --surface-2: oklch(0.205 0 0);
-  --input: oklch(0.27 0 0);
-  --border: transparent;
-  --accent: var(--brand);
-  --accent-foreground: var(--brand-foreground);
-  --success: oklch(0.79 0.14 160);
-  --success-soft: oklch(0.79 0.14 160 / 14%);
-  --danger: oklch(0.74 0.17 20);
-  --danger-soft: oklch(0.74 0.17 20 / 14%);
-  --warning: oklch(0.82 0.13 80);
-  --warning-soft: oklch(0.82 0.13 80 / 14%);
-  --info: oklch(0.76 0.13 245);
-  --info-soft: oklch(0.76 0.13 245 / 14%);
-}
-
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
@@ -105,11 +85,6 @@
   html {
     @apply font-sans;
   }
-}
-
-/* Unlayered styles from the toast library draw a border. */
-[data-sonner-toast][data-styled="true"] {
-  border: 0 !important;
 }
 
 @layer utilities {

@@ -1,11 +1,12 @@
-import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { renderHtmlToPdf, shutdownBrowser, type RenderTimings } from '../../core/html.js';
 
 function failingBrowser(seconds: number) {
   const dir = mkdtempSync(join(tmpdir(), 'pdf-worker-browser-'));
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
   const starts = join(dir, 'starts');
   const path = join(dir, 'chromium');
   writeFileSync(path, `#!/bin/sh\necho started >> "${starts}"\nsleep ${seconds}\nexit 1\n`);

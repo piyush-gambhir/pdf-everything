@@ -69,6 +69,15 @@ describe('pdf-core-worker HTTP boundary', () => {
     expect(body.error).toBe('EMPTY_INPUT');
   });
 
+  it.each(['0', '4-2'])('rejects invalid range %s as client input', async (pages) => {
+    const response = await fetch(`${origin}/v1/execute/remove-pages`, {
+      method: 'POST',
+      headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
+      body: JSON.stringify({ files: [(await makePdf(4)).toString('base64')], options: { pages } }),
+    });
+    expect(response.status).toBe(400);
+  });
+
   it.each([0, 2])(
     'rejects %i inputs to a single-file operation as a client error',
     async (count) => {

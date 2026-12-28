@@ -1,28 +1,15 @@
-import { parsePageRange, type PageSizeConvertOptions } from '@pdf-everything/types';
+import { type PageSizeConvertOptions } from '@pdf-everything/types';
+import { selectedPages, SIZES } from '../shared/pages.js';
 import { loadPdf, savePdf } from '../shared/load.js';
 
 export type { PageSizeConvertOptions };
-
-type FixedPageSize = PageSizeConvertOptions['targetSize'];
-
-const SIZES: Record<FixedPageSize, [number, number]> = {
-  a4: [595, 842],
-  a3: [842, 1191],
-  a5: [420, 595],
-  letter: [612, 792],
-  legal: [612, 1008],
-};
 
 export async function convertPageSize(
   input: Buffer | Uint8Array,
   opts: PageSizeConvertOptions,
 ): Promise<Buffer> {
   const doc = await loadPdf(input);
-  const total = doc.getPageCount();
-  const targets =
-    opts.pages === undefined
-      ? Array.from({ length: total }, (_, i) => i + 1)
-      : parsePageRange(opts.pages, total);
+  const targets = selectedPages(doc, opts.pages);
 
   let [targetW, targetH] = SIZES[opts.targetSize];
   if (opts.orientation === 'landscape') [targetW, targetH] = [targetH, targetW];
@@ -34,6 +21,7 @@ export async function convertPageSize(
     if (opts.fitMode === 'scale') {
       const scale = Math.min(targetW / width, targetH / height);
       page.scaleContent(scale, scale);
+      page.scaleAnnotations(scale, scale);
     }
     page.setSize(targetW, targetH);
   }

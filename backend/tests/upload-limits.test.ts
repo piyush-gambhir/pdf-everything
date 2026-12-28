@@ -54,6 +54,18 @@ describe('gateway upload limits', () => {
     rmSync(storage, { recursive: true, force: true });
   });
 
+  it.each([{}, 'bad-id', ['one', 'two'], [''], [42]].map((fileIds) => ({ fileIds })))(
+    'validates $fileIds before a single-PDF lookup',
+    async ({ fileIds }) => {
+      const response = await fetch(`${origin}/v1/organize/rotate`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ fileIds, options: { angle: 90 } }),
+      });
+      expect(response.status).toBe(400);
+    },
+  );
+
   it('stores an upload within the limit', async () => {
     const response = await fetch(`${origin}/v1/files`, {
       method: 'POST',

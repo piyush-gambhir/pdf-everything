@@ -583,9 +583,6 @@
   }
 }
 @media (max-width: 540px) {
-  .pitch {
-    margin-top: 50px;
-  }
   .art {
     margin-top: 76px;
     height: 55vw;

@@ -41,7 +41,7 @@ export class FormsFlattenController {
   ) {
     const { buffers, originalNames } = await loadInputs({
       uploads: upload ? [upload] : undefined,
-      fileIds: body.fileIds,
+      fileIds: body?.fileIds,
       files: this.files,
     });
     const out = await flattenForm(buffers[0]!);

@@ -28,7 +28,7 @@ export class FormsExtractController {
   ): Promise<FormsExtractResponse> {
     const { buffers } = await loadInputs({
       uploads: upload ? [upload] : undefined,
-      fileIds: body.fileIds,
+      fileIds: body?.fileIds,
       files: this.files,
     });
     const fields = await extractFormData(buffers[0]!);

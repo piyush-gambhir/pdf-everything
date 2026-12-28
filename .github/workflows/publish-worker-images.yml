@@ -29,8 +29,6 @@ concurrency:
 
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/pdf-everything-pdf-worker
-  CORE_IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/pdf-everything-pdf-core-worker
-  API_IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/pdf-everything-api
 
 jobs:
   verify:

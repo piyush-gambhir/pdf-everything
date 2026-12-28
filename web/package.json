@@ -8,7 +8,7 @@
     "build": "next build",
     "build:cloudflare": "NEXT_PUBLIC_CONSOLE_ORIGIN=$NEXT_PUBLIC_CONSOLE_ORIGIN next build && node ../scripts/prepare-cloudflare-assets.mjs pdf-everything",
     "deploy": "pnpm build:cloudflare && wrangler deploy",
-    "start": "next start -p 3002",
+    "start": "node ../scripts/prepare-cloudflare-assets.mjs pdf-everything && wrangler dev --local --port 3002",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "clean": "rm -rf .next out .cloudflare .source",

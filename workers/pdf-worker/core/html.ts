@@ -252,7 +252,6 @@ function sharedBrowser(executablePath: string): SharedBrowser {
       reject(new Error(`Chromium did not start within ${LAUNCH_TIMEOUT_MS} ms.`));
     }, LAUNCH_TIMEOUT_MS);
   });
-  launching.catch(() => undefined);
   const entry: SharedBrowser = {
     executablePath,
     kill,
@@ -473,7 +472,6 @@ export async function renderHtmlToPdf(
   });
 
   const rendering = render();
-  rendering.catch(() => undefined);
 
   try {
     const pdf = await Promise.race([rendering, stopped]);
