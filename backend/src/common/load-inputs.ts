@@ -9,6 +9,7 @@ export async function loadInputs(args: {
 }): Promise<{ buffers: Buffer[]; originalNames: string[] }> {
   const max = args.maxFiles ?? 1;
   const uploads = args.uploads ?? [];
+  if (!Array.isArray(uploads)) throw new BadRequestException('Expected an array of uploads');
   if (uploads.length > 0) {
     if (uploads.length > max) throw new BadRequestException(`Expected at most ${max} files`);
     return {
