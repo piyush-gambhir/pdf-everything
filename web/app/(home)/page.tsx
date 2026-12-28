@@ -1,28 +1,48 @@
-import { BrandIcon } from '@/components/brand-icon';
-import { site } from '@/lib/site';
-import {
-  Files,
-  Scissors,
-  RotateCw,
-  Crop,
-  Stamp,
-  ArrowRight,
-  ArrowUpRight,
-  Server,
-  Plus,
-} from 'lucide-react';
-import { HomeSearch, HomeNav, HomeMotion } from './home-search';
-import styles from './home.module.css';
+import { ArrowRight, Crop, Files, RotateCw, Scissors, Stamp } from 'lucide-react';
+import type { Viewport } from 'next';
 import Link from 'next/link';
 import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
 
 import { CodeTabs } from '@/components/code-tabs';
-import { PaperRoom } from '@/components/paper-room';
+import { DotField } from '@/components/dot-field';
+import { Section } from '@/components/section';
+import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
 import { StampPad } from '@/components/stamp-pad';
 import { ToolWall } from '@/components/tool-wall';
 import { Workbench } from '@/components/workbench';
-import { TOOL_GROUPS } from '@/lib/tools';
+import { destinations } from '@/lib/destinations';
 import { CONSOLE_URL, consoleToolUrl } from '@/lib/links';
+import { fieldColor } from '@/lib/theme-color';
+
+/** The page opens on the hero, so the browser's bar starts in its colour. */
+export const viewport: Viewport = { colorScheme: 'dark', themeColor: fieldColor };
+
+const shortcuts = [
+  { id: 'merge', label: 'Merge', icon: Files },
+  { id: 'split', label: 'Split', icon: Scissors },
+  { id: 'rotate', label: 'Rotate', icon: RotateCw },
+  { id: 'crop', label: 'Crop', icon: Crop },
+  { id: 'watermark', label: 'Watermark', icon: Stamp },
+];
+
+const containers = [
+  {
+    name: 'pdf-everything-api',
+    title: 'The API',
+    body: 'The one address your users and your code talk to.',
+  },
+  {
+    name: 'pdf-everything-pdf-core-worker',
+    title: 'The PDF core worker',
+    body: 'Merges, splits, stamps and fills. It runs the seventeen tools that work on files.',
+  },
+  {
+    name: 'pdf-everything-pdf-worker',
+    title: 'The Chromium worker',
+    body: 'Turns HTML and Markdown into PDFs.',
+  },
+];
 
 const CURL = `curl --fail -X POST "$API_ORIGIN/api/v1/organize/rotate" \\
   -F "file=@input.pdf" \\
@@ -55,167 +75,81 @@ open("rotated.pdf", "wb").write(response.content)`;
 export default function HomePage() {
   return (
     <>
-      <div data-homepage className={styles.landing}>
-        <header className={styles.hero} id="home">
-          <HomeMotion />
-          <HomeNav>
-            <Link className={styles.brand} href="#home">
-              <Files />
-              PDF Everything
-            </Link>
-            <Link href="#tools">Tools</Link>
-            <Link href="#api">API</Link>
-
-            <Link href="/docs">Docs</Link>
-            <Link href="/docs/deployment">Self-host</Link>
-            <HomeSearch
-              items={TOOL_GROUPS.flatMap((group) =>
-                group.tools.map((tool) => ({
-                  title: tool.title,
-                  href: consoleToolUrl(tool.id),
-                  keywords: tool.description,
-                })),
-              )}
-            />
-            <a href={site.repository} className={styles.demoLink}>
-              <BrandIcon name="github" /> GitHub
-            </a>
-          </HomeNav>
-          <div className={styles.mobileLinks}>
-            <Link href="/docs/deployment">
-              <Server size={17} />
-              Self-host
-            </Link>
-            <a href={site.repository}>
-              <BrandIcon name="github" /> GitHub
-            </a>
-          </div>
-          <div className={styles.pitch}>
-            <div>
-              <h1>Open-source tools for every PDF</h1>
-              <p>
-                Merge reports, reorder scans and fill forms. Work with 19 PDF tools in the console
-                or run the same steps through the API.
-              </p>
-            </div>
-            <a className={styles.pill} href={CONSOLE_URL}>
-              Open console <ArrowRight />
-            </a>
-          </div>
-          <div className={styles.art}>
-            <a className={styles.pin} href="#demo">
-              <strong>One PDF</strong>Merge up to 50 files
-            </a>
-          </div>
-        </header>
-        <div className={styles.grid}>
-          <section className={styles.shortcuts} aria-label="Shortcuts">
-            <span>Go straight to a PDF tool</span>
-            <a href={consoleToolUrl('merge')}>
-              <Files />
-              Merge
-            </a>
-            <a href={consoleToolUrl('split')}>
-              <Scissors />
-              Split
-            </a>
-            <a href={consoleToolUrl('rotate')}>
-              <RotateCw />
-              Rotate
-            </a>
-            <a href={consoleToolUrl('crop')}>
-              <Crop />
-              Crop
-            </a>
-            <a href={consoleToolUrl('watermark')}>
-              <Stamp />
-              Watermark
-            </a>
-          </section>
-          <section className={styles.intro}>
-            <h2>A better way to handle paperwork</h2>
-            <p>Combine files, pull out a chapter or turn a sideways scan upright.</p>
-          </section>
-          <div className={styles.cards}>
-            <a data-feature href={consoleToolUrl('merge')}>
-              <h3>
-                Merge PDFs
-                <ArrowUpRight />
-              </h3>
-              <p>Combine separate documents into one file in the order you choose.</p>
-            </a>
-            <a data-feature href={consoleToolUrl('split')}>
-              <h3>
-                Split a PDF
-                <ArrowUpRight />
-              </h3>
-              <p>Save a chapter or a range of pages as a separate document.</p>
-            </a>
-            <a data-feature href={consoleToolUrl('rotate')}>
-              <h3>
-                Rotate pages
-                <ArrowUpRight />
-              </h3>
-              <p>Correct sideways scans before you share them.</p>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <section className={styles.showcase} id="demo">
-        <div className={styles.caption}>
-          <div>
-            <small>Interactive demo</small>
-            <h2>Drag the pages into order.</h2>
-          </div>
-          <p>Pick a tool and drag the sample pages. The API request changes with each edit.</p>
-        </div>
-        <div className={styles.stage}>
-          <Workbench />
-        </div>
-      </section>
-
-      <section className="px-[clamp(0.5rem,1.2vw,1.25rem)] pt-[clamp(0.5rem,1.2vw,1.25rem)]">
-        <StampPad />
-      </section>
-
-      <section id="tools" className="site-container py-[clamp(6rem,13vw,12rem)]">
-        <h2 className="mega mb-10 sm:mb-16">All nineteen tools</h2>
-        <ToolWall />
-      </section>
-
-      <section id="self-host" className="px-[clamp(0.5rem,1.2vw,1.25rem)]">
-        <PaperRoom>
-          <h2 className="mega">Host the tools on your own server.</h2>
-          <p>
-            Run the published containers wherever you already run things. One API faces your users.
-            Two workers behind it do the heavy lifting and scale separately.
-          </p>
-          <Link
-            href="/docs/deployment"
-            className="btn btn-large bg-white text-[#17181c] hover:bg-white/85"
-          >
-            Deployment guide
-          </Link>
-          <p className="room-note">
-            The API doesn’t include sign-in or rate limits. Put it behind your own auth proxy before
-            you expose it to the internet.
-          </p>
-        </PaperRoom>
-      </section>
-
-      <section id="api" className="site-container py-[clamp(6rem,13vw,12rem)]">
-        <h2 className="mega max-w-[11ch]">Rotate a PDF by API.</h2>
-        <div className="mt-[clamp(2.5rem,5vw,4.5rem)] grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-20">
-          <div>
-            <p className="story-lead">
-              The console has no private endpoints. Work out a job by hand, then send the same
-              request from your app. When an option is wrong, the error says which one.
+      <SiteHeader overField destinations={destinations} />
+      <main className="grid flex-1 grid-cols-[minmax(0,1fr)] gap-20 pb-20 sm:gap-28 sm:pb-28">
+        <section className="hero">
+          <div className="wrap flex flex-col items-center pt-5 text-center sm:pt-8">
+            <h1 className="display">Open-source tools for every PDF</h1>
+            <p className="mb-6 mt-4 max-w-[46rem] text-balance text-[1.0625rem] leading-normal sm:mb-7 sm:mt-5 sm:text-xl">
+              Merge reports, reorder scans and fill forms. Work by hand in the console, or run the
+              same steps through the API.
             </p>
-            <Link href="/docs/api-reference" className="btn btn-secondary btn-large mt-8">
-              API reference
-            </Link>
+            <div className="grid w-full max-w-[46rem] gap-2 rounded-2xl bg-page p-2 text-left text-ink">
+              <ul aria-label="Go straight to a tool" className="flex flex-wrap gap-1">
+                {shortcuts.map(({ id, label, icon: Icon }) => (
+                  <li key={id} className="sm:flex-1">
+                    <a
+                      href={consoleToolUrl(id)}
+                      className="flex h-11 items-center justify-center gap-2 rounded-lg px-3 text-[0.9375rem] font-medium hover:bg-accent hover:text-on-accent"
+                    >
+                      <Icon aria-hidden="true" className="size-4" />
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-col gap-x-8 gap-y-3 rounded-xl bg-raised p-4 sm:flex-row sm:items-center">
+                <p className="flex-1 leading-normal text-soft">
+                  Look around the console here. To process files, connect it to{' '}
+                  <Link href="/docs/quickstart" className="text-link">
+                    your own server
+                  </Link>
+                  .
+                </p>
+                <a href={CONSOLE_URL} className="main-button">
+                  Open console <ArrowRight aria-hidden="true" className="size-4" />
+                </a>
+              </div>
+            </div>
           </div>
+          <DotField />
+        </section>
+
+        <section id="demo" className="wrap">
+          <h2 className="title">Drag the pages into order</h2>
+          <p className="mb-8 mt-3 text-lg text-soft">
+            Pick a tool and work on the sample pages. The API request changes with every move.
+          </p>
+          <Workbench />
+        </section>
+
+        <section className="wrap">
+          <StampPad />
+        </section>
+
+        <section id="tools" className="wrap">
+          <h2 className="title mb-8">All nineteen tools</h2>
+          <ToolWall />
+        </section>
+
+        <Section
+          id="api"
+          title="Rotate a PDF by API"
+          intro={
+            <>
+              <p>
+                Every console tool has a matching REST endpoint. Work out a job by hand, then send
+                the same request from your app. When an option is wrong, the error says which one.
+              </p>
+              <Link
+                href="/docs/api-reference"
+                className="text-link mt-2 inline-flex min-h-11 items-center"
+              >
+                API reference
+              </Link>
+            </>
+          }
+        >
           <CodeTabs
             tabs={[
               { label: 'cURL', content: <ServerCodeBlock lang="bash" code={CURL} /> },
@@ -223,33 +157,43 @@ export default function HomePage() {
               { label: 'Python', content: <ServerCodeBlock lang="python" code={PYTHON} /> },
             ]}
           />
-        </div>
-      </section>
-      <section id="faq" className={styles.faq}>
-        <div>
-          <small>FAQ</small>
-          <h2>Common questions</h2>
-        </div>
-        <div>
-          <details>
-            <summary>
-              How many PDFs can I merge?
-              <Plus />
-            </summary>
-            <p>Combine up to 50 files at once. Arrange them in the console before merging.</p>
-          </details>
-          <details>
-            <summary>
-              Can I automate a PDF task?
-              <Plus />
-            </summary>
-            <p>
-              Yes. Each console tool has a matching REST endpoint. Start with the rotation example
-              above, then change the options for your documents.
-            </p>
-          </details>
-        </div>
-      </section>
+        </Section>
+
+        <Section
+          id="self-host"
+          title="Run it on your own server"
+          intro={
+            <>
+              <p>
+                Three published containers. The two workers sit behind the API and scale separately.
+              </p>
+              <Link
+                href="/docs/deployment"
+                className="text-link mt-2 inline-flex min-h-11 items-center"
+              >
+                Deployment guide
+              </Link>
+            </>
+          }
+        >
+          <ul className="grid gap-2">
+            {containers.map(({ name, title, body }) => (
+              <li key={name} className="rounded-xl bg-raised px-5 py-4">
+                <h3 className="text-lg font-semibold tracking-[-0.01em]">{title}</h3>
+                <p className="mt-0.5 leading-relaxed text-soft">{body}</p>
+                <code className="terminal mt-1.5 block text-accent-ink [overflow-wrap:anywhere]">
+                  ghcr.io/piyush-gambhir/{name}
+                </code>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 leading-relaxed text-soft">
+            The API doesn’t include sign-in or rate limits. Put it behind your own auth proxy before
+            you expose it to the internet.
+          </p>
+        </Section>
+      </main>
+      <SiteFooter />
     </>
   );
 }

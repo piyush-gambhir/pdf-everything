@@ -1,6 +1,14 @@
 'use client';
 
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Check, MousePointer2, Scissors } from 'lucide-react';
 
 import { ReportPage } from '@/components/report-page';
@@ -51,7 +59,9 @@ const move = (order: number[], page: number, place: number) => {
 };
 
 const nearest = (point: Point, narrow: boolean) => {
-  const all = slots([], narrow).map((slot) => Math.hypot(slot.x - point.x, narrow ? slot.y - point.y : 0));
+  const all = slots([], narrow).map((slot) =>
+    Math.hypot(slot.x - point.x, narrow ? slot.y - point.y : 0),
+  );
   return all.indexOf(Math.min(...all));
 };
 
@@ -90,7 +100,9 @@ export function Workbench() {
     const update = () => setNarrow(query.matches);
     update();
     query.addEventListener('change', update);
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry!.isIntersecting), { threshold: 0.35 });
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry!.isIntersecting), {
+      threshold: 0.35,
+    });
     observer.observe(stage.current!);
     return () => {
       query.removeEventListener('change', update);
@@ -104,7 +116,10 @@ export function Workbench() {
     if (now === 'watermark' || now === 'page-numbers') {
       // The first page is hit, then its neighbours, outwards.
       const start = performance.now();
-      thumps.current = PAGES.map((other) => ({ page: other, at: start + Math.abs(other - page) * 75 }));
+      thumps.current = PAGES.map((other) => ({
+        page: other,
+        at: start + Math.abs(other - page) * 75,
+      }));
     }
     setDesk((old) => {
       switch (old.tool) {
@@ -115,7 +130,9 @@ export function Workbench() {
         case 'rotate':
           return {
             ...old,
-            turned: old.turned.includes(page) ? old.turned.filter((other) => other !== page) : [...old.turned, page],
+            turned: old.turned.includes(page)
+              ? old.turned.filter((other) => other !== page)
+              : [...old.turned, page],
           };
         case 'watermark':
           return { ...old, from: from === null ? page : null };
@@ -192,7 +209,8 @@ export function Workbench() {
         const body = bodies[page]!;
         const spot = spotOf(current, page, small);
         const isHeld =
-          held !== null && (held.page === page || (current.tool === 'merge' && fileOf(held.page) === fileOf(page)));
+          held !== null &&
+          (held.page === page || (current.tool === 'merge' && fileOf(held.page) === fileOf(page)));
         let stiff = 150 - index * 9;
         let lift = 0;
         if (isHeld) {
@@ -206,7 +224,8 @@ export function Workbench() {
         } else if (hover && !held && current.tool !== 'split') {
           // Pages near the pointer rise to meet it.
           const reach = small ? 26 : 19;
-          const away = Math.hypot(body.x - hover.x, (body.y - hover.y) * (small ? 0.9 : 0.2)) / reach;
+          const away =
+            Math.hypot(body.x - hover.x, (body.y - hover.y) * (small ? 0.9 : 0.2)) / reach;
           const near = Math.max(0, 1 - away) ** 1.4;
           spot.y -= near * (small ? 1.4 : 4);
           spot.size *= 1 + near * 0.075;
@@ -233,7 +252,6 @@ export function Workbench() {
         if (!sheet) return;
         sheet.style.transform = placeOf(body);
         sheet.style.zIndex = String(isHeld ? 20 + spot.z : spot.z + Math.round(body.lift * 6));
-        sheet.style.setProperty('--lift', body.lift.toFixed(3));
       });
 
       if (!still) {
@@ -301,7 +319,8 @@ export function Workbench() {
         drop();
       });
     };
-    const spotAt = (index: number, dx = 0, dy = 0) => go(place[index]!.x + dx, place[index]!.y + dy);
+    const spotAt = (index: number, dx = 0, dy = 0) =>
+      go(place[index]!.x + dx, place[index]!.y + dy);
 
     at(250, () => (g.on = true));
     let end = 4600;
@@ -403,7 +422,10 @@ export function Workbench() {
     event.preventDefault();
     setBusy(true);
     setChosen(true);
-    setDesk({ ...desk, order: move(desk.order, page, Math.max(0, Math.min(5, desk.order.indexOf(page) + by))) });
+    setDesk({
+      ...desk,
+      order: move(desk.order, page, Math.max(0, Math.min(5, desk.order.indexOf(page) + by))),
+    });
   };
 
   const places = slots(desk.cuts, narrow);
@@ -412,7 +434,7 @@ export function Workbench() {
   const options = JSON.stringify(request.options);
 
   return (
-    <div className="frame desk" data-tool={tool}>
+    <div className="desk" data-tool={tool}>
       <div role="group" aria-label="Pick a tool" className="desk-tools">
         {TOOLS.map((item) => (
           <button
@@ -449,7 +471,10 @@ export function Workbench() {
             type="button"
             aria-label={labelOf(desk, page)}
             className="desk-page"
-            style={{ transform: placeOf(spotOf(desk, page, false)), zIndex: spotOf(desk, page, false).z }}
+            style={{
+              transform: placeOf(spotOf(desk, page, false)),
+              zIndex: spotOf(desk, page, false).z,
+            }}
             onPointerDown={(event) => onDown(event, page)}
             onPointerUp={onUp}
             onPointerCancel={onUp}
@@ -463,7 +488,10 @@ export function Workbench() {
                 page,
                 event.detail === 0
                   ? undefined
-                  : { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height },
+                  : {
+                      x: (event.clientX - box.left) / box.width,
+                      y: (event.clientY - box.top) / box.height,
+                    },
               );
             }}
           >
@@ -564,7 +592,9 @@ export function Workbench() {
                 setBusy(true);
                 setChosen(true);
               }}
-              onChange={(event) => setDesk({ ...desk, word: event.target.value.toUpperCase(), from: desk.from ?? 0 })}
+              onChange={(event) =>
+                setDesk({ ...desk, word: event.target.value.toUpperCase(), from: desk.from ?? 0 })
+              }
             />
           )}
           <p aria-live={chosen ? 'polite' : 'off'} data-done={Boolean(request.result)}>
@@ -579,7 +609,9 @@ export function Workbench() {
 }
 
 function cut(desk: Desk, after: number): Desk {
-  const cuts = desk.cuts.includes(after) ? desk.cuts.filter((other) => other !== after) : [...desk.cuts, after];
+  const cuts = desk.cuts.includes(after)
+    ? desk.cuts.filter((other) => other !== after)
+    : [...desk.cuts, after];
   return { ...desk, cuts: cuts.sort() };
 }
 

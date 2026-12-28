@@ -51,11 +51,11 @@ export function StampPad() {
 
   return (
     <div className="pad">
-      <div className="pad-controls">
-        <h2 className="mega">Go on, stamp it.</h2>
-        <div className="mt-10 grid max-w-md gap-7">
-          <label className="grid gap-2">
-            <span className="text-sm">Your word</span>
+      <div>
+        <h2 className="title">Go on, stamp it.</h2>
+        <div className="mt-7 grid gap-5">
+          <label className="grid gap-2 font-medium">
+            Your word
             <input
               value={text}
               maxLength={12}
@@ -64,9 +64,9 @@ export function StampPad() {
               spellCheck={false}
             />
           </label>
-          <div className="flex flex-wrap items-end gap-x-10 gap-y-6">
-            <label className="grid min-w-44 flex-1 gap-3">
-              <span className="flex justify-between text-sm">
+          <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            <label className="grid font-medium">
+              <span className="flex justify-between">
                 Angle <span className="tabular-nums">{rotation}°</span>
               </span>
               <input
@@ -76,11 +76,10 @@ export function StampPad() {
                 step={5}
                 value={rotation}
                 onChange={(event) => setRotation(Number(event.target.value))}
-                className="accent-foreground"
               />
             </label>
-            <label className="grid min-w-44 flex-1 gap-3">
-              <span className="flex justify-between text-sm">
+            <label className="grid font-medium">
+              <span className="flex justify-between">
                 Opacity <span className="tabular-nums">{Math.round(opacity * 100)}%</span>
               </span>
               <input
@@ -90,18 +89,20 @@ export function StampPad() {
                 step={0.05}
                 value={opacity}
                 onChange={(event) => setOpacity(Number(event.target.value))}
-                className="accent-foreground"
               />
             </label>
           </div>
         </div>
-        <pre className="pad-request" aria-live="polite">
-          <b>POST /api/v1/edit/watermark</b>
+        <pre
+          className="terminal mt-5 overflow-x-auto rounded-xl bg-page px-4 py-3.5 text-soft"
+          aria-live="polite"
+        >
+          <span className="text-ink">POST /api/v1/edit/watermark</span>
           {`\n${JSON.stringify(request, null, 2)}`}
         </pre>
       </div>
 
-      <div className="pad-page">
+      <div className="grid justify-items-center gap-2">
         <button
           ref={page}
           type="button"
@@ -160,7 +161,7 @@ export function StampPad() {
           type="button"
           onClick={() => setMarks([])}
           disabled={marks.length === 0}
-          className="pad-clean"
+          className="h-11 rounded-lg px-4 font-medium underline underline-offset-4 disabled:invisible"
         >
           Get a clean page
         </button>

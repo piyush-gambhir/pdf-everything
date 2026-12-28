@@ -9,10 +9,21 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
+import type { Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
-import { source } from '@/lib/source';
+import { DocsProvider } from '@/components/provider';
 import { baseOptions } from '@/lib/layout.shared';
+import { source } from '@/lib/source';
+import { themeColor } from '@/lib/theme-color';
+
+export const viewport: Viewport = {
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: themeColor.light },
+    { media: '(prefers-color-scheme: dark)', color: themeColor.dark },
+  ],
+};
 
 const pageIcons = new Map([
   ['api-reference', Braces],
@@ -34,8 +45,10 @@ export default function Layout({ children }: { children: ReactNode }) {
     return Icon ? { ...item, icon: <Icon aria-hidden="true" className="size-4 shrink-0" /> } : item;
   });
   return (
-    <DocsLayout tree={{ ...tree, children: childrenWithIcons }} {...baseOptions()}>
-      {children}
-    </DocsLayout>
+    <DocsProvider>
+      <DocsLayout tree={{ ...tree, children: childrenWithIcons }} {...baseOptions()}>
+        {children}
+      </DocsLayout>
+    </DocsProvider>
   );
 }

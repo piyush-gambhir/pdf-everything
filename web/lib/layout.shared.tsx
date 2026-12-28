@@ -1,12 +1,13 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 
-import { Wordmark } from '@/components/wordmark';
+import { Brand } from '@/components/brand';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { CONSOLE_URL, REPOSITORY_URL } from '@/lib/links';
 
 export function baseOptions(): BaseLayoutProps {
   return {
-    themeSwitch: { enabled: false },
-    nav: { title: <Wordmark /> },
+    slots: { themeSwitch: ThemeToggle },
+    nav: { title: <Brand /> },
     githubUrl: REPOSITORY_URL,
     links: [{ text: 'Open console', url: CONSOLE_URL, external: true }],
   };

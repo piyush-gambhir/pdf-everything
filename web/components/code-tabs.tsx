@@ -15,8 +15,13 @@ export function CodeTabs({ tabs }: { tabs: { label: string; content: ReactNode }
   };
 
   return (
-    <div className="min-w-0 self-start overflow-hidden rounded-2xl bg-surface-3/60">
-      <div role="tablist" aria-label="Language" onKeyDown={onKeyDown} className="flex gap-1 p-2.5">
+    <div className="min-w-0 self-start overflow-hidden rounded-xl bg-raised">
+      <div
+        role="tablist"
+        aria-label="Language"
+        onKeyDown={onKeyDown}
+        className="flex flex-wrap gap-1 p-2"
+      >
         {tabs.map((tab, index) => (
           <button
             key={tab.label}
@@ -27,7 +32,7 @@ export function CodeTabs({ tabs }: { tabs: { label: string; content: ReactNode }
             aria-controls={`${id}-panel-${index}`}
             tabIndex={active === index ? 0 : -1}
             onClick={() => setActive(index)}
-            className="focus-ring min-h-9 cursor-pointer rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-foreground aria-selected:text-background"
+            className="h-11 rounded-lg px-4 text-[0.9375rem] font-medium text-soft hover:text-ink aria-selected:bg-accent aria-selected:text-on-accent"
           >
             {tab.label}
           </button>
@@ -40,7 +45,7 @@ export function CodeTabs({ tabs }: { tabs: { label: string; content: ReactNode }
           role="tabpanel"
           aria-labelledby={`${id}-tab-${index}`}
           hidden={active !== index}
-          className="landing-code"
+          className="plain-code"
         >
           {tab.content}
         </div>
