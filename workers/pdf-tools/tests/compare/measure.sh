@@ -5,7 +5,7 @@
 set -eu
 old=$1 new=$2 helper=$3 folder=$4
 here=$(cd "$(dirname "$0")" && pwd)
-name=pdf-tools-measure
+name=pdftools-measure
 trap 'docker rm --force $name >/dev/null 2>&1 || true' EXIT
 
 now() { python3 -c 'import time; print(time.time())'; }

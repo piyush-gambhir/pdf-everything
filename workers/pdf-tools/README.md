@@ -97,6 +97,29 @@ Known limits, all but the Arabic one the same as before:
 - Images are not turned by their EXIF orientation. WebP, GIF, TIFF, AVIF and
   SVG become JPEGs, on black where they are transparent.
 
+## Measured
+
+Over HTTP on Linux arm64 with 1.2 processors and 2 GB, `pdf-core-worker` and
+then `pdf-tools`, on 30 December 2026 on a machine that did other work too.
+Processor time is the mean of a request with all processes it starts; memory is
+the most that the container held.
+
+| Request                | Processor ms |   Answer ms | Memory MB |
+| ---------------------- | -----------: | ----------: | --------: |
+| rotate, 4 pages        |       19 → 8 |     14 → 11 |   77 → 11 |
+| merge, 4 + 6 pages     |      43 → 11 |     55 → 16 |   95 → 14 |
+| fill a form, 2 pages   |     154 → 54 |    162 → 82 |  237 → 21 |
+| text, 15 pages         |     389 → 88 |   370 → 103 |  175 → 42 |
+| images, 2 small        |      56 → 30 |     64 → 31 |  114 → 20 |
+| merge, 492 + 126 pages |   2725 → 416 |  4459 → 399 | 347 → 304 |
+| split, 126 pages       |    950 → 163 |  1896 → 180 | 335 → 258 |
+| watermark, 492 pages   |   1242 → 276 |  1874 → 241 | 357 → 226 |
+| text, 492 pages        |  2757 → 1076 | 2688 → 1052 |  222 → 68 |
+| images, 4 of 12 MP     |  1990 → 1568 | 1719 → 1644 | 924 → 325 |
+
+Idle: 38 → 5 MB. Start until it listens: 220 → 84 ms. Image: 538 → 77 MB.
+`tests/compare/measure.sh` repeats this.
+
 ## Tests
 
 ```bash
