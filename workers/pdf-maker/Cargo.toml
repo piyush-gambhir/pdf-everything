@@ -37,7 +37,7 @@ service = [
 
 [dependencies]
 # The engine, pinned to the commit of release v1.5.1. It is not on crates.io.
-fagus = { git = "https://github.com/nforst/fagus", rev = "1e1286d9104592f25a47b08b92e4b5431b15a9f7", default-features = false }
+fagus = { version = "1.5.1", git = "https://github.com/nforst/fagus", rev = "1e1286d9104592f25a47b08b92e4b5431b15a9f7", default-features = false }
 
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"], optional = true }
 base64 = "0.22.1"
@@ -67,18 +67,16 @@ mimalloc = { version = "3.7.3", default-features = false }
 unsafe_code = "forbid"
 
 [lints.clippy]
-all = { level = "deny", priority = -1 }
-pedantic = { level = "warn", priority = -1 }
-cast_possible_truncation = "allow"
-cast_precision_loss = "allow"
-cast_sign_loss = "allow"
-missing_errors_doc = "allow"
-missing_panics_doc = "allow"
-module_name_repetitions = "allow"
-must_use_candidate = "allow"
-too_many_lines = "allow"
+all = "deny"
 
 [profile.release]
 lto = "thin"
 codegen-units = 1
 strip = "symbols"
+
+# For images that are only tested: compiles in parallel, runs a little slower.
+[profile.quick]
+inherits = "release"
+opt-level = 2
+lto = false
+codegen-units = 16

@@ -266,7 +266,7 @@ impl Verdict {
                     .split_once(lead)
                     .map_or("", |(_, rest)| quoted(rest))
             };
-            match &*diagnostic.code {
+            match diagnostic.code {
                 "css.unknown-property" => {
                     let property = named("unknown property ");
                     if only_in_browser(property) {

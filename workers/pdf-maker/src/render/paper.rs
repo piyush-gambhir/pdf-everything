@@ -49,11 +49,11 @@ impl Place {
     }
 
     fn move_pairs(self, values: &mut [Object]) {
-        for pair in values.chunks_exact_mut(2) {
-            if let (Ok(x), Ok(y)) = (pair[0].as_float(), pair[1].as_float()) {
+        for [left, top] in values.as_chunks_mut().0 {
+            if let (Ok(x), Ok(y)) = (left.as_float(), top.as_float()) {
                 let (x, y) = self.point(x, y);
-                pair[0] = x.into();
-                pair[1] = y.into();
+                *left = x.into();
+                *top = y.into();
             }
         }
     }

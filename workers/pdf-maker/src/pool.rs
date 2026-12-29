@@ -84,6 +84,10 @@ impl Pool {
             .env_clear()
             .env(worker::FONTS, &self.fonts)
             .env(worker::MEMORY, self.memory.to_string())
+            // The allocator of the Linux images would reserve 1 GiB at once, which counts
+            // against the limit that a worker sets itself.
+            .env("MIMALLOC_ARENA_RESERVE", "64MiB")
+            .env("MIMALLOC_ARENA_EAGER_COMMIT", "0")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .kill_on_drop(true);
