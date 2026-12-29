@@ -1,0 +1,10 @@
+{
+  "case-lang": {
+    "words": 1,
+    "reason": "Both draw the word श्री alike. Chromium writes the letters of its joined glyph twice into the PDF."
+  },
+  "case-text": {
+    "moved": 1.6,
+    "reason": "The blurred shadow of a heading: Chromium writes its text a second time, 1.5 pt away."
+  }
+}
