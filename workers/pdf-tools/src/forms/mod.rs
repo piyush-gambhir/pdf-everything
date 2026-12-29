@@ -643,7 +643,15 @@ fn shown_look(pdf: &Pdf, field: &Field, widget: ObjectId) -> Option<(ObjectId, [
         most(|corner| corner.0) - left,
         most(|corner| corner.1) - bottom,
     );
-    let ratio = |place: f64, look: f64| if look.abs() < 1e-6 { 1.0 } else { place / look };
+    let ratio = |place: f64, look: f64| {
+        let ratio = place / look;
+        // Rounding in the file is no reason to blur the look.
+        if look.abs() < 1e-6 || (ratio - 1.0).abs() < 0.005 {
+            1.0
+        } else {
+            ratio
+        }
+    };
     let (sx, sy) = (ratio(place.width, width), ratio(place.height, height));
     Some((
         id,

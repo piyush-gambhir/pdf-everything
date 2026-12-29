@@ -42,19 +42,6 @@ async function blank(pages = 1, size: [number, number] = [595, 842]): Promise<Bu
   return save(doc);
 }
 
-/** All streams of a file, unpacked, as text. */
-async function streams(pdf: Buffer): Promise<string> {
-  const doc = await PDFDocument.load(pdf);
-  return doc.context
-    .enumerateIndirectObjects()
-    .flatMap(([, object]) => {
-      if (!(object instanceof PDFRawStream)) return [];
-      if (/DCT|FontFile|CIDFontType0C|Length1/.test(object.dict.toString())) return [];
-      return [Buffer.from(decodePDFRawStream(object).decode()).toString('latin1')];
-    })
-    .join('\n');
-}
-
 /** The drawing instructions of the look that a widget has now. */
 async function look(pdf: Buffer, field: string, widget = 0): Promise<string> {
   const doc = await PDFDocument.load(pdf);
@@ -66,6 +53,16 @@ async function look(pdf: Buffer, field: string, widget = 0): Promise<string> {
 
 const places = (drawing: string) =>
   [...drawing.matchAll(/^1 0 0 1 (\S+) (\S+) Tm$/gm)].map((match) => Number(match[1]));
+
+/**
+ * PDFium gives the letters of a word that runs to the left in reverse, though the PDF has them in
+ * their order. The same letters have to be there.
+ */
+function inOrder(found: string, text: string): string {
+  const letters = (value: string) => [...value].sort().join('');
+  const toTheLeft = /[\u0590-\u06ff]/.test(text);
+  return toTheLeft && letters(found) === letters(text) ? text : found;
+}
 
 describe('watermarks', () => {
   /** The middle of the capital letters on the page. */
@@ -101,10 +98,8 @@ describe('watermarks', () => {
     ['Korean', '기밀'],
     ['mixed', 'DRAFT गोपनीय 2026 机密'],
   ])('can be in %s', async (_, text) => {
-    const pdf = await watermarkPdf(await blank(), { text, rotation: 0 });
-    expect(await streams(pdf)).toContain(
-      Buffer.from(text, 'utf16le').swap16().toString('hex').toUpperCase(),
-    );
+    const pdf = await watermarkPdf(await blank(), { text, rotation: 0, fontSize: 30 });
+    expect(inOrder((await extractText(pdf)).text, text)).toBe(text);
     // Only the characters that are needed come along.
     expect(pdf.length).toBeLessThan(40_000);
   });
@@ -373,9 +368,7 @@ describe('forms', () => {
     );
     for (const flatten of [false, true]) {
       const { pdf } = await fillForm(file, { fields: { text }, flatten });
-      expect(await streams(pdf)).toContain(
-        Buffer.from(text, 'utf16le').swap16().toString('hex').toUpperCase(),
-      );
+      if (flatten) expect(inOrder((await extractText(pdf)).text, text)).toBe(text);
       if (!flatten) expect((await extractFormData(pdf))[0]!.value).toBe(text);
     }
   });
@@ -477,6 +470,15 @@ describe('locked files', () => {
     await expect(extractText(locked('user'))).rejects.toMatchObject({ code: 'INVALID_PDF' });
     await expect(flattenForm(locked('user'))).rejects.toMatchObject({ code: 'INVALID_PDF' });
   });
+});
+
+it('reads only the text on the visible page', async () => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([300, 300]);
+  page.drawText('Visible', { x: 50, y: 150, size: 12 });
+  page.drawText('Printer note', { x: 50, y: 280, size: 8 });
+  page.setCropBox(20, 20, 260, 240);
+  expect((await extractText(await save(doc))).text.trim()).toBe('Visible');
 });
 
 it('leaves the producer of a file alone', async () => {

@@ -24,6 +24,10 @@ uses the repository root as its Docker build context because it shares
 `@pdf-everything/types`; the Chromium worker folder remains a standalone build
 context.
 
+`pdf-tools/` has the 17 operations of `pdf-core-worker` in Rust, behind the same
+internal protocol. It is not published yet; see its
+[README](pdf-tools/README.md).
+
 ## Image targets
 
 - `deploy/docker/Dockerfile`: `linux/amd64` and `linux/arm64` image for Cloud

@@ -1,0 +1,95 @@
+name: pdf-tools CI
+
+on:
+  pull_request:
+    paths:
+      - 'workers/pdf-tools/**'
+      - 'workers/pdf-core-worker/**'
+      - 'types/**'
+      - '.github/workflows/pdf-tools-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'workers/pdf-tools/**'
+      - '.github/workflows/pdf-tools-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdf-tools-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: Lint and check licences
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust and libdav1d
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
+          rustup default 1.101.0
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libdav1d-dev
+
+      - run: cargo fmt --check
+        working-directory: workers/pdf-tools
+      - run: cargo clippy --locked --all-targets -- --deny warnings
+        working-directory: workers/pdf-tools
+      - name: Check that the library builds without the service
+        run: cargo clippy --locked --lib --no-default-features -- --deny warnings
+        working-directory: workers/pdf-tools
+
+      - name: Check licences and advisories
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: workers/pdf-tools/Cargo.toml
+
+  image:
+    name: Test the image (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04-arm, platform: arm64 }
+          - { runner: ubuntu-24.04, platform: amd64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+
+      - name: Run the unit tests and build the image
+        env:
+          WRITE_DOCKER_CACHE: ${{ github.event_name != 'pull_request' }}
+          SCOPE: ci-pdf-tools-${{ matrix.platform }}
+        run: |
+          cache_to=""
+          if [ "${WRITE_DOCKER_CACHE}" = "true" ]; then
+            cache_to="--cache-to=type=gha,mode=max,scope=${SCOPE}"
+          fi
+          docker buildx build --load --tag pdf-tools:ci \
+            --cache-from="type=gha,scope=${SCOPE}" $cache_to workers/pdf-tools
+          docker buildx build --target test workers/pdf-tools
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 12.30.1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+
+      - name: Install what the tests of pdf-core-worker need
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @pdf-everything/types build
+
+      - name: Run the tests of pdf-core-worker, and its own, against the image
+        run: sh workers/pdf-tools/tests/run.sh pdf-tools:ci

@@ -1,6 +1,6 @@
 //! The operations as a library: typed options and the bytes of files in, a typed result out.
 //!
-//! [`run`] works in the calling process and has no limits of its own. [`crate::pool::Pool`] runs
+//! [`run`] works in the calling process and has no limits of its own. `pool::Pool` runs
 //! the same in a process that is locked down, with limits on time and memory, and stops when its
 //! future is dropped. Neither knows about HTTP, JSON bodies or Base64.
 

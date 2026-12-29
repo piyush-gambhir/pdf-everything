@@ -40,8 +40,21 @@ impl TextReader {
             }
             pages += 1;
             let Ok(content) = page.text() else { continue };
+            // Notes for the printer beside the visible page are not part of the document.
+            let area = page.boundaries().bounding().ok().map(|area| area.bounds);
+            let mut outside = false;
             for char in content.chars().iter() {
-                push(&mut text, char.unicode_value());
+                let code = char.unicode_value();
+                let is_space = char::from_u32(code).is_some_and(char::is_whitespace);
+                if !is_space {
+                    outside = match (area, char.origin()) {
+                        (Some(area), Ok((x, y))) => !area.contains_x(x) || !area.contains_y(y),
+                        _ => false,
+                    };
+                }
+                if !outside {
+                    push(&mut text, code);
+                }
             }
         }
         if pages == 0 {
