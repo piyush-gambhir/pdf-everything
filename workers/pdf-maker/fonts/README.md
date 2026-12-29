@@ -5,13 +5,13 @@ draw a document alike. `build.py` makes the set from the Alpine packages that
 image installs; the Docker build runs it and checks the result against
 `SHA256SUMS`, so the same input gives the same PDF on every machine.
 
-| Fonts | Licence |
-| --- | --- |
-| Noto Sans CJK, Noto Serif CJK | SIL OFL 1.1 (`licences/Noto-CJK-OFL.txt`) |
-| Noto Color Emoji | SIL OFL 1.1 (`licences/Noto-Emoji-OFL.txt`) |
-| Manrope | SIL OFL 1.1 (`licences/Manrope-OFL.txt`) |
-| Open Sans | Apache 2.0 (`licences/Apache-2.0.txt`) |
-| GNU FreeFont | GPL 3 with the font exception (`licences/FreeFont-exception.txt`) |
+| Fonts                         | Licence                                                           |
+| ----------------------------- | ----------------------------------------------------------------- |
+| Noto Sans CJK, Noto Serif CJK | SIL OFL 1.1 (`licences/Noto-CJK-OFL.txt`)                         |
+| Noto Color Emoji              | SIL OFL 1.1 (`licences/Noto-Emoji-OFL.txt`)                       |
+| Manrope                       | SIL OFL 1.1 (`licences/Manrope-OFL.txt`)                          |
+| Open Sans                     | Apache 2.0 (`licences/Apache-2.0.txt`)                            |
+| GNU FreeFont                  | GPL 3 with the font exception (`licences/FreeFont-exception.txt`) |
 
 `src/render/fonts.rs` says which font a document gets. The rules come from
 Chromium itself, asked for the font of every character the set covers:

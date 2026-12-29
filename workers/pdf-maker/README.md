@@ -22,12 +22,12 @@ curl --fail http://localhost:8010/v1/render/html \
 Routes, options, limits, error codes and the bearer token are those in the
 [pdf-worker README](../pdf-worker/README.md#http-api). What is new:
 
-| Answer | Meaning |
-| --- | --- |
-| `422 needs_browser` | This document would not look as in Chromium. `reasons` lists why. |
+| Answer                    | Meaning                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| `422 needs_browser`       | This document would not look as in Chromium. `reasons` lists why.             |
 | `503 browser_unavailable` | The same, and the browser worker that should have rendered it did not answer. |
-| header `X-PDF-Renderer` | `fagus`, or `chromium` for a document that was passed on |
-| header `X-PDF-Warnings` | What is missing in the PDF, such as `resource_not_loaded=1` |
+| header `X-PDF-Renderer`   | `fagus`, or `chromium` for a document that was passed on                      |
+| header `X-PDF-Warnings`   | What is missing in the PDF, such as `resource_not_loaded=1`                   |
 
 ## When a document needs a browser
 
@@ -36,17 +36,17 @@ document when it holds something that the engine shows differently from
 Chromium. Each reason is a code and the name of a property or element, never
 text of the document:
 
-| Code | Example |
-| --- | --- |
-| `css_not_supported` | `backdrop-filter`, `-webkit-text-stroke`, `perspective` |
-| `css_value_not_understood` | a value of a known property that the engine refuses |
-| `css_browsers_ignore` | `float: footnote`, `string-set`: the engine prints them, browsers do not |
-| `element_not_supported` | `iframe`, `object`, `embed`, `canvas`, `video`, `audio`, `textarea` |
-| `rounded_table` | a table with both `border-radius` and `overflow: hidden` (put both on a box around it) |
-| `font_name` | `Open Sans SemiBold` as a family (use `font-weight: 600`) |
-| `svg_text` | text in SVG with characters beyond Western European ones |
-| `several_east_asian_languages` | Japanese and Chinese in one document |
-| `light_text_without_background` | light text with `printBackground: false` |
+| Code                            | Example                                                                                |
+| ------------------------------- | -------------------------------------------------------------------------------------- |
+| `css_not_supported`             | `backdrop-filter`, `-webkit-text-stroke`, `perspective`                                |
+| `css_value_not_understood`      | a value of a known property that the engine refuses                                    |
+| `css_browsers_ignore`           | `float: footnote`, `string-set`: the engine prints them, browsers do not               |
+| `element_not_supported`         | `iframe`, `object`, `embed`, `canvas`, `video`, `audio`, `textarea`                    |
+| `rounded_table`                 | a table with both `border-radius` and `overflow: hidden` (put both on a box around it) |
+| `font_name`                     | `Open Sans SemiBold` as a family (use `font-weight: 600`)                              |
+| `svg_text`                      | text in SVG with characters beyond Western European ones                               |
+| `several_east_asian_languages`  | Japanese and Chinese in one document                                                   |
+| `light_text_without_background` | light text with `printBackground: false`                                               |
 
 Set `BROWSER_WORKER_URL` to the address of a pdf-worker, and such documents go
 there and come back as usual. A typing error in CSS that no browser accepts is
@@ -57,21 +57,21 @@ They are therefore only a warning (`script_not_run`, `resource_not_loaded`).
 
 ## Settings
 
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `PORT` | `8010` | HTTP port |
-| `API_TOKEN` | unset | Bearer token for the render routes |
-| `MAX_REQUEST_BYTES` | `5242880` | Largest request body |
-| `MAX_ACTIVE_RENDERS` | `4` | Renders at once; more get `503 worker_busy` |
-| `MAX_PDF_PAGES` | `200` | Most pages |
-| `MAX_PDF_BYTES` | `26214400` | Largest PDF |
-| `RENDER_DEADLINE_MS` | `50000` | Longest render |
-| `MAX_RENDER_MEMORY_BYTES` | from the container's limit | Most memory for one document |
-| `BROWSER_WORKER_URL` | unset | pdf-worker for documents that need a browser |
-| `BROWSER_WORKER_TOKEN` | unset | Its bearer token |
-| `RENDER_TIMING_LOG` | on | One JSON line per render |
-| `LAMBDA_INVOKE_MODE` | `buffered` | `response_stream` behind a streaming function URL |
-| `SOURCE_DATE_EPOCH` | unset | Fixed creation date: the same input then gives the same bytes |
+| Variable                  | Default                    | Meaning                                                       |
+| ------------------------- | -------------------------- | ------------------------------------------------------------- |
+| `PORT`                    | `8010`                     | HTTP port                                                     |
+| `API_TOKEN`               | unset                      | Bearer token for the render routes                            |
+| `MAX_REQUEST_BYTES`       | `5242880`                  | Largest request body                                          |
+| `MAX_ACTIVE_RENDERS`      | `4`                        | Renders at once; more get `503 worker_busy`                   |
+| `MAX_PDF_PAGES`           | `200`                      | Most pages                                                    |
+| `MAX_PDF_BYTES`           | `26214400`                 | Largest PDF                                                   |
+| `RENDER_DEADLINE_MS`      | `50000`                    | Longest render                                                |
+| `MAX_RENDER_MEMORY_BYTES` | from the container's limit | Most memory for one document                                  |
+| `BROWSER_WORKER_URL`      | unset                      | pdf-worker for documents that need a browser                  |
+| `BROWSER_WORKER_TOKEN`    | unset                      | Its bearer token                                              |
+| `RENDER_TIMING_LOG`       | on                         | One JSON line per render                                      |
+| `LAMBDA_INVOKE_MODE`      | `buffered`                 | `response_stream` behind a streaming function URL             |
+| `SOURCE_DATE_EPOCH`       | unset                      | Fixed creation date: the same input then gives the same bytes |
 
 ## AWS Lambda
 
