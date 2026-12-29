@@ -9,6 +9,10 @@ Deployable runtime services grouped by dependency and scaling profile.
 | `pdf-core-worker/` | 17 PDF, image, text, and form operations | 8020 | `ghcr.io/piyush-gambhir/pdf-everything-pdf-core-worker` |
 | `pdf-worker/`      | `html-to-pdf`, `markdown-to-pdf`         | 8010 | `ghcr.io/piyush-gambhir/pdf-everything-pdf-worker`      |
 
+`pdf-maker/` renders HTML and Markdown in Rust, without a browser, and has the
+API of `pdf-worker`. It is not published yet; see its
+[README](pdf-maker/README.md).
+
 `pdf-core-worker` participates in the root pnpm workspace so it can share the
 public Zod contracts with Nest and the console. Nest calls its private internal
 protocol; the public endpoint paths and responses remain owned by Nest.

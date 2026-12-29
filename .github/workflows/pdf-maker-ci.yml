@@ -1,0 +1,137 @@
+name: pdf-maker CI
+
+on:
+  pull_request:
+    paths:
+      - 'workers/pdf-maker/**'
+      - 'workers/pdf-worker/tests/typescript/http.test.ts'
+      - '.github/workflows/pdf-maker-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'workers/pdf-maker/**'
+      - '.github/workflows/pdf-maker-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdf-maker-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: workers/pdf-maker
+
+jobs:
+  test:
+    name: Lint, test and check licences
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
+          rustup default 1.101.0
+
+      - name: Restore the build cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            workers/pdf-maker/target
+          key: pdf-maker-${{ runner.arch }}-1.101.0-${{ hashFiles('workers/pdf-maker/Cargo.lock') }}
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+
+      - name: Make the font set
+        run: docker buildx build --target fonts --output fonts/built .
+
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- --deny warnings
+      - name: Check that the renderer builds without the service
+        run: cargo clippy --locked --lib --no-default-features -- --deny warnings
+      - run: cargo test --locked
+
+      - name: Save the build cache
+        if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            workers/pdf-maker/target
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 12.30.1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+
+      - name: Run the contract tests of the Chromium worker
+        run: |
+          pnpm --dir ../pdf-worker install --frozen-lockfile
+          pnpm --dir ../pdf-worker exec vitest run --config ../pdf-maker/tests/contract/vitest.config.ts
+
+      - name: Check licences and advisories
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: workers/pdf-maker/Cargo.toml
+
+  images:
+    name: Images and fidelity (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04-arm, platform: arm64 }
+          - { runner: ubuntu-24.04, platform: amd64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+
+      - name: Build both images
+        env:
+          WRITE_DOCKER_CACHE: ${{ github.event_name != 'pull_request' }}
+          SCOPE: ci-pdf-maker-${{ matrix.platform }}
+        run: |
+          cache_to=""
+          if [ "${WRITE_DOCKER_CACHE}" = "true" ]; then
+            cache_to="--cache-to=type=gha,mode=max,scope=${SCOPE}"
+          fi
+          docker buildx build --target server --load --tag pdf-maker:ci --build-arg PROFILE=quick \
+            --cache-from="type=gha,scope=${SCOPE}" $cache_to .
+          docker buildx build --target lambda --load --tag pdf-maker-lambda:ci --build-arg PROFILE=quick .
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Compare every design with Chromium
+        run: |
+          docker run --detach --name pdf-maker --publish 127.0.0.1:8010:8010 \
+            --read-only --cap-drop ALL --memory 512m pdf-maker:ci
+          for attempt in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:8010/ready && break
+            if [ "$attempt" -eq 30 ]; then docker logs pdf-maker; exit 1; fi
+            sleep 1
+          done
+          uv run --with-requirements fidelity/requirements.txt \
+            python fidelity/compare.py http://127.0.0.1:8010
+
+      - name: Keep the pages that differ
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fidelity-${{ matrix.platform }}
+          path: workers/pdf-maker/fidelity/out
