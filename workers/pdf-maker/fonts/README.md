@@ -27,5 +27,5 @@ Chromium itself, asked for the font of every character the set covers:
 To make the set for local work:
 
 ```bash
-docker build -f deploy/docker/Dockerfile --target fonts --output fonts/built .
+docker build --target fonts --output fonts/built .
 ```
