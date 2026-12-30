@@ -10,6 +10,6 @@ export default {
   },
   test: {
     include: ['tests/typescript/http.test.ts'],
-    testNamePattern: new RegExp(`^(?!.*(?:${SKIPPED.join('|')}))`),
+    testNamePattern: new RegExp(`^(?!.*(?:${Object.keys(SKIPPED).join('|')}))`),
   },
 };

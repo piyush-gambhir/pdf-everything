@@ -91,8 +91,10 @@ impl Pool {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .kill_on_drop(true);
-        if let Some(date) = std::env::var_os(worker::DATE) {
-            command.env(worker::DATE, date);
+        for name in [worker::DATE, worker::TEMPLATES, worker::UNPROVEN] {
+            if let Some(value) = std::env::var_os(name) {
+                command.env(name, value);
+            }
         }
         let mut process = command.spawn()?;
         let missing = || std::io::Error::other("the worker has no pipes");

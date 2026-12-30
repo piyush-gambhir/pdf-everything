@@ -26,6 +26,7 @@ ARG TARGETPLATFORM
 ARG PROFILE=release
 RUN xx-apk add --no-cache musl-dev gcc
 RUN xx-cargo build --profile "$PROFILE" --locked --target-dir /target
+COPY fonts/SHA256SUMS ./fonts/
 COPY src ./src
 RUN touch src/lib.rs src/main.rs \
   && xx-cargo build --profile "$PROFILE" --locked --target-dir /target \
@@ -47,6 +48,8 @@ COPY --from=make-fonts /fonts /
 FROM scratch AS base
 COPY --from=make-fonts /fonts /fonts
 COPY --from=build /pdf-maker /pdf-maker
+# Template files may be put here. Without any, only the Markdown templates are drawn.
+ENV TEMPLATES_DIR=/templates
 LABEL org.opencontainers.image.source="https://github.com/piyush-gambhir/pdf-everything" \
       org.opencontainers.image.licenses="MIT"
 

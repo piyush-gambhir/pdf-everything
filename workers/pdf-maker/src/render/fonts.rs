@@ -9,7 +9,6 @@
 use std::collections::HashMap;
 use std::io::{Read, Seek};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 
 use super::survey::Survey;
 
@@ -107,11 +106,8 @@ impl Choice {
             .first()
             .map(String::as_str)
             .unwrap_or_default();
-        let han = survey
-            .languages
-            .iter()
-            .find_map(|language| Han::of(language))
-            .unwrap_or_default();
+        // There is one at most: the survey refuses more.
+        let han = survey.han.first().copied().unwrap_or_default();
         // The Latin parts are those of the default variant.
         let cjk = survey.cjk || han != Han::default() || survey.names_font("cjk");
         Self {
@@ -152,11 +148,11 @@ const EMOJI: &str = "noto/NotoColorEmoji.ttf";
 /// The font that stands where the engine's built-in Inter would answer: it has no characters.
 const NO_INTER: &str = "fallback/NoInter.otf";
 
-/// The font files. The small ones are read at once; the large ones are opened, so that they can be
-/// read later without access to the file system.
+/// The font files, opened so that they can be read later without access to the file system. The
+/// engine wants each font as a vector of its own, so a file is read only when an engine needs it,
+/// straight into that vector.
 pub struct Fonts {
-    small: HashMap<PathBuf, Vec<u8>>,
-    large: HashMap<&'static str, Arc<std::fs::File>>,
+    files: HashMap<PathBuf, std::fs::File>,
     directory: PathBuf,
 }
 
@@ -172,47 +168,33 @@ fn first_face(mut collection: Vec<u8>, face: usize) -> Vec<u8> {
 
 impl Fonts {
     pub fn open(directory: &Path) -> std::io::Result<Self> {
-        let mut small = HashMap::new();
+        let mut files = HashMap::new();
         for part in ["fallback", "freefont", "latin", "manrope", OPEN_SANS] {
-            let mut files: Vec<PathBuf> = std::fs::read_dir(directory.join(part))?
-                .map(|entry| entry.map(|entry| entry.path()))
-                .collect::<Result<_, _>>()?;
-            files.sort();
-            for file in files {
-                let data = std::fs::read(&file)?;
-                small.insert(
-                    file.strip_prefix(directory).unwrap_or(&file).to_owned(),
-                    data,
+            for entry in std::fs::read_dir(directory.join(part))? {
+                let entry = entry?;
+                files.insert(
+                    Path::new(part).join(entry.file_name()),
+                    std::fs::File::open(entry.path())?,
                 );
             }
         }
-        let mut large = HashMap::new();
         for name in SANS_CJK.into_iter().chain(SERIF_CJK).chain([EMOJI]) {
-            large.insert(name, Arc::new(std::fs::File::open(directory.join(name))?));
+            files.insert(name.into(), std::fs::File::open(directory.join(name))?);
         }
         Ok(Self {
-            small,
-            large,
+            files,
             directory: directory.to_owned(),
         })
     }
 
-    fn missing(&self, name: &str) -> std::io::Error {
-        std::io::Error::other(format!(
-            "{} is not in the font set",
-            self.directory.join(name).display()
-        ))
-    }
-
-    fn small(&self, name: &str) -> std::io::Result<Vec<u8>> {
-        self.small
-            .get(Path::new(name))
-            .cloned()
-            .ok_or_else(|| self.missing(name))
-    }
-
-    fn large(&self, name: &str) -> std::io::Result<Vec<u8>> {
-        let mut file: &std::fs::File = self.large.get(name).ok_or_else(|| self.missing(name))?;
+    fn read(&self, name: impl AsRef<Path>) -> std::io::Result<Vec<u8>> {
+        let name = name.as_ref();
+        let mut file = self.files.get(name).ok_or_else(|| {
+            std::io::Error::other(format!(
+                "{} is not in the font set",
+                self.directory.join(name).display()
+            ))
+        })?;
         file.rewind()?;
         let mut data = Vec::with_capacity(file.metadata()?.len() as usize);
         file.read_to_end(&mut data)?;
@@ -230,19 +212,19 @@ impl Fonts {
         };
         if choice.cjk {
             for name in SANS_CJK {
-                add(first_face(self.large(name)?, choice.han.index()))?;
+                add(first_face(self.read(name)?, choice.han.index()))?;
             }
         } else {
             for name in &LATIN[..4] {
-                add(self.small(name)?)?;
+                add(self.read(name)?)?;
             }
         }
         for name in choice.order.files() {
-            add(self.small(name)?)?;
+            add(self.read(name)?)?;
         }
-        add(self.small("fallback/manrope-latin-ext-wght-normal.ttf")?)?;
+        add(self.read("fallback/manrope-latin-ext-wght-normal.ttf")?)?;
         let mut named: Vec<&PathBuf> = self
-            .small
+            .files
             .keys()
             .filter(|path| {
                 [OPEN_SANS, "freefont", "manrope"]
@@ -252,21 +234,21 @@ impl Fonts {
             .collect();
         named.sort_by_key(|path| (!path.starts_with(OPEN_SANS), path.as_path()));
         for path in named {
-            add(self.small[path].clone())?;
+            add(self.read(path)?)?;
         }
         if choice.emoji {
-            add(self.large(EMOJI)?)?;
+            add(self.read(EMOJI)?)?;
         }
         if choice.serif {
             for name in SERIF_CJK {
-                add(first_face(self.large(name)?, choice.han.index()))?;
+                add(first_face(self.read(name)?, choice.han.index()))?;
             }
         } else if choice.han == Han::default() {
             for name in &LATIN[4..] {
-                add(self.small(name)?)?;
+                add(self.read(name)?)?;
             }
         }
-        add(self.small(NO_INTER)?)?;
+        add(self.read(NO_INTER)?)?;
 
         // The fixed-width font has a variant for Japanese; Chinese takes the default one.
         let mono = match choice.han {
@@ -285,7 +267,7 @@ impl Fonts {
 }
 
 /// Names that Chromium on Linux does not know and passes over, while the engine takes them for a
-/// generic family. In `<style>` they are renamed (see `prepare`).
+/// generic family. The survey renames them.
 pub const NOT_IN_CHROMIUM: [&str; 5] = [
     "-apple-system",
     "ui-monospace",
@@ -295,7 +277,7 @@ pub const NOT_IN_CHROMIUM: [&str; 5] = [
 ];
 
 /// Families that Chromium finds by a second name of their fonts, which the engine does not read.
-const SECOND_NAMES: [&str; 7] = [
+pub const SECOND_NAMES: [&str; 9] = [
     "open sans light",
     "open sans semibold",
     "open sans extrabold",
@@ -303,47 +285,22 @@ const SECOND_NAMES: [&str; 7] = [
     "open sans condensed light",
     "manrope extralight",
     "math",
+    "emoji",
+    "fangsong",
+];
+
+/// Names that stand for a kind of font.
+pub const GENERIC: [&str; 6] = [
+    "serif",
+    "sans-serif",
+    "monospace",
+    "system-ui",
+    "cursive",
+    "fantasy",
 ];
 
 /// The families of the font set that documents name.
 pub const INSTALLED: [&str; 5] = ["open sans", "freesans", "freeserif", "freemono", "manrope"];
-
-/// The name in a font list that would lead the engine to another font than Chromium. `declared`
-/// are the families of the document's `@font-face` rules.
-pub fn misread(list: &[&str], declared: &[&str]) -> Option<String> {
-    let mut passed_over = None;
-    for name in list {
-        if declared.contains(name) || INSTALLED.contains(name) {
-            // The font of both, unless the engine stopped before it.
-            return passed_over.map(str::to_owned);
-        }
-        if SECOND_NAMES.contains(name) {
-            return Some((*name).to_owned());
-        }
-        if NOT_IN_CHROMIUM.contains(name) {
-            passed_over.get_or_insert(*name);
-        }
-        let generic = |name: &str| match name {
-            "serif" | "ui-serif" => Some("serif"),
-            "monospace" | "ui-monospace" => Some("monospace"),
-            "sans-serif" | "system-ui" | "-apple-system" | "ui-sans-serif" | "ui-rounded" => {
-                Some("sans-serif")
-            }
-            _ => None,
-        };
-        if !NOT_IN_CHROMIUM.contains(name)
-            && let Some(meant) = generic(name)
-        {
-            return passed_over
-                .filter(|earlier| generic(earlier) != Some(meant))
-                .map(str::to_owned);
-        }
-    }
-    // Nothing matched: Chromium takes its default sans-serif font.
-    passed_over
-        .filter(|name| ["ui-monospace", "ui-serif"].contains(name))
-        .map(str::to_owned)
-}
 
 #[cfg(test)]
 mod tests {
@@ -365,13 +322,17 @@ mod tests {
 
     #[test]
     fn an_ordinary_document_loads_no_large_font() {
-        let choice = Choice::of(&Survey::of("<html lang=en><p>Total ₹ 1,200 नमस्ते ✓</p>"));
-        assert_eq!(choice, Choice::default());
-        let choice = Choice::of(&Survey::of("<p style='font-family:serif'>中文 😀</p>"));
-        assert!(choice.cjk && choice.serif && choice.emoji);
-        let choice = Choice::of(&Survey::of("<html lang=ja><p>A</p>"));
-        assert!(choice.cjk && !choice.serif);
-        assert_eq!(choice.han, Han::Japanese);
+        let choice =
+            |html: &str| Choice::of(&Survey::of(html, &crate::options::PageOptions::default()).0);
+        assert_eq!(
+            choice("<html lang=en><p>Total ₹ 1,200 नमस्ते ✓</p>"),
+            Choice::default()
+        );
+        let all = choice("<p style='font-family:serif'>中文 😀</p>");
+        assert!(all.cjk && all.serif && all.emoji);
+        let japanese = choice("<html lang=ja><p>請求</p>");
+        assert!(japanese.cjk && !japanese.serif);
+        assert_eq!(japanese.han, Han::Japanese);
     }
 
     #[test]
@@ -380,25 +341,5 @@ mod tests {
         collection.extend([1u32, 2, 3].iter().flat_map(|offset| offset.to_be_bytes()));
         let moved = first_face(collection, 2);
         assert_eq!(moved[12..], [0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 2]);
-    }
-
-    #[test]
-    fn lists_that_end_the_same_are_fine() {
-        for (list, wrong) in [
-            (&["-apple-system", "segoe ui", "sans-serif"][..], false),
-            (
-                &["jetbrains mono", "ui-monospace", "menlo", "monospace"],
-                false,
-            ),
-            (&["-apple-system", "open sans"], true),
-            (&["ui-monospace", "freemono"], true),
-            (&["open sans", "sans-serif", "ui-monospace"], false),
-            (&["open sans condensed"], true),
-            (&["ui-monospace"], true),
-            (&["ui-serif", "georgia", "serif"], false),
-            (&["brand", "ui-monospace"], false),
-        ] {
-            assert_eq!(misread(list, &["brand"]).is_some(), wrong, "{list:?}");
-        }
     }
 }

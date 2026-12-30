@@ -60,16 +60,31 @@ fn reaches_no_network_and_no_files() {
     let base = format!("http://{}", probe.local_addr().unwrap());
     let service = Service::start(&[]);
     let answer = service.html(&format!(
-        "<!doctype html><link rel=stylesheet href='{base}/css'><style>@import url('{base}/import');\
-         @font-face{{font-family:R;src:url('{base}/font')}}body{{font-family:R;background:url('{base}/bg')}}</style>\
-         <meta http-equiv=refresh content='0;url={base}/refresh'><script src='{base}/script'></script>\
-         <p>page 1<img src='{base}/image'><img src='file:///etc/passwd'><img src='/etc/passwd'><img src='{PIXEL}'>{}",
+        "<!doctype html><script src='{base}/script'></script>\
+         <p>page 1<img src='{base}/image'><img src='{PIXEL}'>{}",
         breaks(2)
     ));
     assert_eq!(answer.pages(), 3);
     let warnings = &answer.headers["x-pdf-warnings"];
     assert!(warnings.contains("script_not_run=1"), "{warnings}");
-    assert!(warnings.contains("resource_not_loaded="), "{warnings}");
+    assert!(warnings.contains("resource_not_loaded=1"), "{warnings}");
+    for part in [
+        "<link rel=stylesheet href='{base}/css'>",
+        "<style>@import url('{base}/import');</style>",
+        "<style>@font-face{font-family:R;src:url('{base}/font')}p{font-family:R}</style>",
+        "<style>p{background:url('{base}/bg')}</style>",
+        "<meta http-equiv=refresh content='0;url={base}/refresh'>",
+        "<img src='file:///etc/passwd'>",
+        "<img src='/etc/passwd'>",
+        "<iframe src='{base}/frame'></iframe>",
+        "<object data='{base}/object'></object>",
+        "<svg><image href='{base}/svg'/></svg>",
+    ] {
+        let part = part.replace("{base}", &base);
+        let answer = service.html(&format!("<!doctype html>{part}<p>x"));
+        assert_eq!(answer.status, 422, "{part}");
+        assert_eq!(answer.json()["error"], "needs_browser", "{part}");
+    }
     assert!(probe.accept().is_err(), "something was fetched");
 }
 
@@ -77,7 +92,7 @@ fn reaches_no_network_and_no_files() {
 fn does_not_run_scripts() {
     let service = Service::start(&[]);
     let html = format!(
-        "<!doctype html><p>1</p><noscript>shown</noscript><script>document.body.innerHTML += {:?}</script>",
+        "<!doctype html><p>1</p><script>document.body.innerHTML += {:?}</script>",
         breaks(3)
     );
     assert_eq!(service.html(&html).pages(), 1);
@@ -232,25 +247,64 @@ fn says_when_a_document_needs_a_browser() {
     assert_eq!(body["error"], "needs_browser");
     assert_eq!(
         body["reasons"],
-        json!([{ "code": "css_not_supported", "detail": "backdrop-filter" }])
+        json!([{ "code": "not_verified", "detail": "block backdrop-filter blur(<length>)" }])
     );
     let line = service.logged();
     assert_eq!(line["outcome"], "needs_browser");
-    assert_eq!(line["reasons"], "css_not_supported=backdrop-filter");
+    assert!(line["reasons"].as_str().unwrap().contains("not_verified="));
 }
 
 #[test]
-fn values_that_no_browser_takes_are_no_reason() {
+fn css_that_cannot_be_read_needs_a_browser() {
     let service = Service::start(&[]);
-    let junk = "<style>p{*zoom:1;display:-ms-flexbox;display:block;filter:progid:X();color:#gggggg;colr:red}}}</style><p>x";
-    let answer = service.html(junk);
-    assert_eq!(answer.pages(), 1);
-    assert!(answer.headers["x-pdf-warnings"].contains("css_syntax"));
-    let answer = service.html("<style>p{display:-ms-flexbox}p{width:somewhere(1px)}</style><p>x");
-    assert_eq!(
-        answer.json()["reasons"][0]["code"],
-        "css_value_not_understood"
+    for css in [
+        "p{*zoom:1}",
+        "p{color:red}}}",
+        "p{color:red;;:}",
+        "@media (min-width:1px){p{}}",
+        "p{{}}",
+    ] {
+        let answer = service.html(&format!("<!doctype html><style>{css}</style><p>x"));
+        assert_eq!(answer.status, 422, "{css}");
+        assert_eq!(answer.json()["reasons"][0]["code"], "css_not_read", "{css}");
+    }
+}
+
+#[test]
+fn page_settings_reach_the_renderer() {
+    let service = Service::start(&[]);
+    let options = json!({
+        "format": "Letter",
+        "printBackground": false,
+        "preferCssPageSize": true,
+        "margin": { "top": "12mm", "left": "0.5in" },
+        "navigationTimeoutMs": 30000,
+    });
+    let answer = service.post(
+        "/v1/render/html",
+        &json!({ "html": "<!doctype html><p>Hello</p>", "options": options }),
     );
+    answer.pages();
+    let sizes = pdf_maker::render::proof::read(answer.body).unwrap().sizes;
+    assert_eq!(sizes, [(612.0, 792.0)]);
+    let answer = service.post(
+        "/v1/render/markdown",
+        &json!({ "markdown": "# Hi", "options": { "template": "rca", "title": "Title of it" } }),
+    );
+    answer.pages();
+    let text = pdf_maker::render::proof::read(answer.body).unwrap().text;
+    assert!(text.contains("Hi"), "{text}");
+}
+
+#[test]
+fn never_refuses_renders_sent_one_at_a_time() {
+    let service = Service::start(&[("MAX_ACTIVE_RENDERS", "1"), ("MAX_PDF_PAGES", "1")]);
+    for _ in 0..5 {
+        assert_eq!(service.html("<!doctype html><video></video>").status, 422);
+        let two = format!("<!doctype html><p>1{}", breaks(1));
+        assert_eq!(service.html(&two).status, 422);
+        assert_eq!(service.html("<!doctype html><p>x").pages(), 1);
+    }
 }
 
 /// A pdf-worker that answers one request, and hands over what it was sent.
@@ -346,21 +400,32 @@ fn renders_as_a_library() {
         time: Duration::from_secs(10),
         memory: 256 << 20,
     };
+    // Its own Markdown templates are proven, and nothing else.
     let mut renderer = Renderer::new(&common::fonts(), None).unwrap();
     let rendered = renderer
-        .render("<p>x<script>1</script>", &PageOptions::default(), limits)
+        .render_markdown("# x", &MarkdownOptions::default(), limits)
+        .unwrap();
+    assert_eq!(rendered.pages, 1);
+    let html = "<p>x<script>1</script>";
+    let failure = renderer
+        .render(html, &PageOptions::default(), limits)
+        .unwrap_err();
+    assert!(
+        matches!(failure, Failure::NeedsBrowser(reasons) if reasons[0].code == "template_not_proven")
+    );
+    let mut renderer = renderer.accepting_unproven_templates();
+    let rendered = renderer
+        .render(html, &PageOptions::default(), limits)
         .unwrap();
     assert_eq!(
         (rendered.pages, &*rendered.warnings[0].code),
         (1, "script_not_run")
     );
     assert!(rendered.pdf.starts_with(b"%PDF-"));
-    let rendered = renderer
-        .render_markdown("# x", &MarkdownOptions::default(), limits)
-        .unwrap();
-    assert_eq!(rendered.pages, 1);
     let failure = renderer
         .render("<canvas>", &PageOptions::default(), limits)
         .unwrap_err();
-    assert!(matches!(failure, Failure::NeedsBrowser(reasons) if reasons[0].detail == "canvas"));
+    assert!(
+        matches!(failure, Failure::NeedsBrowser(reasons) if reasons.iter().any(|one| one.detail == "element canvas"))
+    );
 }

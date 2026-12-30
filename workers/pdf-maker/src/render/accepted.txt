@@ -1,0 +1,5900 @@
+::after background <color-alpha>
+::after background <color>
+::after background hsl(<number>)
+::after background hsl(<percent>)
+::after background inherit
+::after background linear-gradient(0)
+::after background linear-gradient(<color>)
+::after background linear-gradient(<deg>)
+::after background linear-gradient(<percent>)
+::after background none
+::after background rgb(/)
+::after background rgb(<number>)
+::after background rgb(<percent>)
+::after background transparent
+::after background-color <color-alpha>
+::after background-color <color>
+::after background-color hsl(<number>)
+::after background-color hsl(<percent>)
+::after background-color inherit
+::after background-color rgb(/)
+::after background-color rgb(<number>)
+::after background-color rgb(<percent>)
+::after background-color transparent
+::after border 0
+::after border <color-alpha>
+::after border <color>
+::after border <em>
+::after border <length-part>
+::after border <length>
+::after border currentcolor
+::after border dashed
+::after border dotted
+::after border double
+::after border medium
+::after border none
+::after border solid
+::after border thin
+::after border transparent
+::after border-bottom 0
+::after border-bottom <color>
+::after border-bottom <length-part>
+::after border-bottom <length>
+::after border-bottom dashed
+::after border-bottom dotted
+::after border-bottom double
+::after border-bottom none
+::after border-bottom solid
+::after border-left 0
+::after border-left <color>
+::after border-left <length-part>
+::after border-left <length>
+::after border-left dashed
+::after border-left dotted
+::after border-left double
+::after border-left none
+::after border-left solid
+::after border-radius <length>
+::after border-right 0
+::after border-right <color>
+::after border-right <length-part>
+::after border-right <length>
+::after border-right dashed
+::after border-right dotted
+::after border-right double
+::after border-right none
+::after border-right solid
+::after border-top 0
+::after border-top <color>
+::after border-top <length-part>
+::after border-top <length>
+::after border-top dashed
+::after border-top dotted
+::after border-top double
+::after border-top none
+::after border-top solid
+::after box-sizing border-box
+::after clear both
+::after color <color-alpha>
+::after color <color>
+::after color currentcolor
+::after color hsl(<number>)
+::after color hsl(<percent>)
+::after color inherit
+::after color rgb(/)
+::after color rgb(<number>)
+::after color rgb(<percent>)
+::after content <text>
+::after content attr(title)
+::after display block
+::after display table
+::after font <length>
+::after font <number>
+::after font bold
+::after font inherit
+::after font italic
+::after font-family inherit
+::after font-feature-settings <text>
+::after font-kerning none
+::after font-size <em>
+::after font-size <length>
+::after font-size <percent-over>
+::after font-size <rem>
+::after font-size large
+::after font-size larger
+::after font-size medium
+::after font-size small
+::after font-size smaller
+::after font-size x-small
+::after font-size xx-large
+::after font-stretch normal
+::after font-style italic
+::after font-style normal
+::after font-style oblique
+::after font-variant normal
+::after font-variant tabular-nums
+::after font-variant-numeric tabular-nums
+::after font-weight <number>
+::after font-weight bold
+::after font-weight bolder
+::after font-weight lighter
+::after font-weight normal
+::after height <length>
+::after left 0
+::after letter-spacing -<length>
+::after letter-spacing 0
+::after letter-spacing <em>
+::after letter-spacing <length>
+::after letter-spacing normal
+::after line-height <em>
+::after line-height <length>
+::after line-height <number>
+::after line-height <percent-over>
+::after line-height normal
+::after margin -<length>
+::after margin 0
+::after margin <em>
+::after margin <length>
+::after margin <percent>
+::after margin <rem>
+::after margin auto
+::after margin-bottom -<length>
+::after margin-bottom 0
+::after margin-bottom <em>
+::after margin-bottom <length>
+::after margin-bottom <percent>
+::after margin-bottom auto
+::after margin-left -<length>
+::after margin-left 0
+::after margin-left <em>
+::after margin-left <length>
+::after margin-left <percent>
+::after margin-left auto
+::after margin-right -<length>
+::after margin-right 0
+::after margin-right <em>
+::after margin-right <length>
+::after margin-right <percent>
+::after margin-right auto
+::after margin-top -<length>
+::after margin-top 0
+::after margin-top <em>
+::after margin-top <length>
+::after margin-top <percent>
+::after margin-top auto
+::after padding 0
+::after padding <em>
+::after padding <length>
+::after padding <percent>
+::after padding <rem>
+::after padding-bottom 0
+::after padding-bottom <em>
+::after padding-bottom <length>
+::after padding-bottom <percent>
+::after padding-left 0
+::after padding-left <em>
+::after padding-left <length>
+::after padding-left <percent>
+::after padding-right 0
+::after padding-right <em>
+::after padding-right <length>
+::after padding-right <percent>
+::after padding-top 0
+::after padding-top <em>
+::after padding-top <length>
+::after padding-top <percent>
+::after position absolute
+::after right 0
+::after text-transform lowercase
+::after text-transform none
+::after text-transform uppercase
+::after top 0
+::before background <color-alpha>
+::before background <color>
+::before background center
+::before background hsl(<number>)
+::before background hsl(<percent>)
+::before background inherit
+::before background no-repeat
+::before background none
+::before background rgb(/)
+::before background rgb(<number>)
+::before background rgb(<percent>)
+::before background transparent
+::before background url(png)
+::before background-color <color-alpha>
+::before background-color <color>
+::before background-color hsl(<number>)
+::before background-color hsl(<percent>)
+::before background-color inherit
+::before background-color rgb(/)
+::before background-color rgb(<number>)
+::before background-color rgb(<percent>)
+::before background-color transparent
+::before background-image url(png)
+::before background-position <percent>
+::before background-size cover
+::before border 0
+::before border <color-alpha>
+::before border <color>
+::before border <em>
+::before border <length-part>
+::before border <length>
+::before border currentcolor
+::before border dashed
+::before border dotted
+::before border double
+::before border medium
+::before border none
+::before border solid
+::before border thin
+::before border transparent
+::before border-bottom 0
+::before border-bottom <color>
+::before border-bottom <length-part>
+::before border-bottom <length>
+::before border-bottom dashed
+::before border-bottom dotted
+::before border-bottom double
+::before border-bottom none
+::before border-bottom solid
+::before border-bottom-left-radius <length>
+::before border-bottom-right-radius <length>
+::before border-left 0
+::before border-left <color>
+::before border-left <length-part>
+::before border-left <length>
+::before border-left dashed
+::before border-left dotted
+::before border-left double
+::before border-left none
+::before border-left solid
+::before border-radius 0
+::before border-radius <em>
+::before border-radius <length>
+::before border-radius <percent>
+::before border-right 0
+::before border-right <color>
+::before border-right <length-part>
+::before border-right <length>
+::before border-right dashed
+::before border-right dotted
+::before border-right double
+::before border-right none
+::before border-right solid
+::before border-top 0
+::before border-top <color>
+::before border-top <length-part>
+::before border-top <length>
+::before border-top dashed
+::before border-top dotted
+::before border-top double
+::before border-top none
+::before border-top solid
+::before border-top-left-radius <length>
+::before border-top-right-radius <length>
+::before box-sizing border-box
+::before break-inside auto
+::before break-inside avoid
+::before color <color-alpha>
+::before color <color>
+::before color currentcolor
+::before color hsl(<number>)
+::before color hsl(<percent>)
+::before color inherit
+::before color rgb(/)
+::before color rgb(<number>)
+::before color rgb(<percent>)
+::before content <text>
+::before content counter(<name>)
+::before content none
+::before display block
+::before display flex
+::before display flow-root
+::before display grid
+::before display inline
+::before display inline-block
+::before display inline-flex
+::before display none
+::before display table
+::before flex-shrink 0
+::before float left
+::before float none
+::before float right
+::before font <length>
+::before font <number>
+::before font bold
+::before font inherit
+::before font italic
+::before font-family inherit
+::before font-feature-settings <text>
+::before font-kerning none
+::before font-size <em>
+::before font-size <length>
+::before font-size <percent-over>
+::before font-size <rem>
+::before font-size large
+::before font-size larger
+::before font-size medium
+::before font-size small
+::before font-size smaller
+::before font-size x-small
+::before font-size xx-large
+::before font-stretch normal
+::before font-style italic
+::before font-style normal
+::before font-style oblique
+::before font-variant normal
+::before font-variant tabular-nums
+::before font-variant-numeric tabular-nums
+::before font-weight <number>
+::before font-weight bold
+::before font-weight bolder
+::before font-weight lighter
+::before font-weight normal
+::before height <em>
+::before height <length>
+::before height <percent>
+::before height auto
+::before left <em>
+::before letter-spacing -<length>
+::before letter-spacing 0
+::before letter-spacing <em>
+::before letter-spacing <length>
+::before letter-spacing normal
+::before line-height <em>
+::before line-height <length>
+::before line-height <number>
+::before line-height <percent-over>
+::before line-height normal
+::before margin -<length>
+::before margin 0
+::before margin <em>
+::before margin <length>
+::before margin <percent>
+::before margin <rem>
+::before margin auto
+::before margin-bottom -<length>
+::before margin-bottom 0
+::before margin-bottom <em>
+::before margin-bottom <length>
+::before margin-bottom <percent>
+::before margin-bottom auto
+::before margin-left -<length>
+::before margin-left 0
+::before margin-left <em>
+::before margin-left <length>
+::before margin-left <percent>
+::before margin-left auto
+::before margin-right -<length>
+::before margin-right 0
+::before margin-right <em>
+::before margin-right <length>
+::before margin-right <percent>
+::before margin-right auto
+::before margin-top -<length>
+::before margin-top 0
+::before margin-top <em>
+::before margin-top <length>
+::before margin-top <percent>
+::before margin-top auto
+::before max-height <length>
+::before max-height none
+::before max-width <em>
+::before max-width <length>
+::before max-width <percent>
+::before max-width none
+::before min-height 0
+::before min-height <em>
+::before min-height <length>
+::before min-width 0
+::before min-width <em>
+::before min-width <length>
+::before min-width <percent>
+::before padding 0
+::before padding <em>
+::before padding <length>
+::before padding <percent>
+::before padding <rem>
+::before padding-bottom 0
+::before padding-bottom <em>
+::before padding-bottom <length>
+::before padding-bottom <percent>
+::before padding-left 0
+::before padding-left <em>
+::before padding-left <length>
+::before padding-left <percent>
+::before padding-right 0
+::before padding-right <em>
+::before padding-right <length>
+::before padding-right <percent>
+::before padding-top 0
+::before padding-top <em>
+::before padding-top <length>
+::before padding-top <percent>
+::before page-break-inside auto
+::before page-break-inside avoid
+::before position absolute
+::before text-decoration <color>
+::before text-decoration <length>
+::before text-decoration line-through
+::before text-decoration none
+::before text-decoration overline
+::before text-decoration underline
+::before text-decoration-color <color>
+::before text-decoration-line underline
+::before text-decoration-style dashed
+::before text-decoration-thickness <length>
+::before text-transform lowercase
+::before text-transform none
+::before text-transform uppercase
+::before text-underline-offset <length>
+::before top <em>
+::before white-space nowrap
+::before width <em>
+::before width <length>
+::before width <percent>
+::before width auto
+::before width fit-content
+::before width max-content
+::before width min-content
+::before z-index -<number>
+::first-letter color <color>
+::first-letter font-weight bold
+U+20B9 with U+2192 in cursive
+U+20B9 with U+2192 in fantasy
+U+20B9 with U+2192 in freemono
+U+20B9 with U+2192 in freeserif
+U+20B9 with U+2192 in manrope
+U+20B9 with U+2192 in monospace
+U+20B9 with U+2192 in open sans
+U+20B9 with U+2192 in other family
+U+20B9 with U+2192 in system-ui
+U+20B9 with arabic in freesans
+U+20B9 with arabic in freesans bold
+U+20B9 with cyrillic in freesans
+U+20B9 with cyrillic in freesans bold
+U+20B9 with devanagari in freesans
+U+20B9 with devanagari in freesans bold
+U+20B9 with devanagari in open sans
+U+20B9 with devanagari in open sans bold
+U+20B9 with devanagari in open sans italic
+U+20B9 with greek in freesans
+U+20B9 with greek in freesans bold
+U+20B9 with han in freesans
+U+20B9 with han in freesans bold
+U+20B9 with han with kana in freesans
+U+20B9 with han with kana in freesans bold
+U+20B9 with hangul in freesans
+U+20B9 with hangul in freesans bold
+U+20B9 with hebrew in freesans
+U+20B9 with hebrew in freesans bold
+U+20B9 with kana in freesans
+U+20B9 with kana in freesans bold
+U+20B9 with latin extended in freesans
+U+20B9 with latin extended in freesans bold
+U+2192 with U+2605 with U+2713 in open sans
+U+2600 with U+26A0 with U+2705 with U+2708 with U+2764 with U+2B50 with emoji in open sans
+U+2705 with U+2764 with emoji in manrope
+U+2705 with U+2764 with emoji in manrope bold
+U+2705 with U+2764 with emoji in monospace
+U+2705 with U+2764 with emoji in monospace bold
+U+2705 with U+2764 with emoji in no family
+U+2705 with U+2764 with emoji in no family bold
+U+2705 with U+2764 with emoji in open sans
+U+2705 with U+2764 with emoji in open sans bold
+U+2705 with U+2764 with emoji in open sans bold italic
+U+2705 with U+2764 with emoji in open sans italic
+U+2705 with U+2764 with emoji in other family
+U+2705 with U+2764 with emoji in other family bold
+U+2705 with U+2764 with emoji in other family bold italic
+U+2705 with U+2764 with emoji in other family italic
+U+2705 with U+2764 with emoji in sans-serif
+U+2705 with U+2764 with emoji in sans-serif bold
+U+2705 with U+2764 with emoji in system-ui
+U+2705 with U+2764 with emoji in system-ui bold
+arabic with devanagari with greek with han in embedded and other family
+attribute br clear all
+attribute col align right
+attribute col span <number>
+attribute col width <number>
+attribute div align center
+attribute div align justify
+attribute div align left
+attribute div align right
+attribute font color <color>
+attribute font face <list>
+attribute font size <number>
+attribute h1 align center
+attribute h1 align justify
+attribute h1 align left
+attribute h1 align right
+attribute h2 align center
+attribute h2 align justify
+attribute h2 align left
+attribute h2 align right
+attribute h3 align center
+attribute h3 align justify
+attribute h3 align left
+attribute h3 align right
+attribute hr align left
+attribute hr color <color>
+attribute hr noshade 
+attribute hr size <number>
+attribute hr width <number>
+attribute hr width <percent>
+attribute html dir ltr
+attribute img align left
+attribute img align middle
+attribute img align right
+attribute img border 0
+attribute img border <number>
+attribute img decoding async
+attribute img height <number>
+attribute img hspace <number>
+attribute img loading lazy
+attribute img src gif
+attribute img src jpeg
+attribute img src network
+attribute img src png
+attribute img src svg
+attribute img src webp
+attribute img src webp-srgb
+attribute img vspace <number>
+attribute img width <number>
+attribute img width <percent>
+attribute input checked 
+attribute input disabled 
+attribute input type checkbox
+attribute li value <number>
+attribute ol start <number>
+attribute ol type <other>
+attribute p align center
+attribute p align justify
+attribute p align left
+attribute p align right
+attribute p dir auto
+attribute p dir ltr
+attribute p dir rtl
+attribute svg:circle cx <number>
+attribute svg:circle cy <number>
+attribute svg:circle fill <color>
+attribute svg:circle r <number>
+attribute svg:ellipse cx <number>
+attribute svg:ellipse cy <number>
+attribute svg:ellipse fill <color>
+attribute svg:ellipse rx <number>
+attribute svg:ellipse ry <number>
+attribute svg:g fill <color>
+attribute svg:g opacity <number>
+attribute svg:g stroke <color>
+attribute svg:g stroke-width <number>
+attribute svg:g transform translate
+attribute svg:line stroke <color>
+attribute svg:line stroke-width <number>
+attribute svg:line x1 <number>
+attribute svg:line x2 <number>
+attribute svg:line y1 <number>
+attribute svg:line y2 <number>
+attribute svg:linearGradient x1 0
+attribute svg:linearGradient x2 <number>
+attribute svg:linearGradient y1 0
+attribute svg:linearGradient y2 <number>
+attribute svg:path d <numbers>
+attribute svg:path fill <color>
+attribute svg:path fill none
+attribute svg:path fill-opacity <other>
+attribute svg:path fill-rule evenodd
+attribute svg:path stroke <color>
+attribute svg:path stroke-dasharray <numbers>
+attribute svg:path stroke-width <number>
+attribute svg:polygon fill <color>
+attribute svg:polygon points <numbers>
+attribute svg:polyline fill none
+attribute svg:polyline points <numbers>
+attribute svg:polyline stroke <color>
+attribute svg:polyline stroke-linecap round
+attribute svg:polyline stroke-linejoin round
+attribute svg:polyline stroke-width <number>
+attribute svg:rect fill <color>
+attribute svg:rect fill none
+attribute svg:rect fill url(#)
+attribute svg:rect height <number>
+attribute svg:rect rx <number>
+attribute svg:rect stroke <color>
+attribute svg:rect stroke-width <number>
+attribute svg:rect width <number>
+attribute svg:rect x <number>
+attribute svg:rect y <number>
+attribute svg:stop offset 0
+attribute svg:stop offset <percent>
+attribute svg:stop stop-color <color>
+attribute svg:stop stop-opacity <number>
+attribute svg:svg fill currentcolor
+attribute svg:svg height <number>
+attribute svg:svg shape-rendering crispedges
+attribute svg:svg viewBox <numbers>
+attribute svg:svg width <number>
+attribute svg:use fill <color>
+attribute svg:use x <number>
+attribute svg:use y <number>
+attribute table align center
+attribute table align left
+attribute table align right
+attribute table bgcolor <color>
+attribute table border 0
+attribute table border <number>
+attribute table bordercolor <color>
+attribute table cellpadding 0
+attribute table cellpadding <number>
+attribute table cellspacing 0
+attribute table cellspacing <number>
+attribute table frame box
+attribute table height <number>
+attribute table rules all
+attribute table rules rows
+attribute table summary <other>
+attribute table width <number>
+attribute table width <percent>
+attribute td align center
+attribute td align justify
+attribute td align left
+attribute td align right
+attribute td bgcolor <color>
+attribute td colspan <number>
+attribute td height <number>
+attribute td nowrap 
+attribute td rowspan <number>
+attribute td scope row
+attribute td valign baseline
+attribute td valign bottom
+attribute td valign middle
+attribute td valign top
+attribute td width <number>
+attribute td width <percent>
+attribute th align center
+attribute th align justify
+attribute th align left
+attribute th align right
+attribute th bgcolor <color>
+attribute th height <number>
+attribute th nowrap 
+attribute th scope row
+attribute th valign baseline
+attribute th valign bottom
+attribute th valign middle
+attribute th valign top
+attribute th width <number>
+attribute th width <percent>
+attribute tr align center
+attribute tr align justify
+attribute tr align left
+attribute tr align right
+attribute tr bgcolor <color>
+attribute tr height <number>
+attribute tr nowrap 
+attribute tr scope row
+attribute tr valign baseline
+attribute tr valign bottom
+attribute tr valign middle
+attribute tr valign top
+attribute tr width <number>
+attribute tr width <percent>
+attribute ul type square
+block -moz-osx-font-smoothing grayscale
+block -webkit-font-smoothing antialiased
+block -webkit-print-color-adjust exact
+block -webkit-text-size-adjust <percent>
+block -webkit-user-select none
+block align-items baseline
+block align-items center
+block align-items end
+block align-items flex-end
+block align-items flex-start
+block align-items start
+block align-items stretch
+block align-self center
+block align-self end
+block align-self flex-end
+block background <color-alpha>
+block background <color>
+block background center
+block background hsl(<number>)
+block background hsl(<percent>)
+block background inherit
+block background no-repeat
+block background none
+block background rgb(/)
+block background rgb(<number>)
+block background rgb(<percent>)
+block background transparent
+block background url(png)
+block background-color <color-alpha>
+block background-color <color>
+block background-color hsl(<number>)
+block background-color hsl(<percent>)
+block background-color inherit
+block background-color rgb(/)
+block background-color rgb(<number>)
+block background-color rgb(<percent>)
+block background-color transparent
+block background-image url(png)
+block background-position <percent>
+block background-size cover
+block border 0
+block border <color-alpha>
+block border <color>
+block border <em>
+block border <length-part>
+block border <length>
+block border currentcolor
+block border dashed
+block border dotted
+block border double
+block border inherit
+block border medium
+block border none
+block border solid
+block border thin
+block border transparent
+block border-bottom 0
+block border-bottom <color>
+block border-bottom <length-part>
+block border-bottom <length>
+block border-bottom dashed
+block border-bottom dotted
+block border-bottom double
+block border-bottom none
+block border-bottom solid
+block border-bottom-color <color>
+block border-bottom-left-radius <length>
+block border-bottom-right-radius <length>
+block border-bottom-style dashed
+block border-bottom-width <length>
+block border-color <color>
+block border-left 0
+block border-left <color>
+block border-left <em>
+block border-left <length-part>
+block border-left <length>
+block border-left dashed
+block border-left dotted
+block border-left double
+block border-left none
+block border-left solid
+block border-left-color <color>
+block border-left-style solid
+block border-left-width <length>
+block border-radius 0
+block border-radius <em>
+block border-radius <length>
+block border-right 0
+block border-right <color>
+block border-right <length-part>
+block border-right <length>
+block border-right dashed
+block border-right dotted
+block border-right double
+block border-right none
+block border-right solid
+block border-right-color <color>
+block border-right-style none
+block border-right-width <length>
+block border-style dashed
+block border-style solid
+block border-top 0
+block border-top <color>
+block border-top <length-part>
+block border-top <length>
+block border-top dashed
+block border-top dotted
+block border-top double
+block border-top none
+block border-top solid
+block border-top-color <color>
+block border-top-left-radius <length>
+block border-top-right-radius <length>
+block border-top-style dotted
+block border-top-width <length>
+block border-width <length>
+block bottom <length>
+block box-shadow 0
+block box-shadow <color-alpha>
+block box-shadow <color>
+block box-shadow <length>
+block box-shadow inset
+block box-shadow none
+block box-sizing border-box
+block box-sizing content-box
+block break-after auto
+block break-after avoid
+block break-after page
+block break-before auto
+block break-before avoid
+block break-before page
+block break-inside auto
+block break-inside avoid
+block clear both
+block clear left
+block clear none
+block clear right
+block color <color-alpha>
+block color <color>
+block color currentcolor
+block color hsl(<number>)
+block color hsl(<percent>)
+block color inherit
+block color rgb(/)
+block color rgb(<number>)
+block color rgb(<percent>)
+block color unset
+block column-count <number>
+block column-gap <length>
+block column-rule <color>
+block column-rule <length>
+block column-rule solid
+block columns <number>
+block counter-increment <name>
+block cursor pointer
+block direction ltr
+block display block
+block display flex
+block display flow-root
+block display grid
+block display inline-block
+block display inline-flex
+block display none
+block display table
+block flex 0
+block flex <length>
+block flex <number>
+block flex <percent>
+block flex auto
+block flex none
+block flex-basis <length>
+block flex-basis <percent>
+block flex-basis auto
+block flex-direction column
+block flex-direction row
+block flex-direction row-reverse
+block flex-flow row
+block flex-flow wrap
+block flex-grow <number>
+block flex-shrink 0
+block flex-wrap nowrap
+block flex-wrap wrap
+block float left
+block float none
+block font <length>
+block font <number>
+block font bold
+block font inherit
+block font italic
+block font-family inherit
+block font-feature-settings <text>
+block font-kerning none
+block font-size 0
+block font-size <em>
+block font-size <length>
+block font-size <percent-over>
+block font-size <percent>
+block font-size <rem>
+block font-size large
+block font-size larger
+block font-size medium
+block font-size small
+block font-size smaller
+block font-size x-small
+block font-size xx-large
+block font-stretch normal
+block font-style italic
+block font-style normal
+block font-style oblique
+block font-variant normal
+block font-variant tabular-nums
+block font-variant-numeric tabular-nums
+block font-weight <number>
+block font-weight bold
+block font-weight bolder
+block font-weight lighter
+block font-weight normal
+block gap <em>
+block gap <length>
+block grid-auto-flow column
+block grid-auto-rows <length>
+block grid-column -<number>
+block grid-column /
+block grid-column <number>
+block grid-column span
+block grid-gap <length>
+block grid-row /
+block grid-row <number>
+block grid-row span
+block grid-template-columns <fr>
+block grid-template-columns <length>
+block grid-template-columns <percent>
+block grid-template-columns auto
+block grid-template-columns max-content
+block grid-template-columns repeat(<fr>)
+block grid-template-columns repeat(<number>)
+block grid-template-columns repeat(auto-fill)
+block grid-template-columns repeat(auto-fit)
+block grid-template-columns repeat(minmax(0))
+block grid-template-columns repeat(minmax(<fr>))
+block grid-template-columns repeat(minmax(<length>))
+block grid-template-rows <length>
+block grid-template-rows auto
+block height <em>
+block height <length>
+block height <percent>
+block height auto
+block hyphens manual
+block hyphens none
+block in block
+block in body
+block in cell
+block in flex
+block in grid
+block in item
+block justify-content center
+block justify-content end
+block justify-content flex-end
+block justify-content flex-start
+block justify-content space-around
+block justify-content space-between
+block justify-content space-evenly
+block justify-content start
+block justify-items end
+block justify-self end
+block left <length>
+block letter-spacing -<em>
+block letter-spacing -<length>
+block letter-spacing 0
+block letter-spacing <em>
+block letter-spacing <length>
+block letter-spacing normal
+block line-break auto
+block line-height <em>
+block line-height <length>
+block line-height <number>
+block line-height <percent-over>
+block line-height normal
+block margin -<length>
+block margin 0
+block margin <em>
+block margin <length>
+block margin <percent>
+block margin <rem>
+block margin auto
+block margin initial
+block margin-bottom -<length>
+block margin-bottom 0
+block margin-bottom <em>
+block margin-bottom <length>
+block margin-bottom <percent>
+block margin-bottom auto
+block margin-left -<length>
+block margin-left 0
+block margin-left <em>
+block margin-left <length>
+block margin-left <percent>
+block margin-left auto
+block margin-right -<length>
+block margin-right 0
+block margin-right <em>
+block margin-right <length>
+block margin-right <percent>
+block margin-right auto
+block margin-top -<length>
+block margin-top 0
+block margin-top <em>
+block margin-top <length>
+block margin-top <percent>
+block margin-top auto
+block max-height <length>
+block max-height none
+block max-width <em>
+block max-width <length>
+block max-width <percent>
+block max-width none
+block min-height 0
+block min-height <em>
+block min-height <length>
+block min-width 0
+block min-width <em>
+block min-width <length>
+block min-width <percent>
+block opacity 1
+block opacity <part>
+block order <number>
+block orphans <number>
+block outline 0
+block outline <color>
+block outline <length>
+block outline none
+block outline solid
+block overflow auto
+block overflow hidden
+block overflow visible
+block overflow-wrap anywhere
+block overflow-wrap break-word
+block overflow-wrap normal
+block overflow-x auto
+block overflow-x hidden
+block padding 0
+block padding <em>
+block padding <length>
+block padding <percent>
+block padding <rem>
+block padding inherit
+block padding-bottom 0
+block padding-bottom <em>
+block padding-bottom <length>
+block padding-bottom <percent>
+block padding-left 0
+block padding-left <em>
+block padding-left <length>
+block padding-left <percent>
+block padding-right 0
+block padding-right <em>
+block padding-right <length>
+block padding-right <percent>
+block padding-top 0
+block padding-top <em>
+block padding-top <length>
+block padding-top <percent>
+block page-break-after always
+block page-break-after auto
+block page-break-after avoid
+block page-break-before always
+block page-break-before auto
+block page-break-before avoid
+block page-break-inside auto
+block page-break-inside avoid
+block place-items center
+block place-self center
+block position absolute
+block position fixed
+block position relative
+block position static
+block print-color-adjust exact
+block right 0
+block right <length>
+block row-gap <length>
+block text-align center
+block text-align end
+block text-align justify
+block text-align left
+block text-align right
+block text-align start
+block text-decoration <color>
+block text-decoration <length>
+block text-decoration line-through
+block text-decoration none
+block text-decoration overline
+block text-decoration underline
+block text-decoration-color <color>
+block text-decoration-line underline
+block text-decoration-style dashed
+block text-decoration-thickness <length>
+block text-indent 0
+block text-indent <em>
+block text-indent <length>
+block text-overflow clip
+block text-rendering optimizelegibility
+block text-shadow none
+block text-size-adjust <percent>
+block text-transform capitalize
+block text-transform lowercase
+block text-transform none
+block text-transform uppercase
+block text-wrap balance
+block text-wrap pretty
+block top 0
+block top <length>
+block transform none
+block transform scale(<number>)
+block transform translate(<length>)
+block transform translatex(<length>)
+block transform translatey(-<percent>)
+block user-select none
+block visibility visible
+block white-space normal
+block white-space nowrap
+block white-space pre
+block white-space pre-line
+block white-space pre-wrap
+block widows <number>
+block width <em>
+block width <length>
+block width <percent>
+block width auto
+block width fit-content
+block width max-content
+block width min-content
+block word-break break-all
+block word-break break-word
+block word-break keep-all
+block word-break normal
+block word-wrap break-word
+block z-index <number>
+block zoom <number>
+body -moz-osx-font-smoothing grayscale
+body -webkit-font-smoothing antialiased
+body -webkit-print-color-adjust exact
+body -webkit-text-size-adjust <percent>
+body -webkit-user-select none
+body background <color-alpha>
+body background <color>
+body background center
+body background hsl(<number>)
+body background hsl(<percent>)
+body background inherit
+body background no-repeat
+body background none
+body background rgb(/)
+body background rgb(<number>)
+body background rgb(<percent>)
+body background transparent
+body background url(png)
+body background-color <color-alpha>
+body background-color <color>
+body background-color hsl(<number>)
+body background-color hsl(<percent>)
+body background-color inherit
+body background-color rgb(/)
+body background-color rgb(<number>)
+body background-color rgb(<percent>)
+body background-color transparent
+body background-image url(png)
+body background-position <percent>
+body background-size cover
+body border 0
+body border <color-alpha>
+body border <color>
+body border <em>
+body border <length-part>
+body border <length>
+body border currentcolor
+body border dashed
+body border dotted
+body border double
+body border medium
+body border none
+body border solid
+body border thin
+body border transparent
+body border-bottom 0
+body border-bottom <color>
+body border-bottom <length-part>
+body border-bottom <length>
+body border-bottom dashed
+body border-bottom dotted
+body border-bottom double
+body border-bottom none
+body border-bottom solid
+body border-left 0
+body border-left <color>
+body border-left <length-part>
+body border-left <length>
+body border-left dashed
+body border-left dotted
+body border-left double
+body border-left none
+body border-left solid
+body border-right 0
+body border-right <color>
+body border-right <length-part>
+body border-right <length>
+body border-right dashed
+body border-right dotted
+body border-right double
+body border-right none
+body border-right solid
+body border-top 0
+body border-top <color>
+body border-top <length-part>
+body border-top <length>
+body border-top dashed
+body border-top dotted
+body border-top double
+body border-top none
+body border-top solid
+body box-sizing border-box
+body box-sizing content-box
+body color <color-alpha>
+body color <color>
+body color currentcolor
+body color hsl(<number>)
+body color hsl(<percent>)
+body color inherit
+body color rgb(/)
+body color rgb(<number>)
+body color rgb(<percent>)
+body counter-reset <name>
+body cursor pointer
+body direction ltr
+body font <length>
+body font <number>
+body font bold
+body font inherit
+body font italic
+body font-family inherit
+body font-feature-settings <text>
+body font-kerning none
+body font-size <em>
+body font-size <length>
+body font-size <percent-over>
+body font-size <rem>
+body font-size large
+body font-size larger
+body font-size medium
+body font-size small
+body font-size smaller
+body font-size x-small
+body font-size xx-large
+body font-stretch normal
+body font-style italic
+body font-style normal
+body font-style oblique
+body font-variant normal
+body font-variant tabular-nums
+body font-variant-numeric tabular-nums
+body font-weight <number>
+body font-weight bold
+body font-weight bolder
+body font-weight lighter
+body font-weight normal
+body hyphens manual
+body hyphens none
+body in body
+body letter-spacing -<length>
+body letter-spacing 0
+body letter-spacing <em>
+body letter-spacing <length>
+body letter-spacing normal
+body line-break auto
+body line-height <em>
+body line-height <length>
+body line-height <number>
+body line-height <percent-over>
+body line-height normal
+body margin -<length>
+body margin 0
+body margin <em>
+body margin <length>
+body margin <percent>
+body margin <rem>
+body margin auto
+body margin-bottom -<length>
+body margin-bottom 0
+body margin-bottom <em>
+body margin-bottom <length>
+body margin-bottom <percent>
+body margin-bottom auto
+body margin-left 0
+body margin-left <em>
+body margin-left <length>
+body margin-left <percent>
+body margin-left auto
+body margin-right -<length>
+body margin-right 0
+body margin-right <em>
+body margin-right <length>
+body margin-right <percent>
+body margin-right auto
+body margin-top -<length>
+body margin-top 0
+body margin-top <em>
+body margin-top <length>
+body margin-top <percent>
+body margin-top auto
+body max-width <length>
+body max-width <percent>
+body orphans <number>
+body overflow-wrap anywhere
+body overflow-wrap break-word
+body overflow-wrap normal
+body padding 0
+body padding <em>
+body padding <length>
+body padding <percent>
+body padding <rem>
+body padding-bottom 0
+body padding-bottom <em>
+body padding-bottom <length>
+body padding-bottom <percent>
+body padding-left 0
+body padding-left <em>
+body padding-left <length>
+body padding-left <percent>
+body padding-right 0
+body padding-right <em>
+body padding-right <length>
+body padding-right <percent>
+body padding-top 0
+body padding-top <em>
+body padding-top <length>
+body padding-top <percent>
+body print-color-adjust exact
+body text-align center
+body text-align end
+body text-align justify
+body text-align left
+body text-align right
+body text-align start
+body text-decoration <color>
+body text-decoration <length>
+body text-decoration line-through
+body text-decoration none
+body text-decoration overline
+body text-decoration underline
+body text-decoration-color <color>
+body text-decoration-line underline
+body text-decoration-style dashed
+body text-decoration-thickness <length>
+body text-indent 0
+body text-indent <em>
+body text-indent <length>
+body text-rendering optimizelegibility
+body text-size-adjust <percent>
+body text-transform capitalize
+body text-transform lowercase
+body text-transform none
+body text-transform uppercase
+body text-wrap balance
+body text-wrap pretty
+body user-select none
+body white-space normal
+body white-space nowrap
+body white-space pre
+body white-space pre-line
+body white-space pre-wrap
+body widows <number>
+body width <length>
+body word-break break-all
+body word-break break-word
+body word-break keep-all
+body word-break normal
+body word-wrap break-word
+body zoom <number>
+caption in table
+cell -moz-osx-font-smoothing grayscale
+cell -webkit-font-smoothing antialiased
+cell -webkit-print-color-adjust exact
+cell -webkit-text-size-adjust <percent>
+cell -webkit-user-select none
+cell background <color-alpha>
+cell background <color>
+cell background center
+cell background hsl(<number>)
+cell background hsl(<percent>)
+cell background inherit
+cell background no-repeat
+cell background none
+cell background rgb(/)
+cell background rgb(<number>)
+cell background rgb(<percent>)
+cell background transparent
+cell background url(png)
+cell background-color <color-alpha>
+cell background-color <color>
+cell background-color hsl(<number>)
+cell background-color hsl(<percent>)
+cell background-color inherit
+cell background-color rgb(/)
+cell background-color rgb(<number>)
+cell background-color rgb(<percent>)
+cell background-color transparent
+cell background-image url(png)
+cell background-position <percent>
+cell background-size cover
+cell border 0
+cell border <color-alpha>
+cell border <color>
+cell border <em>
+cell border <length-part>
+cell border <length>
+cell border currentcolor
+cell border dashed
+cell border dotted
+cell border double
+cell border inherit
+cell border medium
+cell border none
+cell border solid
+cell border thin
+cell border transparent
+cell border-bottom 0
+cell border-bottom <color-alpha>
+cell border-bottom <color>
+cell border-bottom <em>
+cell border-bottom <length-part>
+cell border-bottom <length>
+cell border-bottom currentcolor
+cell border-bottom dashed
+cell border-bottom dotted
+cell border-bottom double
+cell border-bottom medium
+cell border-bottom none
+cell border-bottom solid
+cell border-bottom thin
+cell border-bottom transparent
+cell border-bottom-color <color>
+cell border-bottom-style dashed
+cell border-bottom-width <length>
+cell border-color <color>
+cell border-left 0
+cell border-left <color-alpha>
+cell border-left <color>
+cell border-left <em>
+cell border-left <length-part>
+cell border-left <length>
+cell border-left currentcolor
+cell border-left dashed
+cell border-left dotted
+cell border-left double
+cell border-left medium
+cell border-left none
+cell border-left solid
+cell border-left thin
+cell border-left transparent
+cell border-left-color <color>
+cell border-left-style solid
+cell border-left-width <length>
+cell border-radius <length>
+cell border-right 0
+cell border-right <color-alpha>
+cell border-right <color>
+cell border-right <em>
+cell border-right <length-part>
+cell border-right <length>
+cell border-right currentcolor
+cell border-right dashed
+cell border-right dotted
+cell border-right double
+cell border-right medium
+cell border-right none
+cell border-right solid
+cell border-right thin
+cell border-right transparent
+cell border-right-color <color>
+cell border-right-style none
+cell border-right-width <length>
+cell border-style dashed
+cell border-style solid
+cell border-top 0
+cell border-top <color-alpha>
+cell border-top <color>
+cell border-top <em>
+cell border-top <length-part>
+cell border-top <length>
+cell border-top currentcolor
+cell border-top dashed
+cell border-top dotted
+cell border-top double
+cell border-top medium
+cell border-top none
+cell border-top solid
+cell border-top thin
+cell border-top transparent
+cell border-top-color <color>
+cell border-top-style dotted
+cell border-top-width <length>
+cell border-width <length>
+cell bottom <length>
+cell box-shadow 0
+cell box-shadow <color-alpha>
+cell box-shadow <color>
+cell box-shadow <length>
+cell box-shadow inset
+cell box-shadow none
+cell box-sizing border-box
+cell box-sizing content-box
+cell break-inside auto
+cell break-inside avoid
+cell color <color-alpha>
+cell color <color>
+cell color currentcolor
+cell color hsl(<number>)
+cell color hsl(<percent>)
+cell color inherit
+cell color rgb(/)
+cell color rgb(<number>)
+cell color rgb(<percent>)
+cell color unset
+cell cursor pointer
+cell direction ltr
+cell direction rtl
+cell display block
+cell display flex
+cell display flow-root
+cell display grid
+cell display inline
+cell display inline-block
+cell display inline-flex
+cell display list-item
+cell display none
+cell display table
+cell display table-cell
+cell empty-cells hide
+cell empty-cells show
+cell font <length>
+cell font <number>
+cell font bold
+cell font inherit
+cell font italic
+cell font-family inherit
+cell font-feature-settings <text>
+cell font-kerning none
+cell font-size <em>
+cell font-size <length>
+cell font-size <percent-over>
+cell font-size <rem>
+cell font-size large
+cell font-size larger
+cell font-size medium
+cell font-size small
+cell font-size smaller
+cell font-size x-small
+cell font-size xx-large
+cell font-stretch normal
+cell font-style italic
+cell font-style normal
+cell font-style oblique
+cell font-variant normal
+cell font-variant tabular-nums
+cell font-variant-numeric tabular-nums
+cell font-weight <number>
+cell font-weight bold
+cell font-weight bolder
+cell font-weight lighter
+cell font-weight normal
+cell height <em>
+cell height <length>
+cell height <percent>
+cell height auto
+cell hyphens manual
+cell hyphens none
+cell in row
+cell left <length>
+cell letter-spacing -<length>
+cell letter-spacing 0
+cell letter-spacing <em>
+cell letter-spacing <length>
+cell letter-spacing normal
+cell line-break auto
+cell line-height <em>
+cell line-height <length>
+cell line-height <number>
+cell line-height <percent-over>
+cell line-height normal
+cell margin 0
+cell margin initial
+cell max-height <length>
+cell max-height none
+cell max-width <em>
+cell max-width <length>
+cell max-width <percent>
+cell max-width none
+cell min-height 0
+cell min-height <em>
+cell min-height <length>
+cell min-width 0
+cell min-width <em>
+cell min-width <length>
+cell min-width <percent>
+cell opacity 1
+cell opacity <part>
+cell orphans <number>
+cell outline 0
+cell outline <color>
+cell outline <length>
+cell outline none
+cell outline solid
+cell overflow auto
+cell overflow hidden
+cell overflow visible
+cell overflow-wrap anywhere
+cell overflow-wrap break-word
+cell overflow-wrap normal
+cell overflow-x auto
+cell overflow-x hidden
+cell padding 0
+cell padding <em>
+cell padding <length>
+cell padding <rem>
+cell padding inherit
+cell padding-bottom 0
+cell padding-bottom <em>
+cell padding-bottom <length>
+cell padding-left 0
+cell padding-left <em>
+cell padding-left <length>
+cell padding-right 0
+cell padding-right <em>
+cell padding-right <length>
+cell padding-top 0
+cell padding-top <em>
+cell padding-top <length>
+cell page-break-inside auto
+cell page-break-inside avoid
+cell position relative
+cell position static
+cell print-color-adjust exact
+cell right <length>
+cell text-align center
+cell text-align end
+cell text-align justify
+cell text-align left
+cell text-align right
+cell text-align start
+cell text-decoration <color>
+cell text-decoration <length>
+cell text-decoration line-through
+cell text-decoration none
+cell text-decoration overline
+cell text-decoration underline
+cell text-decoration-color <color>
+cell text-decoration-line underline
+cell text-decoration-style dashed
+cell text-decoration-thickness <length>
+cell text-indent 0
+cell text-indent <em>
+cell text-indent <length>
+cell text-rendering optimizelegibility
+cell text-size-adjust <percent>
+cell text-transform capitalize
+cell text-transform lowercase
+cell text-transform none
+cell text-transform uppercase
+cell text-underline-offset <length>
+cell text-wrap balance
+cell text-wrap pretty
+cell top <length>
+cell user-select none
+cell vertical-align -<length>
+cell vertical-align <length>
+cell vertical-align baseline
+cell vertical-align bottom
+cell vertical-align middle
+cell vertical-align sub
+cell vertical-align super
+cell vertical-align text-bottom
+cell vertical-align text-top
+cell vertical-align top
+cell visibility visible
+cell white-space normal
+cell white-space nowrap
+cell white-space pre
+cell white-space pre-line
+cell white-space pre-wrap
+cell widows <number>
+cell width <em>
+cell width <length>
+cell width <percent>
+cell width auto
+cell width fit-content
+cell width max-content
+cell width min-content
+cell word-break break-all
+cell word-break break-word
+cell word-break keep-all
+cell word-break normal
+cell word-wrap break-word
+cell zoom <number>
+color-scheme light
+color-scheme light only
+column in column
+column in table
+column width <length>
+control box-sizing border-box
+control in block
+control in item first in ul
+cyrillic with greek with latin extended in open sans
+doctype html
+doctype none
+doctype other
+east asian forms with han in manrope
+east asian forms with han in manrope bold
+east asian forms with han in monospace
+east asian forms with han in monospace bold
+east asian forms with han in no family
+east asian forms with han in no family bold
+east asian forms with han in open sans
+east asian forms with han in open sans bold
+east asian forms with han in open sans italic
+east asian forms with han in other family
+east asian forms with han in other family bold
+east asian forms with han in other family italic
+east asian forms with han in sans-serif
+east asian forms with han in sans-serif bold
+east asian forms with han in serif
+east asian forms with han in serif bold
+east asian forms with han in system-ui
+east asian forms with han in system-ui bold
+east asian forms with han with kana in manrope
+east asian forms with han with kana in manrope bold
+east asian forms with han with kana in monospace
+east asian forms with han with kana in monospace bold
+east asian forms with han with kana in no family
+east asian forms with han with kana in no family bold
+east asian forms with han with kana in open sans
+east asian forms with han with kana in open sans bold
+east asian forms with han with kana in open sans italic
+east asian forms with han with kana in other family
+east asian forms with han with kana in other family bold
+east asian forms with han with kana in other family italic
+east asian forms with han with kana in sans-serif
+east asian forms with han with kana in sans-serif bold
+east asian forms with han with kana in serif
+east asian forms with han with kana in serif bold
+east asian forms with han with kana in system-ui
+east asian forms with han with kana in system-ui bold
+element a
+element abbr
+element address
+element article
+element aside
+element b
+element base
+element bdi
+element big
+element blockquote
+element body
+element br
+element caption
+element center
+element cite
+element code
+element col
+element colgroup
+element dd
+element del
+element dfn
+element div
+element dl
+element dt
+element em
+element figcaption
+element figure
+element font
+element footer
+element h1
+element h2
+element h3
+element h4
+element h5
+element h6
+element head
+element header
+element hr
+element html
+element i
+element img
+element input
+element ins
+element kbd
+element label
+element li
+element main
+element mark
+element meta
+element nav
+element ol
+element p
+element pre
+element q
+element s
+element samp
+element script
+element section
+element small
+element span
+element strike
+element strong
+element style
+element sub
+element sup
+element svg:circle
+element svg:defs
+element svg:ellipse
+element svg:g
+element svg:line
+element svg:linearGradient
+element svg:path
+element svg:polygon
+element svg:polyline
+element svg:rect
+element svg:stop
+element svg:svg
+element svg:use
+element table
+element tbody
+element td
+element tfoot
+element th
+element thead
+element time
+element title
+element tr
+element tt
+element u
+element ul
+element var
+element wbr
+flex in block
+flex in body
+flex in cell
+flex in flex
+flex in grid
+flex in item
+flex in list
+flex in row
+font cursive
+font fantasy
+font freemono
+font freesans
+font freeserif
+font manrope
+font monospace
+font open sans
+font sans-serif
+font serif
+font system-ui
+font-face font-family
+font-face font-style normal
+font-face font-weight <number>
+font-face src format(<text>)
+font-face src url(woff2)
+font-face unicode-range
+grid in block
+grid in body
+grid in cell
+grid in flex
+grid in grid
+grid in item
+grid in list
+grid in row
+han with hangul in open sans
+han with kana in embedded and other family
+han with kana in embedded and other family bold
+han with kana in embedded and other family heavy
+han with kana in freesans
+han with kana in freesans bold
+han with kana in open sans
+han with kana in open sans bold
+han with kana in open sans italic
+han with other with rare han in open sans
+image attribute svg:circle cx <number>
+image attribute svg:circle cy <number>
+image attribute svg:circle fill <color>
+image attribute svg:circle r <number>
+image attribute svg:path d <numbers>
+image attribute svg:path fill <color>
+image attribute svg:rect fill <color>
+image attribute svg:rect height <number>
+image attribute svg:rect rx <number>
+image attribute svg:rect width <number>
+image attribute svg:rect x <number>
+image attribute svg:rect y <number>
+image attribute svg:svg height <number>
+image attribute svg:svg viewBox <numbers>
+image attribute svg:svg width <number>
+image background <color-alpha>
+image background <color>
+image background currentcolor
+image background hsl(<number>)
+image background hsl(<percent>)
+image background inherit
+image background none
+image background rgb(/)
+image background rgb(<number>)
+image background rgb(<percent>)
+image background transparent
+image background-color <color-alpha>
+image background-color <color>
+image background-color currentcolor
+image background-color hsl(<number>)
+image background-color hsl(<percent>)
+image background-color inherit
+image background-color rgb(/)
+image background-color rgb(<number>)
+image background-color rgb(<percent>)
+image background-color transparent
+image body in body
+image border 0
+image border <color-alpha>
+image border <color>
+image border <em>
+image border <length-part>
+image border <length>
+image border currentcolor
+image border dashed
+image border dotted
+image border double
+image border inherit
+image border medium
+image border none
+image border solid
+image border thin
+image border transparent
+image border-bottom 0
+image border-bottom <color>
+image border-bottom <length-part>
+image border-bottom <length>
+image border-bottom dashed
+image border-bottom dotted
+image border-bottom double
+image border-bottom none
+image border-bottom solid
+image border-bottom-color <color>
+image border-bottom-left-radius <length>
+image border-bottom-right-radius <length>
+image border-bottom-style dashed
+image border-bottom-width <length>
+image border-color <color>
+image border-left 0
+image border-left <color>
+image border-left <length-part>
+image border-left <length>
+image border-left dashed
+image border-left dotted
+image border-left double
+image border-left none
+image border-left solid
+image border-left-color <color>
+image border-left-style solid
+image border-left-width <length>
+image border-radius 0
+image border-radius <em>
+image border-radius <length>
+image border-radius <percent>
+image border-right 0
+image border-right <color>
+image border-right <length-part>
+image border-right <length>
+image border-right dashed
+image border-right dotted
+image border-right double
+image border-right none
+image border-right solid
+image border-right-color <color>
+image border-right-style none
+image border-right-width <length>
+image border-style dashed
+image border-style solid
+image border-top 0
+image border-top <color>
+image border-top <length-part>
+image border-top <length>
+image border-top dashed
+image border-top dotted
+image border-top double
+image border-top none
+image border-top solid
+image border-top-color <color>
+image border-top-left-radius <length>
+image border-top-right-radius <length>
+image border-top-style dotted
+image border-top-width <length>
+image border-width <length>
+image bottom <length>
+image box-shadow 0
+image box-shadow <color-alpha>
+image box-shadow <color>
+image box-shadow <length>
+image box-shadow inset
+image box-shadow none
+image box-sizing border-box
+image box-sizing content-box
+image break-inside auto
+image break-inside avoid
+image color unset
+image display block
+image display flex
+image display flow-root
+image display grid
+image display inline
+image display inline-block
+image display inline-flex
+image display none
+image display table
+image element body
+image element head
+image element html
+image element svg:circle
+image element svg:path
+image element svg:rect
+image element svg:svg
+image float left
+image float none
+image float right
+image height <em>
+image height <length>
+image height <percent>
+image height auto
+image in block
+image in body
+image in cell
+image in flex
+image in grid
+image in inline
+image in item first
+image in item first in ul
+image left <length>
+image margin -<length>
+image margin 0
+image margin <em>
+image margin <length>
+image margin <percent>
+image margin <rem>
+image margin auto
+image margin initial
+image margin-bottom -<length>
+image margin-bottom 0
+image margin-bottom <em>
+image margin-bottom <length>
+image margin-bottom <percent>
+image margin-bottom auto
+image margin-left -<length>
+image margin-left 0
+image margin-left <em>
+image margin-left <length>
+image margin-left <percent>
+image margin-left auto
+image margin-right -<length>
+image margin-right 0
+image margin-right <em>
+image margin-right <length>
+image margin-right <percent>
+image margin-right auto
+image margin-top -<length>
+image margin-top 0
+image margin-top <em>
+image margin-top <length>
+image margin-top <percent>
+image margin-top auto
+image max-height <length>
+image max-height none
+image max-width <em>
+image max-width <length>
+image max-width <percent>
+image max-width none
+image min-height 0
+image min-height <em>
+image min-height <length>
+image min-width 0
+image min-width <em>
+image min-width <length>
+image min-width <percent>
+image object-fit contain
+image object-fit fill
+image object-position left
+image opacity 1
+image opacity <part>
+image outline 0
+image outline <color>
+image outline <length>
+image outline none
+image outline solid
+image padding 0
+image padding <em>
+image padding <length>
+image padding <percent>
+image padding <rem>
+image padding inherit
+image padding-bottom 0
+image padding-bottom <em>
+image padding-bottom <length>
+image padding-bottom <percent>
+image padding-left 0
+image padding-left <em>
+image padding-left <length>
+image padding-left <percent>
+image padding-right 0
+image padding-right <em>
+image padding-right <length>
+image padding-right <percent>
+image padding-top 0
+image padding-top <em>
+image padding-top <length>
+image padding-top <percent>
+image page-break-inside auto
+image page-break-inside avoid
+image position absolute
+image position relative
+image position static
+image right 0
+image right <length>
+image svg in body
+image svg in svg
+image top 0
+image top <length>
+image transform none
+image transform rotate(<deg>)
+image transform scale(<number>)
+image transform translate(<length>)
+image transform translatex(<length>)
+image transform-origin 0
+image transform-origin left
+image transform-origin top
+image vertical-align -<length>
+image vertical-align <length>
+image vertical-align baseline
+image vertical-align bottom
+image vertical-align middle
+image vertical-align sub
+image vertical-align super
+image vertical-align text-bottom
+image vertical-align text-top
+image vertical-align top
+image visibility visible
+image width <em>
+image width <length>
+image width <percent>
+image width auto
+image width fit-content
+image width max-content
+image width min-content
+image z-index <number>
+inline -moz-osx-font-smoothing grayscale
+inline -webkit-font-smoothing antialiased
+inline -webkit-print-color-adjust exact
+inline -webkit-text-size-adjust <percent>
+inline -webkit-user-select all
+inline -webkit-user-select none
+inline background <color-alpha>
+inline background <color>
+inline background hsl(<number>)
+inline background hsl(<percent>)
+inline background inherit
+inline background none
+inline background rgb(/)
+inline background rgb(<number>)
+inline background rgb(<percent>)
+inline background transparent
+inline background-color <color-alpha>
+inline background-color <color>
+inline background-color hsl(<number>)
+inline background-color hsl(<percent>)
+inline background-color inherit
+inline background-color rgb(/)
+inline background-color rgb(<number>)
+inline background-color rgb(<percent>)
+inline background-color transparent
+inline border 0
+inline border <color-alpha>
+inline border <color>
+inline border <em>
+inline border <length-part>
+inline border <length>
+inline border currentcolor
+inline border dashed
+inline border dotted
+inline border double
+inline border inherit
+inline border medium
+inline border none
+inline border solid
+inline border thin
+inline border transparent
+inline border-bottom 0
+inline border-bottom <color>
+inline border-bottom <length-part>
+inline border-bottom <length>
+inline border-bottom dashed
+inline border-bottom dotted
+inline border-bottom double
+inline border-bottom none
+inline border-bottom solid
+inline border-bottom-color <color>
+inline border-bottom-left-radius <length>
+inline border-bottom-right-radius <length>
+inline border-bottom-style dashed
+inline border-bottom-width <length>
+inline border-color <color>
+inline border-left 0
+inline border-left <color>
+inline border-left <length-part>
+inline border-left <length>
+inline border-left dashed
+inline border-left dotted
+inline border-left double
+inline border-left none
+inline border-left solid
+inline border-left-color <color>
+inline border-left-style solid
+inline border-left-width <length>
+inline border-radius 0
+inline border-radius <em>
+inline border-radius <length>
+inline border-radius <percent>
+inline border-right 0
+inline border-right <color>
+inline border-right <length-part>
+inline border-right <length>
+inline border-right dashed
+inline border-right dotted
+inline border-right double
+inline border-right none
+inline border-right solid
+inline border-right-color <color>
+inline border-right-style none
+inline border-right-width <length>
+inline border-style dashed
+inline border-style solid
+inline border-top 0
+inline border-top <color>
+inline border-top <length-part>
+inline border-top <length>
+inline border-top dashed
+inline border-top dotted
+inline border-top double
+inline border-top none
+inline border-top solid
+inline border-top-color <color>
+inline border-top-left-radius <length>
+inline border-top-right-radius <length>
+inline border-top-style dotted
+inline border-top-width <length>
+inline border-width <length>
+inline bottom <length>
+inline box-sizing border-box
+inline color <color-alpha>
+inline color <color>
+inline color currentcolor
+inline color hsl(<number>)
+inline color hsl(<percent>)
+inline color inherit
+inline color rgb(/)
+inline color rgb(<number>)
+inline color rgb(<percent>)
+inline color unset
+inline cursor pointer
+inline direction ltr
+inline direction rtl
+inline display flow-root
+inline display inline
+inline display inline-flex
+inline display none
+inline display table
+inline float left
+inline float none
+inline float right
+inline font <length>
+inline font <number>
+inline font bold
+inline font inherit
+inline font italic
+inline font-family inherit
+inline font-feature-settings <text>
+inline font-kerning none
+inline font-size <em>
+inline font-size <length>
+inline font-size <percent-over>
+inline font-size <percent>
+inline font-size <rem>
+inline font-size large
+inline font-size larger
+inline font-size medium
+inline font-size small
+inline font-size smaller
+inline font-size x-small
+inline font-size xx-large
+inline font-stretch normal
+inline font-style italic
+inline font-style normal
+inline font-style oblique
+inline font-variant normal
+inline font-variant tabular-nums
+inline font-variant-numeric slashed-zero
+inline font-variant-numeric tabular-nums
+inline font-weight <number>
+inline font-weight bold
+inline font-weight bolder
+inline font-weight lighter
+inline font-weight normal
+inline hyphens manual
+inline hyphens none
+inline in block
+inline in body
+inline in cell
+inline in flex
+inline in grid
+inline in inline
+inline in item
+inline in item first
+inline in item first in ul
+inline left <length>
+inline letter-spacing -<length>
+inline letter-spacing 0
+inline letter-spacing <em>
+inline letter-spacing <length>
+inline letter-spacing normal
+inline line-break auto
+inline line-height <em>
+inline line-height <length>
+inline line-height <number>
+inline line-height <percent-over>
+inline line-height normal
+inline margin -<length>
+inline margin 0
+inline margin <em>
+inline margin <length>
+inline margin <percent>
+inline margin <rem>
+inline margin auto
+inline margin initial
+inline margin-bottom -<length>
+inline margin-bottom 0
+inline margin-bottom <em>
+inline margin-bottom <length>
+inline margin-bottom <percent>
+inline margin-bottom auto
+inline margin-left -<length>
+inline margin-left 0
+inline margin-left <em>
+inline margin-left <length>
+inline margin-left <percent>
+inline margin-left auto
+inline margin-right -<length>
+inline margin-right 0
+inline margin-right <em>
+inline margin-right <length>
+inline margin-right <percent>
+inline margin-right auto
+inline margin-top -<length>
+inline margin-top 0
+inline margin-top <em>
+inline margin-top <length>
+inline margin-top <percent>
+inline margin-top auto
+inline max-width <em>
+inline max-width <length>
+inline max-width <percent>
+inline max-width none
+inline min-width 0
+inline min-width <em>
+inline min-width <length>
+inline min-width <percent>
+inline opacity 1
+inline opacity <part>
+inline overflow-wrap anywhere
+inline overflow-wrap break-word
+inline overflow-wrap normal
+inline padding 0
+inline padding <em>
+inline padding <length>
+inline padding <percent>
+inline padding <rem>
+inline padding inherit
+inline padding-bottom 0
+inline padding-bottom <em>
+inline padding-bottom <length>
+inline padding-bottom <percent>
+inline padding-left 0
+inline padding-left <em>
+inline padding-left <length>
+inline padding-left <percent>
+inline padding-right 0
+inline padding-right <em>
+inline padding-right <length>
+inline padding-right <percent>
+inline padding-top 0
+inline padding-top <em>
+inline padding-top <length>
+inline padding-top <percent>
+inline position absolute
+inline position relative
+inline position static
+inline print-color-adjust exact
+inline right 0
+inline right <length>
+inline text-align center
+inline text-align right
+inline text-decoration <color>
+inline text-decoration <length>
+inline text-decoration line-through
+inline text-decoration none
+inline text-decoration overline
+inline text-decoration underline
+inline text-decoration-color <color>
+inline text-decoration-line underline
+inline text-decoration-style dashed
+inline text-decoration-thickness <length>
+inline text-rendering optimizelegibility
+inline text-shadow none
+inline text-size-adjust <percent>
+inline text-transform capitalize
+inline text-transform lowercase
+inline text-transform none
+inline text-transform uppercase
+inline text-underline-offset <length>
+inline text-wrap balance
+inline text-wrap pretty
+inline top 0
+inline top <length>
+inline user-select all
+inline user-select none
+inline vertical-align -<length>
+inline vertical-align <length>
+inline vertical-align baseline
+inline vertical-align bottom
+inline vertical-align middle
+inline vertical-align sub
+inline vertical-align super
+inline vertical-align text-bottom
+inline vertical-align text-top
+inline vertical-align top
+inline visibility visible
+inline white-space normal
+inline white-space nowrap
+inline white-space pre
+inline white-space pre-line
+inline white-space pre-wrap
+inline width <em>
+inline width <length>
+inline width <percent>
+inline width auto
+inline width fit-content
+inline width max-content
+inline width min-content
+inline word-break break-all
+inline word-break break-word
+inline word-break keep-all
+inline word-break normal
+inline word-wrap break-word
+inline z-index <number>
+inline zoom <number>
+item background <color-alpha>
+item background <color>
+item background hsl(<number>)
+item background hsl(<percent>)
+item background inherit
+item background none
+item background rgb(/)
+item background rgb(<number>)
+item background rgb(<percent>)
+item background transparent
+item background-color <color-alpha>
+item background-color <color>
+item background-color hsl(<number>)
+item background-color hsl(<percent>)
+item background-color inherit
+item background-color rgb(/)
+item background-color rgb(<number>)
+item background-color rgb(<percent>)
+item background-color transparent
+item border 0
+item border <color-alpha>
+item border <color>
+item border <em>
+item border <length-part>
+item border <length>
+item border currentcolor
+item border dashed
+item border dotted
+item border double
+item border medium
+item border none
+item border solid
+item border thin
+item border transparent
+item border-bottom 0
+item border-bottom <color>
+item border-bottom <length-part>
+item border-bottom <length>
+item border-bottom dashed
+item border-bottom dotted
+item border-bottom double
+item border-bottom none
+item border-bottom solid
+item border-left 0
+item border-left <color>
+item border-left <length-part>
+item border-left <length>
+item border-left dashed
+item border-left dotted
+item border-left double
+item border-left none
+item border-left solid
+item border-right 0
+item border-right <color>
+item border-right <length-part>
+item border-right <length>
+item border-right dashed
+item border-right dotted
+item border-right double
+item border-right none
+item border-right solid
+item border-top 0
+item border-top <color>
+item border-top <length-part>
+item border-top <length>
+item border-top dashed
+item border-top dotted
+item border-top double
+item border-top none
+item border-top solid
+item box-sizing border-box
+item break-after auto
+item break-after avoid
+item break-after page
+item break-before auto
+item break-before avoid
+item break-before page
+item break-inside auto
+item break-inside avoid
+item color <color-alpha>
+item color <color>
+item color currentcolor
+item color hsl(<number>)
+item color hsl(<percent>)
+item color inherit
+item color rgb(/)
+item color rgb(<number>)
+item color rgb(<percent>)
+item counter-increment <name>
+item display block
+item display flex
+item display flow-root
+item display grid
+item display inline
+item display inline-block
+item display inline-flex
+item display none
+item display table
+item font <length>
+item font <number>
+item font bold
+item font inherit
+item font italic
+item font-family inherit
+item font-feature-settings <text>
+item font-kerning none
+item font-size <em>
+item font-size <length>
+item font-size <percent-over>
+item font-size <rem>
+item font-size large
+item font-size larger
+item font-size medium
+item font-size small
+item font-size smaller
+item font-size x-small
+item font-size xx-large
+item font-stretch normal
+item font-style italic
+item font-style normal
+item font-style oblique
+item font-variant normal
+item font-variant tabular-nums
+item font-variant-numeric tabular-nums
+item font-weight <number>
+item font-weight bold
+item font-weight bolder
+item font-weight lighter
+item font-weight normal
+item in grid
+item in list
+item letter-spacing -<length>
+item letter-spacing 0
+item letter-spacing <em>
+item letter-spacing <length>
+item letter-spacing normal
+item line-height <em>
+item line-height <length>
+item line-height <number>
+item line-height <percent-over>
+item line-height normal
+item list-style circle
+item list-style decimal
+item list-style disc
+item list-style inside
+item list-style none
+item list-style outside
+item list-style square
+item list-style-position inside
+item list-style-position outside
+item list-style-type circle
+item list-style-type decimal
+item list-style-type disc
+item list-style-type none
+item list-style-type square
+item margin -<length>
+item margin 0
+item margin <em>
+item margin <length>
+item margin <percent>
+item margin <rem>
+item margin auto
+item margin-bottom -<length>
+item margin-bottom 0
+item margin-bottom <em>
+item margin-bottom <length>
+item margin-bottom <percent>
+item margin-bottom auto
+item margin-left -<length>
+item margin-left 0
+item margin-left <em>
+item margin-left <length>
+item margin-left <percent>
+item margin-left auto
+item margin-right -<length>
+item margin-right 0
+item margin-right <em>
+item margin-right <length>
+item margin-right <percent>
+item margin-right auto
+item margin-top -<length>
+item margin-top 0
+item margin-top <em>
+item margin-top <length>
+item margin-top <percent>
+item margin-top auto
+item padding 0
+item padding <em>
+item padding <length>
+item padding <percent>
+item padding <rem>
+item padding-bottom 0
+item padding-bottom <em>
+item padding-bottom <length>
+item padding-bottom <percent>
+item padding-left 0
+item padding-left <em>
+item padding-left <length>
+item padding-left <percent>
+item padding-right 0
+item padding-right <em>
+item padding-right <length>
+item padding-right <percent>
+item padding-top 0
+item padding-top <em>
+item padding-top <length>
+item padding-top <percent>
+item page-break-after always
+item page-break-after auto
+item page-break-after avoid
+item page-break-before always
+item page-break-before auto
+item page-break-before avoid
+item page-break-inside auto
+item page-break-inside avoid
+item text-align center
+item text-align end
+item text-align justify
+item text-align left
+item text-align right
+item text-align start
+item text-decoration <color>
+item text-decoration <length>
+item text-decoration line-through
+item text-decoration none
+item text-decoration overline
+item text-decoration underline
+item text-decoration-color <color>
+item text-decoration-line underline
+item text-decoration-style dashed
+item text-decoration-thickness <length>
+item text-indent 0
+item text-indent <em>
+item text-indent <length>
+item text-transform capitalize
+item text-transform lowercase
+item text-transform none
+item text-transform uppercase
+item text-underline-offset <length>
+item white-space normal
+item white-space nowrap
+item white-space pre
+item white-space pre-line
+item white-space pre-wrap
+lang af
+lang am
+lang ar
+lang bg
+lang bn
+lang ca
+lang cs
+lang da
+lang de
+lang el
+lang en
+lang es
+lang et
+lang fa
+lang fi
+lang fr
+lang ga
+lang gu
+lang he
+lang hi
+lang hr
+lang hu
+lang hy
+lang id
+lang it
+lang ja
+lang ka
+lang ko
+lang lt
+lang lv
+lang ml
+lang mr
+lang ms
+lang nb
+lang nl
+lang pa
+lang pl
+lang pt
+lang ro
+lang ru
+lang sk
+lang sl
+lang sr
+lang sv
+lang sw
+lang ta
+lang th
+lang tl
+lang tr
+lang uk
+lang ur
+lang vi
+lang zh
+list background <color-alpha>
+list background <color>
+list background hsl(<number>)
+list background hsl(<percent>)
+list background inherit
+list background none
+list background rgb(/)
+list background rgb(<number>)
+list background rgb(<percent>)
+list background transparent
+list background-color <color-alpha>
+list background-color <color>
+list background-color hsl(<number>)
+list background-color hsl(<percent>)
+list background-color inherit
+list background-color rgb(/)
+list background-color rgb(<number>)
+list background-color rgb(<percent>)
+list background-color transparent
+list border 0
+list border <color-alpha>
+list border <color>
+list border <em>
+list border <length-part>
+list border <length>
+list border currentcolor
+list border dashed
+list border dotted
+list border double
+list border medium
+list border none
+list border solid
+list border thin
+list border transparent
+list border-bottom 0
+list border-bottom <color>
+list border-bottom <length-part>
+list border-bottom <length>
+list border-bottom dashed
+list border-bottom dotted
+list border-bottom double
+list border-bottom none
+list border-bottom solid
+list border-left 0
+list border-left <color>
+list border-left <length-part>
+list border-left <length>
+list border-left dashed
+list border-left dotted
+list border-left double
+list border-left none
+list border-left solid
+list border-right 0
+list border-right <color>
+list border-right <length-part>
+list border-right <length>
+list border-right dashed
+list border-right dotted
+list border-right double
+list border-right none
+list border-right solid
+list border-top 0
+list border-top <color>
+list border-top <length-part>
+list border-top <length>
+list border-top dashed
+list border-top dotted
+list border-top double
+list border-top none
+list border-top solid
+list box-sizing border-box
+list break-after auto
+list break-after avoid
+list break-after page
+list break-before auto
+list break-before avoid
+list break-before page
+list break-inside auto
+list break-inside avoid
+list color <color-alpha>
+list color <color>
+list color currentcolor
+list color hsl(<number>)
+list color hsl(<percent>)
+list color inherit
+list color rgb(/)
+list color rgb(<number>)
+list color rgb(<percent>)
+list counter-reset <name>
+list display block
+list display flow-root
+list display grid
+list display inline
+list display inline-block
+list display none
+list display table
+list float left
+list float none
+list float right
+list font <length>
+list font <number>
+list font bold
+list font inherit
+list font italic
+list font-family inherit
+list font-feature-settings <text>
+list font-kerning none
+list font-size <em>
+list font-size <length>
+list font-size <percent-over>
+list font-size <rem>
+list font-size large
+list font-size larger
+list font-size medium
+list font-size small
+list font-size smaller
+list font-size x-small
+list font-size xx-large
+list font-stretch normal
+list font-style italic
+list font-style normal
+list font-style oblique
+list font-variant normal
+list font-variant tabular-nums
+list font-variant-numeric tabular-nums
+list font-weight <number>
+list font-weight bold
+list font-weight bolder
+list font-weight lighter
+list font-weight normal
+list height <length>
+list in block
+list in body
+list in cell
+list in flex
+list in grid
+list in item
+list letter-spacing -<length>
+list letter-spacing 0
+list letter-spacing <em>
+list letter-spacing <length>
+list letter-spacing normal
+list line-height <em>
+list line-height <length>
+list line-height <number>
+list line-height <percent-over>
+list line-height normal
+list list-style circle
+list list-style decimal
+list list-style disc
+list list-style inside
+list list-style none
+list list-style outside
+list list-style square
+list list-style-position inside
+list list-style-position outside
+list list-style-type circle
+list list-style-type decimal
+list list-style-type disc
+list list-style-type none
+list list-style-type square
+list margin -<length>
+list margin 0
+list margin <em>
+list margin <length>
+list margin <percent>
+list margin <rem>
+list margin auto
+list margin-bottom -<length>
+list margin-bottom 0
+list margin-bottom <em>
+list margin-bottom <length>
+list margin-bottom <percent>
+list margin-bottom auto
+list margin-left -<length>
+list margin-left 0
+list margin-left <em>
+list margin-left <length>
+list margin-left <percent>
+list margin-left auto
+list margin-right -<length>
+list margin-right 0
+list margin-right <em>
+list margin-right <length>
+list margin-right <percent>
+list margin-right auto
+list margin-top -<length>
+list margin-top 0
+list margin-top <em>
+list margin-top <length>
+list margin-top <percent>
+list margin-top auto
+list overflow auto
+list overflow hidden
+list overflow visible
+list overflow-x auto
+list overflow-x hidden
+list padding 0
+list padding <em>
+list padding <length>
+list padding <percent>
+list padding <rem>
+list padding-bottom 0
+list padding-bottom <em>
+list padding-bottom <length>
+list padding-bottom <percent>
+list padding-left 0
+list padding-left <em>
+list padding-left <length>
+list padding-left <percent>
+list padding-right 0
+list padding-right <em>
+list padding-right <length>
+list padding-right <percent>
+list padding-top 0
+list padding-top <em>
+list padding-top <length>
+list padding-top <percent>
+list page-break-after always
+list page-break-after auto
+list page-break-after avoid
+list page-break-before always
+list page-break-before auto
+list page-break-before avoid
+list page-break-inside auto
+list page-break-inside avoid
+list text-align center
+list text-align end
+list text-align justify
+list text-align left
+list text-align right
+list text-align start
+list text-transform capitalize
+list text-transform lowercase
+list text-transform none
+list text-transform uppercase
+meta charset
+meta content-type
+meta http-equiv
+meta x-ua-compatible
+no-break space with other in open sans
+page
+page 1191x842 on Letter
+page 227x567 on A4
+page 227x567 on Letter
+page 288x432 on A4
+page 288x432 on Letter
+page 420x595 on A4
+page 420x595 on Letter
+page 595x842 on A4
+page 595x842 on Letter
+page 612x1008 on A4
+page 612x1008 on Letter
+page 612x792 on A4
+page 842x1191 on A4
+page 842x1191 on Letter
+page 842x595 on A4
+page 842x595 on Letter
+page :first
+page :first margin <length>
+page :first margin-top <length>
+page :left
+page :left margin-left <length>
+page @bottom-center content counter(page)
+page @bottom-left content <text>
+page @bottom-right content <text>
+page @bottom-right content counter(page)
+page @bottom-right content counter(pages)
+page @bottom-right font-size <length>
+page @top-center content <text>
+page @top-left color <color>
+page @top-left content <text>
+page @top-left font-size <length>
+page @top-right content <text>
+page background <color>
+page margin 0
+page margin <length>
+page margin <percent>
+page margin-bottom <length>
+page margin-left <length>
+page margin-right 0
+page margin-top <length>
+page size <length>
+page size a3
+page size a4
+page size a5
+page size auto
+page size landscape
+page size legal
+page size letter
+page size portrait
+row background <color-alpha>
+row background <color>
+row background hsl(<number>)
+row background hsl(<percent>)
+row background inherit
+row background none
+row background rgb(/)
+row background rgb(<number>)
+row background rgb(<percent>)
+row background transparent
+row background-color <color-alpha>
+row background-color <color>
+row background-color hsl(<number>)
+row background-color hsl(<percent>)
+row background-color inherit
+row background-color rgb(/)
+row background-color rgb(<number>)
+row background-color rgb(<percent>)
+row background-color transparent
+row border-bottom <color>
+row border-bottom <length>
+row border-bottom none
+row border-bottom solid
+row border-top <color>
+row border-top <length>
+row border-top solid
+row bottom <length>
+row box-sizing border-box
+row break-after auto
+row break-before auto
+row break-inside auto
+row break-inside avoid
+row color <color-alpha>
+row color <color>
+row color currentcolor
+row color hsl(<number>)
+row color hsl(<percent>)
+row color inherit
+row color rgb(/)
+row color rgb(<number>)
+row color rgb(<percent>)
+row display none
+row display table-header-group
+row font <length>
+row font <number>
+row font bold
+row font inherit
+row font italic
+row font-family inherit
+row font-feature-settings <text>
+row font-kerning none
+row font-size <em>
+row font-size <length>
+row font-size <percent-over>
+row font-size <rem>
+row font-size large
+row font-size larger
+row font-size medium
+row font-size small
+row font-size smaller
+row font-size x-small
+row font-size xx-large
+row font-stretch normal
+row font-style italic
+row font-style normal
+row font-style oblique
+row font-variant normal
+row font-variant tabular-nums
+row font-variant-numeric tabular-nums
+row font-weight <number>
+row font-weight bold
+row font-weight bolder
+row font-weight lighter
+row font-weight normal
+row height <em>
+row height <length>
+row height <percent>
+row height auto
+row in flex
+row in grid
+row in row
+row in table
+row left <length>
+row letter-spacing -<length>
+row letter-spacing 0
+row letter-spacing <em>
+row letter-spacing <length>
+row letter-spacing normal
+row line-height <em>
+row line-height <length>
+row line-height <number>
+row line-height <percent-over>
+row line-height normal
+row margin 0
+row max-height <length>
+row max-height none
+row min-height 0
+row min-height <em>
+row min-height <length>
+row opacity 1
+row padding 0
+row page-break-after auto
+row page-break-before auto
+row page-break-inside auto
+row page-break-inside avoid
+row position relative
+row position static
+row right <length>
+row text-align center
+row text-align end
+row text-align justify
+row text-align left
+row text-align right
+row text-align start
+row text-transform capitalize
+row text-transform lowercase
+row text-transform none
+row text-transform uppercase
+row top <length>
+row vertical-align -<length>
+row vertical-align <length>
+row vertical-align baseline
+row vertical-align bottom
+row vertical-align middle
+row vertical-align sub
+row vertical-align super
+row vertical-align text-bottom
+row vertical-align text-top
+row vertical-align top
+row visibility visible
+row white-space normal
+row white-space nowrap
+row white-space pre
+row white-space pre-line
+row white-space pre-wrap
+rule background <color-alpha>
+rule background <color>
+rule background currentcolor
+rule background hsl(<number>)
+rule background hsl(<percent>)
+rule background inherit
+rule background none
+rule background rgb(/)
+rule background rgb(<number>)
+rule background rgb(<percent>)
+rule background transparent
+rule background-color <color-alpha>
+rule background-color <color>
+rule background-color currentcolor
+rule background-color hsl(<number>)
+rule background-color hsl(<percent>)
+rule background-color inherit
+rule background-color rgb(/)
+rule background-color rgb(<number>)
+rule background-color rgb(<percent>)
+rule background-color transparent
+rule border 0
+rule border <color-alpha>
+rule border <color>
+rule border <em>
+rule border <length-part>
+rule border <length>
+rule border currentcolor
+rule border dashed
+rule border dotted
+rule border double
+rule border medium
+rule border none
+rule border solid
+rule border thin
+rule border transparent
+rule border-bottom 0
+rule border-bottom <color>
+rule border-bottom <length-part>
+rule border-bottom <length>
+rule border-bottom dashed
+rule border-bottom dotted
+rule border-bottom double
+rule border-bottom none
+rule border-bottom solid
+rule border-left 0
+rule border-left <color>
+rule border-left <length-part>
+rule border-left <length>
+rule border-left dashed
+rule border-left dotted
+rule border-left double
+rule border-left none
+rule border-left solid
+rule border-right 0
+rule border-right <color>
+rule border-right <length-part>
+rule border-right <length>
+rule border-right dashed
+rule border-right dotted
+rule border-right double
+rule border-right none
+rule border-right solid
+rule border-top 0
+rule border-top <color>
+rule border-top <length-part>
+rule border-top <length>
+rule border-top dashed
+rule border-top dotted
+rule border-top double
+rule border-top none
+rule border-top solid
+rule box-sizing border-box
+rule break-inside auto
+rule break-inside avoid
+rule clear both
+rule clear left
+rule clear none
+rule clear right
+rule height <em>
+rule height <length>
+rule height <percent>
+rule height auto
+rule in block
+rule in body
+rule in cell
+rule in flex
+rule in grid
+rule in inline
+rule in item
+rule in item first in ul
+rule margin -<length>
+rule margin 0
+rule margin <em>
+rule margin <length>
+rule margin <percent>
+rule margin <rem>
+rule margin auto
+rule margin-bottom -<length>
+rule margin-bottom 0
+rule margin-bottom <em>
+rule margin-bottom <length>
+rule margin-bottom <percent>
+rule margin-bottom auto
+rule margin-left -<length>
+rule margin-left 0
+rule margin-left <em>
+rule margin-left <length>
+rule margin-left <percent>
+rule margin-left auto
+rule margin-right -<length>
+rule margin-right 0
+rule margin-right <em>
+rule margin-right <length>
+rule margin-right <percent>
+rule margin-right auto
+rule margin-top -<length>
+rule margin-top 0
+rule margin-top <em>
+rule margin-top <length>
+rule margin-top <percent>
+rule margin-top auto
+rule max-height <length>
+rule max-height none
+rule max-width <em>
+rule max-width <length>
+rule max-width <percent>
+rule max-width none
+rule min-height 0
+rule min-height <em>
+rule min-height <length>
+rule min-width 0
+rule min-width <em>
+rule min-width <length>
+rule min-width <percent>
+rule padding 0
+rule padding <em>
+rule padding <length>
+rule padding <percent>
+rule padding <rem>
+rule padding-bottom 0
+rule padding-bottom <em>
+rule padding-bottom <length>
+rule padding-bottom <percent>
+rule padding-left 0
+rule padding-left <em>
+rule padding-left <length>
+rule padding-left <percent>
+rule padding-right 0
+rule padding-right <em>
+rule padding-right <length>
+rule padding-right <percent>
+rule padding-top 0
+rule padding-top <em>
+rule padding-top <length>
+rule padding-top <percent>
+rule page-break-inside auto
+rule page-break-inside avoid
+rule width <em>
+rule width <length>
+rule width <percent>
+rule width auto
+rule width fit-content
+rule width max-content
+rule width min-content
+selector *
+selector +
+selector ::after
+selector ::before
+selector ::first-letter
+selector :first-child
+selector :last-child
+selector :nth-child()
+selector :only-child
+selector :root
+selector >
+selector [name=value]
+selector [name]
+selector class
+selector descendant
+selector element
+selector id
+selector ~
+svg display block
+svg fill <color>
+svg in block
+svg in body
+svg in cell
+svg in flex
+svg in grid
+svg in inline
+svg in item first
+svg in item first in ul
+svg in svg
+svg margin 0
+svg margin auto
+svg stroke <color>
+svg stroke-width <length>
+table -moz-osx-font-smoothing grayscale
+table -webkit-font-smoothing antialiased
+table -webkit-print-color-adjust exact
+table -webkit-text-size-adjust <percent>
+table -webkit-user-select none
+table background <color-alpha>
+table background <color>
+table background center
+table background hsl(<number>)
+table background hsl(<percent>)
+table background inherit
+table background no-repeat
+table background none
+table background rgb(/)
+table background rgb(<number>)
+table background rgb(<percent>)
+table background transparent
+table background url(png)
+table background-color <color-alpha>
+table background-color <color>
+table background-color hsl(<number>)
+table background-color hsl(<percent>)
+table background-color inherit
+table background-color rgb(/)
+table background-color rgb(<number>)
+table background-color rgb(<percent>)
+table background-color transparent
+table background-image url(png)
+table background-position <percent>
+table background-size cover
+table border 0
+table border <color-alpha>
+table border <color>
+table border <em>
+table border <length-part>
+table border <length>
+table border currentcolor
+table border dashed
+table border dotted
+table border double
+table border inherit
+table border medium
+table border none
+table border solid
+table border thin
+table border transparent
+table border-bottom 0
+table border-bottom <color>
+table border-bottom <length-part>
+table border-bottom <length>
+table border-bottom dashed
+table border-bottom dotted
+table border-bottom double
+table border-bottom none
+table border-bottom solid
+table border-bottom-color <color>
+table border-bottom-left-radius <length>
+table border-bottom-right-radius <length>
+table border-bottom-style dashed
+table border-bottom-width <length>
+table border-collapse collapse
+table border-collapse separate
+table border-color <color>
+table border-left 0
+table border-left <color>
+table border-left <length-part>
+table border-left <length>
+table border-left dashed
+table border-left dotted
+table border-left double
+table border-left none
+table border-left solid
+table border-left-color <color>
+table border-left-style solid
+table border-left-width <length>
+table border-radius 0
+table border-radius <em>
+table border-radius <length>
+table border-radius <percent>
+table border-right 0
+table border-right <color>
+table border-right <length-part>
+table border-right <length>
+table border-right dashed
+table border-right dotted
+table border-right double
+table border-right none
+table border-right solid
+table border-right-color <color>
+table border-right-style none
+table border-right-width <length>
+table border-spacing 0
+table border-spacing <length>
+table border-style dashed
+table border-style solid
+table border-top 0
+table border-top <color>
+table border-top <length-part>
+table border-top <length>
+table border-top dashed
+table border-top dotted
+table border-top double
+table border-top none
+table border-top solid
+table border-top-color <color>
+table border-top-left-radius <length>
+table border-top-right-radius <length>
+table border-top-style dotted
+table border-top-width <length>
+table border-width <length>
+table bottom <length>
+table box-shadow 0
+table box-shadow <color-alpha>
+table box-shadow <color>
+table box-shadow <length>
+table box-shadow inset
+table box-shadow none
+table box-sizing border-box
+table box-sizing content-box
+table break-after auto
+table break-after avoid
+table break-after page
+table break-before auto
+table break-before avoid
+table break-before page
+table break-inside auto
+table break-inside avoid
+table caption-side bottom
+table clear both
+table clear left
+table clear none
+table clear right
+table color <color-alpha>
+table color <color>
+table color currentcolor
+table color hsl(<number>)
+table color hsl(<percent>)
+table color inherit
+table color rgb(/)
+table color rgb(<number>)
+table color rgb(<percent>)
+table color unset
+table cursor pointer
+table direction ltr
+table direction rtl
+table display block
+table display flex
+table display flow-root
+table display grid
+table display inline
+table display inline-block
+table display inline-flex
+table display none
+table display table
+table float left
+table float none
+table float right
+table font <length>
+table font <number>
+table font bold
+table font inherit
+table font italic
+table font-family inherit
+table font-feature-settings <text>
+table font-kerning none
+table font-size <em>
+table font-size <length>
+table font-size <percent-over>
+table font-size <rem>
+table font-size large
+table font-size larger
+table font-size medium
+table font-size small
+table font-size smaller
+table font-size x-small
+table font-size xx-large
+table font-stretch normal
+table font-style italic
+table font-style normal
+table font-style oblique
+table font-variant normal
+table font-variant tabular-nums
+table font-variant-numeric tabular-nums
+table font-weight <number>
+table font-weight bold
+table font-weight bolder
+table font-weight lighter
+table font-weight normal
+table height <em>
+table height <length>
+table height <percent>
+table height auto
+table hyphens manual
+table hyphens none
+table in block
+table in body
+table in cell
+table in flex
+table in grid
+table in item first
+table in item first in ul
+table left <length>
+table letter-spacing -<length>
+table letter-spacing 0
+table letter-spacing <em>
+table letter-spacing <length>
+table letter-spacing normal
+table line-break auto
+table line-height <em>
+table line-height <length>
+table line-height <number>
+table line-height <percent-over>
+table line-height normal
+table margin -<length>
+table margin 0
+table margin <em>
+table margin <length>
+table margin <rem>
+table margin auto
+table margin initial
+table margin-bottom -<length>
+table margin-bottom 0
+table margin-bottom <em>
+table margin-bottom <length>
+table margin-bottom auto
+table margin-left -<length>
+table margin-left 0
+table margin-left <em>
+table margin-left <length>
+table margin-left auto
+table margin-right -<length>
+table margin-right 0
+table margin-right <em>
+table margin-right <length>
+table margin-right auto
+table margin-top -<length>
+table margin-top 0
+table margin-top <em>
+table margin-top <length>
+table margin-top auto
+table max-height <length>
+table max-height none
+table max-width <em>
+table max-width <length>
+table max-width <percent>
+table max-width none
+table min-height 0
+table min-height <em>
+table min-height <length>
+table min-width 0
+table min-width <em>
+table min-width <length>
+table min-width <percent>
+table opacity 1
+table opacity <part>
+table outline 0
+table outline <color>
+table outline <length>
+table outline none
+table outline solid
+table overflow auto
+table overflow hidden
+table overflow visible
+table overflow-wrap anywhere
+table overflow-wrap break-word
+table overflow-wrap normal
+table overflow-x auto
+table overflow-x hidden
+table padding 0
+table padding <em>
+table padding <length>
+table padding <rem>
+table padding inherit
+table padding-bottom 0
+table padding-bottom <em>
+table padding-bottom <length>
+table padding-left 0
+table padding-left <em>
+table padding-left <length>
+table padding-right 0
+table padding-right <em>
+table padding-right <length>
+table padding-top 0
+table padding-top <em>
+table padding-top <length>
+table page-break-after always
+table page-break-after auto
+table page-break-after avoid
+table page-break-before always
+table page-break-before auto
+table page-break-before avoid
+table page-break-inside auto
+table page-break-inside avoid
+table position absolute
+table position relative
+table position static
+table print-color-adjust exact
+table right 0
+table right <length>
+table table-layout auto
+table table-layout fixed
+table text-align center
+table text-align end
+table text-align justify
+table text-align left
+table text-align right
+table text-align start
+table text-rendering optimizelegibility
+table text-size-adjust <percent>
+table text-transform capitalize
+table text-transform lowercase
+table text-transform none
+table text-transform uppercase
+table text-wrap balance
+table text-wrap pretty
+table top 0
+table top <length>
+table transform none
+table transform scale(<number>)
+table user-select none
+table visibility visible
+table white-space normal
+table white-space nowrap
+table white-space pre
+table white-space pre-line
+table white-space pre-wrap
+table width <em>
+table width <length>
+table width <percent>
+table width auto
+table width fit-content
+table width max-content
+table width min-content
+table word-break break-all
+table word-break break-word
+table word-break keep-all
+table word-break normal
+table word-wrap break-word
+table z-index <number>
+text U+2010 in monospace
+text U+2010 in monospace bold
+text U+2010 in other family
+text U+2010 in other family bold
+text U+2010 in other family bold italic
+text U+2010 in other family italic
+text U+2010 in sans-serif
+text U+2010 in sans-serif bold
+text U+2010 in serif
+text U+2010 in serif bold
+text U+2010 in system-ui
+text U+2010 in system-ui bold
+text U+2011 in manrope bold
+text U+2011 in monospace
+text U+2011 in monospace bold
+text U+2011 in open sans
+text U+2011 in open sans bold
+text U+2011 in other family
+text U+2011 in other family bold
+text U+2011 in other family bold italic
+text U+2011 in other family italic
+text U+2011 in sans-serif
+text U+2011 in sans-serif bold
+text U+2011 in serif
+text U+2011 in serif bold
+text U+2011 in system-ui
+text U+2011 in system-ui bold
+text U+2013 in embedded and other family
+text U+2013 in embedded and other family bold
+text U+2013 in manrope
+text U+2013 in manrope bold
+text U+2013 in monospace
+text U+2013 in monospace bold
+text U+2013 in open sans
+text U+2013 in open sans bold
+text U+2013 in open sans bold italic
+text U+2013 in open sans italic
+text U+2013 in other family
+text U+2013 in other family bold
+text U+2013 in other family bold italic
+text U+2013 in other family italic
+text U+2013 in sans-serif
+text U+2013 in sans-serif bold
+text U+2013 in serif
+text U+2013 in serif bold
+text U+2013 in system-ui
+text U+2013 in system-ui bold
+text U+2014 in embedded and other family
+text U+2014 in embedded and other family bold
+text U+2014 in manrope
+text U+2014 in manrope bold
+text U+2014 in monospace
+text U+2014 in monospace bold
+text U+2014 in open sans
+text U+2014 in open sans bold
+text U+2014 in open sans bold italic
+text U+2014 in open sans italic
+text U+2014 in other family
+text U+2014 in other family bold
+text U+2014 in other family bold italic
+text U+2014 in other family italic
+text U+2014 in sans-serif
+text U+2014 in sans-serif bold
+text U+2014 in serif
+text U+2014 in serif bold
+text U+2014 in system-ui
+text U+2014 in system-ui bold
+text U+2018 in embedded and other family
+text U+2018 in embedded and other family bold
+text U+2018 in manrope
+text U+2018 in manrope bold
+text U+2018 in monospace
+text U+2018 in monospace bold
+text U+2018 in open sans
+text U+2018 in open sans bold
+text U+2018 in open sans bold italic
+text U+2018 in open sans italic
+text U+2018 in other family
+text U+2018 in other family bold
+text U+2018 in other family bold italic
+text U+2018 in other family italic
+text U+2018 in sans-serif
+text U+2018 in sans-serif bold
+text U+2018 in serif
+text U+2018 in serif bold
+text U+2018 in system-ui
+text U+2018 in system-ui bold
+text U+2019 in embedded and other family
+text U+2019 in embedded and other family bold
+text U+2019 in manrope
+text U+2019 in manrope bold
+text U+2019 in monospace
+text U+2019 in monospace bold
+text U+2019 in open sans
+text U+2019 in open sans bold
+text U+2019 in open sans bold italic
+text U+2019 in open sans italic
+text U+2019 in other family
+text U+2019 in other family bold
+text U+2019 in other family bold italic
+text U+2019 in other family italic
+text U+2019 in sans-serif
+text U+2019 in sans-serif bold
+text U+2019 in serif
+text U+2019 in serif bold
+text U+2019 in system-ui
+text U+2019 in system-ui bold
+text U+201C in embedded and other family
+text U+201C in embedded and other family bold
+text U+201C in manrope
+text U+201C in manrope bold
+text U+201C in monospace
+text U+201C in monospace bold
+text U+201C in open sans
+text U+201C in open sans bold
+text U+201C in open sans bold italic
+text U+201C in open sans italic
+text U+201C in other family
+text U+201C in other family bold
+text U+201C in other family bold italic
+text U+201C in other family italic
+text U+201C in sans-serif
+text U+201C in sans-serif bold
+text U+201C in serif
+text U+201C in serif bold
+text U+201C in system-ui
+text U+201C in system-ui bold
+text U+201D in embedded and other family
+text U+201D in embedded and other family bold
+text U+201D in manrope
+text U+201D in manrope bold
+text U+201D in monospace
+text U+201D in monospace bold
+text U+201D in open sans
+text U+201D in open sans bold
+text U+201D in open sans bold italic
+text U+201D in open sans italic
+text U+201D in other family
+text U+201D in other family bold
+text U+201D in other family bold italic
+text U+201D in other family italic
+text U+201D in sans-serif
+text U+201D in sans-serif bold
+text U+201D in serif
+text U+201D in serif bold
+text U+201D in system-ui
+text U+201D in system-ui bold
+text U+201E in manrope
+text U+201E in manrope bold
+text U+201E in monospace
+text U+201E in monospace bold
+text U+201E in open sans
+text U+201E in open sans bold
+text U+201E in open sans bold italic
+text U+201E in open sans italic
+text U+201E in other family
+text U+201E in other family bold
+text U+201E in other family bold italic
+text U+201E in other family italic
+text U+201E in sans-serif
+text U+201E in sans-serif bold
+text U+201E in serif
+text U+201E in serif bold
+text U+201E in system-ui
+text U+201E in system-ui bold
+text U+2020 in manrope
+text U+2020 in manrope bold
+text U+2020 in monospace
+text U+2020 in monospace bold
+text U+2020 in open sans
+text U+2020 in open sans bold
+text U+2020 in open sans bold italic
+text U+2020 in open sans italic
+text U+2020 in other family
+text U+2020 in other family bold
+text U+2020 in other family bold italic
+text U+2020 in other family italic
+text U+2020 in sans-serif
+text U+2020 in sans-serif bold
+text U+2020 in serif
+text U+2020 in serif bold
+text U+2020 in system-ui
+text U+2020 in system-ui bold
+text U+2021 in manrope
+text U+2021 in manrope bold
+text U+2021 in monospace
+text U+2021 in monospace bold
+text U+2021 in open sans
+text U+2021 in open sans bold
+text U+2021 in open sans bold italic
+text U+2021 in open sans italic
+text U+2021 in other family
+text U+2021 in other family bold
+text U+2021 in other family bold italic
+text U+2021 in other family italic
+text U+2021 in sans-serif
+text U+2021 in sans-serif bold
+text U+2021 in serif
+text U+2021 in serif bold
+text U+2021 in system-ui
+text U+2021 in system-ui bold
+text U+2022 in embedded and other family
+text U+2022 in embedded and other family bold
+text U+2022 in manrope
+text U+2022 in manrope bold
+text U+2022 in monospace
+text U+2022 in monospace bold
+text U+2022 in open sans
+text U+2022 in open sans bold
+text U+2022 in open sans bold italic
+text U+2022 in open sans italic
+text U+2022 in other family
+text U+2022 in other family bold
+text U+2022 in other family bold italic
+text U+2022 in other family italic
+text U+2022 in sans-serif
+text U+2022 in sans-serif bold
+text U+2022 in serif
+text U+2022 in serif bold
+text U+2022 in system-ui
+text U+2022 in system-ui bold
+text U+2026 in manrope
+text U+2026 in manrope bold
+text U+2026 in open sans
+text U+2026 in open sans bold
+text U+2026 in open sans bold italic
+text U+2026 in open sans italic
+text U+2030 in manrope
+text U+2030 in manrope bold
+text U+2030 in monospace
+text U+2030 in monospace bold
+text U+2030 in open sans
+text U+2030 in open sans bold
+text U+2030 in open sans bold italic
+text U+2030 in open sans italic
+text U+2030 in other family
+text U+2030 in other family bold
+text U+2030 in other family bold italic
+text U+2030 in other family italic
+text U+2030 in sans-serif
+text U+2030 in sans-serif bold
+text U+2030 in system-ui
+text U+2030 in system-ui bold
+text U+2032 in manrope
+text U+2032 in manrope bold
+text U+2032 in monospace
+text U+2032 in monospace bold
+text U+2032 in open sans
+text U+2032 in open sans bold
+text U+2032 in open sans bold italic
+text U+2032 in open sans italic
+text U+2032 in other family
+text U+2032 in other family bold
+text U+2032 in other family bold italic
+text U+2032 in other family italic
+text U+2032 in sans-serif
+text U+2032 in sans-serif bold
+text U+2032 in system-ui
+text U+2032 in system-ui bold
+text U+2033 in manrope
+text U+2033 in manrope bold
+text U+2033 in monospace
+text U+2033 in monospace bold
+text U+2033 in open sans
+text U+2033 in open sans bold
+text U+2033 in open sans bold italic
+text U+2033 in open sans italic
+text U+2033 in other family
+text U+2033 in other family bold
+text U+2033 in other family bold italic
+text U+2033 in other family italic
+text U+2033 in sans-serif
+text U+2033 in sans-serif bold
+text U+2033 in system-ui
+text U+2033 in system-ui bold
+text U+2039 in manrope
+text U+2039 in manrope bold
+text U+2039 in monospace
+text U+2039 in monospace bold
+text U+2039 in open sans
+text U+2039 in open sans bold
+text U+2039 in open sans bold italic
+text U+2039 in open sans italic
+text U+2039 in other family
+text U+2039 in other family bold
+text U+2039 in other family bold italic
+text U+2039 in other family italic
+text U+2039 in sans-serif
+text U+2039 in sans-serif bold
+text U+2039 in system-ui
+text U+2039 in system-ui bold
+text U+203A in manrope
+text U+203A in manrope bold
+text U+203A in monospace
+text U+203A in monospace bold
+text U+203A in open sans
+text U+203A in open sans bold
+text U+203A in open sans bold italic
+text U+203A in open sans italic
+text U+203A in other family
+text U+203A in other family bold
+text U+203A in other family bold italic
+text U+203A in other family italic
+text U+203A in sans-serif
+text U+203A in sans-serif bold
+text U+203A in system-ui
+text U+203A in system-ui bold
+text U+2044 in manrope
+text U+2044 in manrope bold
+text U+2044 in monospace
+text U+2044 in monospace bold
+text U+2044 in open sans
+text U+2044 in open sans bold
+text U+2044 in open sans bold italic
+text U+2044 in open sans italic
+text U+2044 in other family
+text U+2044 in other family bold
+text U+2044 in other family bold italic
+text U+2044 in other family italic
+text U+2044 in sans-serif
+text U+2044 in sans-serif bold
+text U+2044 in system-ui
+text U+2044 in system-ui bold
+text U+2074 in manrope
+text U+2074 in manrope bold
+text U+2074 in monospace
+text U+2074 in monospace bold
+text U+2074 in open sans
+text U+2074 in open sans bold
+text U+2074 in open sans bold italic
+text U+2074 in open sans italic
+text U+2074 in other family
+text U+2074 in other family bold
+text U+2074 in other family bold italic
+text U+2074 in other family italic
+text U+2074 in sans-serif
+text U+2074 in sans-serif bold
+text U+2074 in system-ui
+text U+2074 in system-ui bold
+text U+2082 in manrope
+text U+2082 in manrope bold
+text U+2082 in monospace
+text U+2082 in monospace bold
+text U+2082 in open sans
+text U+2082 in open sans bold
+text U+2082 in open sans bold italic
+text U+2082 in open sans italic
+text U+2082 in other family
+text U+2082 in other family bold
+text U+2082 in other family bold italic
+text U+2082 in other family italic
+text U+2082 in sans-serif
+text U+2082 in sans-serif bold
+text U+2082 in system-ui
+text U+2082 in system-ui bold
+text U+20A6 in manrope
+text U+20A6 in manrope bold
+text U+20A6 in monospace
+text U+20A6 in monospace bold
+text U+20A6 in open sans
+text U+20A6 in open sans bold
+text U+20A6 in open sans bold italic
+text U+20A6 in open sans italic
+text U+20A6 in other family
+text U+20A6 in other family bold
+text U+20A6 in other family bold italic
+text U+20A6 in other family italic
+text U+20A6 in sans-serif
+text U+20A6 in sans-serif bold
+text U+20A6 in system-ui
+text U+20A6 in system-ui bold
+text U+20A9 in manrope
+text U+20A9 in manrope bold
+text U+20A9 in monospace
+text U+20A9 in monospace bold
+text U+20A9 in open sans
+text U+20A9 in open sans bold
+text U+20A9 in open sans bold italic
+text U+20A9 in open sans italic
+text U+20A9 in other family
+text U+20A9 in other family bold
+text U+20A9 in other family bold italic
+text U+20A9 in other family italic
+text U+20A9 in sans-serif
+text U+20A9 in sans-serif bold
+text U+20A9 in system-ui
+text U+20A9 in system-ui bold
+text U+20AA in manrope
+text U+20AA in manrope bold
+text U+20AA in monospace
+text U+20AA in monospace bold
+text U+20AA in open sans
+text U+20AA in open sans bold
+text U+20AA in open sans bold italic
+text U+20AA in open sans italic
+text U+20AA in other family
+text U+20AA in other family bold
+text U+20AA in other family bold italic
+text U+20AA in other family italic
+text U+20AA in sans-serif
+text U+20AA in sans-serif bold
+text U+20AA in system-ui
+text U+20AA in system-ui bold
+text U+20AB in manrope
+text U+20AB in manrope bold
+text U+20AB in monospace
+text U+20AB in monospace bold
+text U+20AB in open sans
+text U+20AB in open sans bold
+text U+20AB in open sans bold italic
+text U+20AB in open sans italic
+text U+20AB in other family
+text U+20AB in other family bold
+text U+20AB in other family bold italic
+text U+20AB in other family italic
+text U+20AB in sans-serif
+text U+20AB in sans-serif bold
+text U+20AB in system-ui
+text U+20AB in system-ui bold
+text U+20AC in embedded and other family
+text U+20AC in embedded and other family bold
+text U+20AC in manrope
+text U+20AC in manrope bold
+text U+20AC in monospace
+text U+20AC in monospace bold
+text U+20AC in open sans
+text U+20AC in open sans bold
+text U+20AC in open sans bold italic
+text U+20AC in open sans italic
+text U+20AC in other family
+text U+20AC in other family bold
+text U+20AC in other family bold italic
+text U+20AC in other family italic
+text U+20AC in sans-serif
+text U+20AC in sans-serif bold
+text U+20AC in system-ui
+text U+20AC in system-ui bold
+text U+20B1 in manrope
+text U+20B1 in manrope bold
+text U+20B1 in monospace
+text U+20B1 in monospace bold
+text U+20B1 in open sans
+text U+20B1 in open sans bold
+text U+20B1 in open sans bold italic
+text U+20B1 in open sans italic
+text U+20B1 in other family
+text U+20B1 in other family bold
+text U+20B1 in other family bold italic
+text U+20B1 in other family italic
+text U+20B1 in sans-serif
+text U+20B1 in sans-serif bold
+text U+20B1 in system-ui
+text U+20B1 in system-ui bold
+text U+20B9 in cursive
+text U+20B9 in embedded and other family
+text U+20B9 in embedded and other family bold
+text U+20B9 in fantasy
+text U+20B9 in freemono
+text U+20B9 in freesans
+text U+20B9 in freesans bold
+text U+20B9 in freeserif
+text U+20B9 in manrope
+text U+20B9 in manrope bold
+text U+20B9 in monospace
+text U+20B9 in monospace bold
+text U+20B9 in open sans
+text U+20B9 in open sans bold
+text U+20B9 in open sans bold italic
+text U+20B9 in open sans italic
+text U+20B9 in other family
+text U+20B9 in other family bold
+text U+20B9 in other family bold italic
+text U+20B9 in other family italic
+text U+20B9 in sans-serif
+text U+20B9 in sans-serif bold
+text U+20B9 in system-ui
+text U+20B9 in system-ui bold
+text U+20BA in manrope
+text U+20BA in manrope bold
+text U+20BA in monospace
+text U+20BA in monospace bold
+text U+20BA in open sans
+text U+20BA in open sans bold
+text U+20BA in open sans bold italic
+text U+20BA in open sans italic
+text U+20BA in other family
+text U+20BA in other family bold
+text U+20BA in other family bold italic
+text U+20BA in other family italic
+text U+20BA in sans-serif
+text U+20BA in sans-serif bold
+text U+20BA in system-ui
+text U+20BA in system-ui bold
+text U+20BD in manrope
+text U+20BD in manrope bold
+text U+20BD in monospace
+text U+20BD in monospace bold
+text U+20BD in open sans
+text U+20BD in open sans bold
+text U+20BD in open sans bold italic
+text U+20BD in open sans italic
+text U+20BD in other family
+text U+20BD in other family bold
+text U+20BD in other family bold italic
+text U+20BD in other family italic
+text U+20BD in sans-serif
+text U+20BD in sans-serif bold
+text U+20BD in system-ui
+text U+20BD in system-ui bold
+text U+20BF in manrope
+text U+20BF in manrope bold
+text U+20BF in monospace
+text U+20BF in monospace bold
+text U+20BF in open sans
+text U+20BF in open sans bold
+text U+20BF in open sans bold italic
+text U+20BF in open sans italic
+text U+20BF in other family
+text U+20BF in other family bold
+text U+20BF in other family bold italic
+text U+20BF in other family italic
+text U+20BF in sans-serif
+text U+20BF in sans-serif bold
+text U+20BF in system-ui
+text U+20BF in system-ui bold
+text U+2103 in manrope
+text U+2103 in manrope bold
+text U+2103 in monospace
+text U+2103 in monospace bold
+text U+2103 in open sans
+text U+2103 in open sans bold
+text U+2103 in open sans bold italic
+text U+2103 in open sans italic
+text U+2103 in other family
+text U+2103 in other family bold
+text U+2103 in other family bold italic
+text U+2103 in other family italic
+text U+2103 in sans-serif
+text U+2103 in sans-serif bold
+text U+2103 in system-ui
+text U+2103 in system-ui bold
+text U+2116 in embedded and other family
+text U+2116 in embedded and other family bold
+text U+2116 in manrope
+text U+2116 in manrope bold
+text U+2116 in monospace
+text U+2116 in monospace bold
+text U+2116 in open sans
+text U+2116 in open sans bold
+text U+2116 in open sans bold italic
+text U+2116 in open sans italic
+text U+2116 in other family
+text U+2116 in other family bold
+text U+2116 in other family bold italic
+text U+2116 in other family italic
+text U+2116 in sans-serif
+text U+2116 in sans-serif bold
+text U+2116 in system-ui
+text U+2116 in system-ui bold
+text U+2122 in embedded and other family
+text U+2122 in embedded and other family bold
+text U+2122 in manrope
+text U+2122 in manrope bold
+text U+2122 in monospace
+text U+2122 in monospace bold
+text U+2122 in open sans
+text U+2122 in open sans bold
+text U+2122 in open sans bold italic
+text U+2122 in open sans italic
+text U+2122 in other family
+text U+2122 in other family bold
+text U+2122 in other family bold italic
+text U+2122 in other family italic
+text U+2122 in sans-serif
+text U+2122 in sans-serif bold
+text U+2122 in system-ui
+text U+2122 in system-ui bold
+text U+2139 in manrope
+text U+2139 in manrope bold
+text U+2139 in monospace
+text U+2139 in monospace bold
+text U+2139 in open sans
+text U+2139 in open sans bold
+text U+2139 in open sans bold italic
+text U+2139 in open sans italic
+text U+2139 in other family
+text U+2139 in other family bold
+text U+2139 in other family bold italic
+text U+2139 in other family italic
+text U+2139 in sans-serif
+text U+2139 in sans-serif bold
+text U+2139 in system-ui
+text U+2139 in system-ui bold
+text U+2153 in manrope
+text U+2153 in manrope bold
+text U+2153 in monospace
+text U+2153 in monospace bold
+text U+2153 in open sans
+text U+2153 in open sans bold
+text U+2153 in open sans bold italic
+text U+2153 in open sans italic
+text U+2153 in other family
+text U+2153 in other family bold
+text U+2153 in other family bold italic
+text U+2153 in other family italic
+text U+2153 in sans-serif
+text U+2153 in sans-serif bold
+text U+2153 in system-ui
+text U+2153 in system-ui bold
+text U+2163 in manrope
+text U+2163 in manrope bold
+text U+2163 in monospace
+text U+2163 in monospace bold
+text U+2163 in open sans
+text U+2163 in open sans bold
+text U+2163 in open sans bold italic
+text U+2163 in open sans italic
+text U+2163 in other family
+text U+2163 in other family bold
+text U+2163 in other family bold italic
+text U+2163 in other family italic
+text U+2163 in sans-serif
+text U+2163 in sans-serif bold
+text U+2163 in serif
+text U+2163 in serif bold
+text U+2163 in system-ui
+text U+2163 in system-ui bold
+text U+2190 in embedded and other family
+text U+2190 in embedded and other family bold
+text U+2190 in manrope
+text U+2190 in manrope bold
+text U+2190 in monospace
+text U+2190 in monospace bold
+text U+2190 in open sans
+text U+2190 in open sans bold
+text U+2190 in open sans bold italic
+text U+2190 in open sans italic
+text U+2190 in other family
+text U+2190 in other family bold
+text U+2190 in other family bold italic
+text U+2190 in other family italic
+text U+2190 in sans-serif
+text U+2190 in sans-serif bold
+text U+2190 in system-ui
+text U+2190 in system-ui bold
+text U+2191 in manrope
+text U+2191 in manrope bold
+text U+2191 in monospace
+text U+2191 in monospace bold
+text U+2191 in open sans
+text U+2191 in open sans bold
+text U+2191 in open sans bold italic
+text U+2191 in open sans italic
+text U+2191 in other family
+text U+2191 in other family bold
+text U+2191 in other family bold italic
+text U+2191 in other family italic
+text U+2191 in sans-serif
+text U+2191 in sans-serif bold
+text U+2191 in system-ui
+text U+2191 in system-ui bold
+text U+2192 in cursive
+text U+2192 in embedded and other family
+text U+2192 in embedded and other family bold
+text U+2192 in fantasy
+text U+2192 in freemono
+text U+2192 in freeserif
+text U+2192 in manrope
+text U+2192 in manrope bold
+text U+2192 in monospace
+text U+2192 in monospace bold
+text U+2192 in open sans
+text U+2192 in open sans bold
+text U+2192 in open sans bold italic
+text U+2192 in open sans italic
+text U+2192 in other family
+text U+2192 in other family bold
+text U+2192 in other family bold italic
+text U+2192 in other family italic
+text U+2192 in sans-serif
+text U+2192 in sans-serif bold
+text U+2192 in system-ui
+text U+2192 in system-ui bold
+text U+2193 in manrope
+text U+2193 in manrope bold
+text U+2193 in monospace
+text U+2193 in monospace bold
+text U+2193 in open sans
+text U+2193 in open sans bold
+text U+2193 in open sans bold italic
+text U+2193 in open sans italic
+text U+2193 in other family
+text U+2193 in other family bold
+text U+2193 in other family bold italic
+text U+2193 in other family italic
+text U+2193 in sans-serif
+text U+2193 in sans-serif bold
+text U+2193 in system-ui
+text U+2193 in system-ui bold
+text U+2194 in manrope
+text U+2194 in manrope bold
+text U+2194 in monospace
+text U+2194 in monospace bold
+text U+2194 in open sans
+text U+2194 in open sans bold
+text U+2194 in open sans bold italic
+text U+2194 in open sans italic
+text U+2194 in other family
+text U+2194 in other family bold
+text U+2194 in other family bold italic
+text U+2194 in other family italic
+text U+2194 in sans-serif
+text U+2194 in sans-serif bold
+text U+2194 in system-ui
+text U+2194 in system-ui bold
+text U+21C4 in manrope
+text U+21C4 in manrope bold
+text U+21C4 in monospace
+text U+21C4 in monospace bold
+text U+21C4 in open sans
+text U+21C4 in open sans bold
+text U+21C4 in open sans bold italic
+text U+21C4 in open sans italic
+text U+21C4 in other family
+text U+21C4 in other family bold
+text U+21C4 in other family bold italic
+text U+21C4 in other family italic
+text U+21C4 in sans-serif
+text U+21C4 in sans-serif bold
+text U+21C4 in system-ui
+text U+21C4 in system-ui bold
+text U+21D2 in manrope
+text U+21D2 in manrope bold
+text U+21D2 in monospace
+text U+21D2 in monospace bold
+text U+21D2 in open sans
+text U+21D2 in open sans bold
+text U+21D2 in open sans bold italic
+text U+21D2 in open sans italic
+text U+21D2 in other family
+text U+21D2 in other family bold
+text U+21D2 in other family bold italic
+text U+21D2 in other family italic
+text U+21D2 in sans-serif
+text U+21D2 in sans-serif bold
+text U+21D2 in system-ui
+text U+21D2 in system-ui bold
+text U+2211 in manrope
+text U+2211 in manrope bold
+text U+2211 in monospace
+text U+2211 in monospace bold
+text U+2211 in open sans
+text U+2211 in open sans bold
+text U+2211 in open sans bold italic
+text U+2211 in open sans italic
+text U+2211 in other family
+text U+2211 in other family bold
+text U+2211 in other family bold italic
+text U+2211 in other family italic
+text U+2211 in sans-serif
+text U+2211 in sans-serif bold
+text U+2211 in system-ui
+text U+2211 in system-ui bold
+text U+2212 in embedded and other family
+text U+2212 in manrope
+text U+2212 in manrope bold
+text U+2212 in monospace
+text U+2212 in monospace bold
+text U+2212 in open sans
+text U+2212 in open sans bold
+text U+2212 in open sans bold italic
+text U+2212 in open sans italic
+text U+2212 in other family
+text U+2212 in other family bold
+text U+2212 in other family bold italic
+text U+2212 in other family italic
+text U+2212 in sans-serif
+text U+2212 in sans-serif bold
+text U+2212 in system-ui
+text U+2212 in system-ui bold
+text U+2219 in manrope
+text U+2219 in manrope bold
+text U+2219 in monospace
+text U+2219 in monospace bold
+text U+2219 in open sans
+text U+2219 in open sans bold
+text U+2219 in open sans bold italic
+text U+2219 in open sans italic
+text U+2219 in other family
+text U+2219 in other family bold
+text U+2219 in other family bold italic
+text U+2219 in other family italic
+text U+2219 in sans-serif
+text U+2219 in sans-serif bold
+text U+2219 in system-ui
+text U+2219 in system-ui bold
+text U+221A in manrope
+text U+221A in manrope bold
+text U+221A in monospace
+text U+221A in monospace bold
+text U+221A in open sans
+text U+221A in open sans bold
+text U+221A in open sans bold italic
+text U+221A in open sans italic
+text U+221A in other family
+text U+221A in other family bold
+text U+221A in other family bold italic
+text U+221A in other family italic
+text U+221A in sans-serif
+text U+221A in sans-serif bold
+text U+221A in system-ui
+text U+221A in system-ui bold
+text U+221E in manrope
+text U+221E in manrope bold
+text U+221E in monospace
+text U+221E in monospace bold
+text U+221E in open sans
+text U+221E in open sans bold
+text U+221E in open sans bold italic
+text U+221E in open sans italic
+text U+221E in other family
+text U+221E in other family bold
+text U+221E in other family bold italic
+text U+221E in other family italic
+text U+221E in sans-serif
+text U+221E in sans-serif bold
+text U+221E in system-ui
+text U+221E in system-ui bold
+text U+2248 in manrope
+text U+2248 in manrope bold
+text U+2248 in monospace
+text U+2248 in monospace bold
+text U+2248 in open sans
+text U+2248 in open sans bold
+text U+2248 in open sans bold italic
+text U+2248 in open sans italic
+text U+2248 in other family
+text U+2248 in other family bold
+text U+2248 in other family bold italic
+text U+2248 in other family italic
+text U+2248 in sans-serif
+text U+2248 in sans-serif bold
+text U+2248 in system-ui
+text U+2248 in system-ui bold
+text U+2260 in manrope
+text U+2260 in manrope bold
+text U+2260 in monospace
+text U+2260 in monospace bold
+text U+2260 in open sans
+text U+2260 in open sans bold
+text U+2260 in open sans bold italic
+text U+2260 in open sans italic
+text U+2260 in other family
+text U+2260 in other family bold
+text U+2260 in other family bold italic
+text U+2260 in other family italic
+text U+2260 in sans-serif
+text U+2260 in sans-serif bold
+text U+2260 in system-ui
+text U+2260 in system-ui bold
+text U+2264 in manrope
+text U+2264 in manrope bold
+text U+2264 in monospace
+text U+2264 in monospace bold
+text U+2264 in open sans
+text U+2264 in open sans bold
+text U+2264 in open sans bold italic
+text U+2264 in open sans italic
+text U+2264 in other family
+text U+2264 in other family bold
+text U+2264 in other family bold italic
+text U+2264 in other family italic
+text U+2264 in sans-serif
+text U+2264 in sans-serif bold
+text U+2264 in system-ui
+text U+2264 in system-ui bold
+text U+2265 in manrope
+text U+2265 in manrope bold
+text U+2265 in monospace
+text U+2265 in monospace bold
+text U+2265 in open sans
+text U+2265 in open sans bold
+text U+2265 in open sans bold italic
+text U+2265 in open sans italic
+text U+2265 in other family
+text U+2265 in other family bold
+text U+2265 in other family bold italic
+text U+2265 in other family italic
+text U+2265 in sans-serif
+text U+2265 in sans-serif bold
+text U+2265 in system-ui
+text U+2265 in system-ui bold
+text U+22C5 in manrope
+text U+22C5 in manrope bold
+text U+22C5 in monospace
+text U+22C5 in monospace bold
+text U+22C5 in open sans
+text U+22C5 in open sans bold
+text U+22C5 in open sans bold italic
+text U+22C5 in open sans italic
+text U+22C5 in other family
+text U+22C5 in other family bold
+text U+22C5 in other family bold italic
+text U+22C5 in other family italic
+text U+22C5 in sans-serif
+text U+22C5 in sans-serif bold
+text U+22C5 in system-ui
+text U+22C5 in system-ui bold
+text U+231B in manrope
+text U+231B in manrope bold
+text U+231B in monospace
+text U+231B in monospace bold
+text U+231B in open sans
+text U+231B in open sans bold
+text U+231B in open sans bold italic
+text U+231B in open sans italic
+text U+231B in other family
+text U+231B in other family bold
+text U+231B in other family bold italic
+text U+231B in other family italic
+text U+231B in sans-serif
+text U+231B in sans-serif bold
+text U+231B in system-ui
+text U+231B in system-ui bold
+text U+23F1 in manrope
+text U+23F1 in manrope bold
+text U+23F1 in monospace
+text U+23F1 in monospace bold
+text U+23F1 in open sans
+text U+23F1 in open sans bold
+text U+23F1 in open sans bold italic
+text U+23F1 in open sans italic
+text U+23F1 in other family
+text U+23F1 in other family bold
+text U+23F1 in other family bold italic
+text U+23F1 in other family italic
+text U+23F1 in sans-serif
+text U+23F1 in sans-serif bold
+text U+23F1 in system-ui
+text U+23F1 in system-ui bold
+text U+2460 in manrope
+text U+2460 in manrope bold
+text U+2460 in monospace
+text U+2460 in monospace bold
+text U+2460 in open sans
+text U+2460 in open sans bold
+text U+2460 in open sans bold italic
+text U+2460 in open sans italic
+text U+2460 in other family
+text U+2460 in other family bold
+text U+2460 in other family bold italic
+text U+2460 in other family italic
+text U+2460 in sans-serif
+text U+2460 in sans-serif bold
+text U+2460 in system-ui
+text U+2460 in system-ui bold
+text U+2461 in manrope
+text U+2461 in manrope bold
+text U+2461 in monospace
+text U+2461 in monospace bold
+text U+2461 in open sans
+text U+2461 in open sans bold
+text U+2461 in open sans bold italic
+text U+2461 in open sans italic
+text U+2461 in other family
+text U+2461 in other family bold
+text U+2461 in other family bold italic
+text U+2461 in other family italic
+text U+2461 in sans-serif
+text U+2461 in sans-serif bold
+text U+2461 in system-ui
+text U+2461 in system-ui bold
+text U+2469 in manrope
+text U+2469 in manrope bold
+text U+2469 in monospace
+text U+2469 in monospace bold
+text U+2469 in open sans
+text U+2469 in open sans bold
+text U+2469 in open sans bold italic
+text U+2469 in open sans italic
+text U+2469 in other family
+text U+2469 in other family bold
+text U+2469 in other family bold italic
+text U+2469 in other family italic
+text U+2469 in sans-serif
+text U+2469 in sans-serif bold
+text U+2469 in system-ui
+text U+2469 in system-ui bold
+text U+24D8 in manrope
+text U+24D8 in manrope bold
+text U+24D8 in monospace
+text U+24D8 in monospace bold
+text U+24D8 in open sans
+text U+24D8 in open sans bold
+text U+24D8 in open sans bold italic
+text U+24D8 in open sans italic
+text U+24D8 in other family
+text U+24D8 in other family bold
+text U+24D8 in other family bold italic
+text U+24D8 in other family italic
+text U+24D8 in sans-serif
+text U+24D8 in sans-serif bold
+text U+24D8 in system-ui
+text U+24D8 in system-ui bold
+text U+2500 in manrope
+text U+2500 in manrope bold
+text U+2500 in monospace
+text U+2500 in monospace bold
+text U+2500 in open sans
+text U+2500 in open sans bold
+text U+2500 in open sans bold italic
+text U+2500 in open sans italic
+text U+2500 in other family
+text U+2500 in other family bold
+text U+2500 in other family bold italic
+text U+2500 in other family italic
+text U+2500 in sans-serif
+text U+2500 in sans-serif bold
+text U+2500 in system-ui
+text U+2500 in system-ui bold
+text U+2502 in manrope
+text U+2502 in manrope bold
+text U+2502 in monospace
+text U+2502 in monospace bold
+text U+2502 in open sans
+text U+2502 in open sans bold
+text U+2502 in open sans bold italic
+text U+2502 in open sans italic
+text U+2502 in other family
+text U+2502 in other family bold
+text U+2502 in other family bold italic
+text U+2502 in other family italic
+text U+2502 in sans-serif
+text U+2502 in sans-serif bold
+text U+2502 in system-ui
+text U+2502 in system-ui bold
+text U+250C in manrope
+text U+250C in manrope bold
+text U+250C in monospace
+text U+250C in monospace bold
+text U+250C in open sans
+text U+250C in open sans bold
+text U+250C in open sans bold italic
+text U+250C in open sans italic
+text U+250C in other family
+text U+250C in other family bold
+text U+250C in other family bold italic
+text U+250C in other family italic
+text U+250C in sans-serif
+text U+250C in sans-serif bold
+text U+250C in system-ui
+text U+250C in system-ui bold
+text U+2510 in manrope
+text U+2510 in manrope bold
+text U+2510 in monospace
+text U+2510 in monospace bold
+text U+2510 in open sans
+text U+2510 in open sans bold
+text U+2510 in open sans bold italic
+text U+2510 in open sans italic
+text U+2510 in other family
+text U+2510 in other family bold
+text U+2510 in other family bold italic
+text U+2510 in other family italic
+text U+2510 in sans-serif
+text U+2510 in sans-serif bold
+text U+2510 in system-ui
+text U+2510 in system-ui bold
+text U+2514 in manrope
+text U+2514 in manrope bold
+text U+2514 in monospace
+text U+2514 in monospace bold
+text U+2514 in open sans
+text U+2514 in open sans bold
+text U+2514 in open sans bold italic
+text U+2514 in open sans italic
+text U+2514 in other family
+text U+2514 in other family bold
+text U+2514 in other family bold italic
+text U+2514 in other family italic
+text U+2514 in sans-serif
+text U+2514 in sans-serif bold
+text U+2514 in system-ui
+text U+2514 in system-ui bold
+text U+2518 in manrope
+text U+2518 in manrope bold
+text U+2518 in monospace
+text U+2518 in monospace bold
+text U+2518 in open sans
+text U+2518 in open sans bold
+text U+2518 in open sans bold italic
+text U+2518 in open sans italic
+text U+2518 in other family
+text U+2518 in other family bold
+text U+2518 in other family bold italic
+text U+2518 in other family italic
+text U+2518 in sans-serif
+text U+2518 in sans-serif bold
+text U+2518 in system-ui
+text U+2518 in system-ui bold
+text U+2550 in manrope
+text U+2550 in manrope bold
+text U+2550 in monospace
+text U+2550 in monospace bold
+text U+2550 in open sans
+text U+2550 in open sans bold
+text U+2550 in open sans bold italic
+text U+2550 in open sans italic
+text U+2550 in other family
+text U+2550 in other family bold
+text U+2550 in other family bold italic
+text U+2550 in other family italic
+text U+2550 in sans-serif
+text U+2550 in sans-serif bold
+text U+2550 in system-ui
+text U+2550 in system-ui bold
+text U+2588 in manrope
+text U+2588 in manrope bold
+text U+2588 in monospace
+text U+2588 in monospace bold
+text U+2588 in open sans
+text U+2588 in open sans bold
+text U+2588 in open sans bold italic
+text U+2588 in open sans italic
+text U+2588 in other family
+text U+2588 in other family bold
+text U+2588 in other family bold italic
+text U+2588 in other family italic
+text U+2588 in sans-serif
+text U+2588 in sans-serif bold
+text U+2588 in system-ui
+text U+2588 in system-ui bold
+text U+2591 in manrope
+text U+2591 in manrope bold
+text U+2591 in monospace
+text U+2591 in monospace bold
+text U+2591 in open sans
+text U+2591 in open sans bold
+text U+2591 in open sans bold italic
+text U+2591 in open sans italic
+text U+2591 in other family
+text U+2591 in other family bold
+text U+2591 in other family bold italic
+text U+2591 in other family italic
+text U+2591 in sans-serif
+text U+2591 in sans-serif bold
+text U+2591 in system-ui
+text U+2591 in system-ui bold
+text U+25A0 in manrope
+text U+25A0 in manrope bold
+text U+25A0 in monospace
+text U+25A0 in monospace bold
+text U+25A0 in open sans
+text U+25A0 in open sans bold
+text U+25A0 in open sans bold italic
+text U+25A0 in open sans italic
+text U+25A0 in other family
+text U+25A0 in other family bold
+text U+25A0 in other family bold italic
+text U+25A0 in other family italic
+text U+25A0 in sans-serif
+text U+25A0 in sans-serif bold
+text U+25A0 in system-ui
+text U+25A0 in system-ui bold
+text U+25A1 in manrope
+text U+25A1 in manrope bold
+text U+25A1 in monospace
+text U+25A1 in monospace bold
+text U+25A1 in open sans
+text U+25A1 in open sans bold
+text U+25A1 in open sans bold italic
+text U+25A1 in open sans italic
+text U+25A1 in other family
+text U+25A1 in other family bold
+text U+25A1 in other family bold italic
+text U+25A1 in other family italic
+text U+25A1 in sans-serif
+text U+25A1 in sans-serif bold
+text U+25A1 in system-ui
+text U+25A1 in system-ui bold
+text U+25AA in manrope
+text U+25AA in manrope bold
+text U+25AA in monospace
+text U+25AA in monospace bold
+text U+25AA in open sans
+text U+25AA in open sans bold
+text U+25AA in open sans bold italic
+text U+25AA in open sans italic
+text U+25AA in other family
+text U+25AA in other family bold
+text U+25AA in other family bold italic
+text U+25AA in other family italic
+text U+25AA in sans-serif
+text U+25AA in sans-serif bold
+text U+25AA in system-ui
+text U+25AA in system-ui bold
+text U+25AB in manrope
+text U+25AB in manrope bold
+text U+25AB in monospace
+text U+25AB in monospace bold
+text U+25AB in open sans
+text U+25AB in open sans bold
+text U+25AB in open sans bold italic
+text U+25AB in open sans italic
+text U+25AB in other family
+text U+25AB in other family bold
+text U+25AB in other family bold italic
+text U+25AB in other family italic
+text U+25AB in sans-serif
+text U+25AB in sans-serif bold
+text U+25AB in system-ui
+text U+25AB in system-ui bold
+text U+25B2 in manrope
+text U+25B2 in manrope bold
+text U+25B2 in monospace
+text U+25B2 in monospace bold
+text U+25B2 in open sans
+text U+25B2 in open sans bold
+text U+25B2 in open sans bold italic
+text U+25B2 in open sans italic
+text U+25B2 in other family
+text U+25B2 in other family bold
+text U+25B2 in other family bold italic
+text U+25B2 in other family italic
+text U+25B2 in sans-serif
+text U+25B2 in sans-serif bold
+text U+25B2 in system-ui
+text U+25B2 in system-ui bold
+text U+25B3 in manrope
+text U+25B3 in manrope bold
+text U+25B3 in monospace
+text U+25B3 in monospace bold
+text U+25B3 in open sans
+text U+25B3 in open sans bold
+text U+25B3 in open sans bold italic
+text U+25B3 in open sans italic
+text U+25B3 in other family
+text U+25B3 in other family bold
+text U+25B3 in other family bold italic
+text U+25B3 in other family italic
+text U+25B3 in sans-serif
+text U+25B3 in sans-serif bold
+text U+25B3 in system-ui
+text U+25B3 in system-ui bold
+text U+25B6 in manrope
+text U+25B6 in manrope bold
+text U+25B6 in monospace
+text U+25B6 in monospace bold
+text U+25B6 in open sans
+text U+25B6 in open sans bold
+text U+25B6 in open sans bold italic
+text U+25B6 in open sans italic
+text U+25B6 in other family
+text U+25B6 in other family bold
+text U+25B6 in other family bold italic
+text U+25B6 in other family italic
+text U+25B6 in sans-serif
+text U+25B6 in sans-serif bold
+text U+25B6 in system-ui
+text U+25B6 in system-ui bold
+text U+25BA in manrope
+text U+25BA in manrope bold
+text U+25BA in monospace
+text U+25BA in monospace bold
+text U+25BA in open sans
+text U+25BA in open sans bold
+text U+25BA in open sans bold italic
+text U+25BA in open sans italic
+text U+25BA in other family
+text U+25BA in other family bold
+text U+25BA in other family bold italic
+text U+25BA in other family italic
+text U+25BA in sans-serif
+text U+25BA in sans-serif bold
+text U+25BA in system-ui
+text U+25BA in system-ui bold
+text U+25BC in manrope
+text U+25BC in manrope bold
+text U+25BC in monospace
+text U+25BC in monospace bold
+text U+25BC in open sans
+text U+25BC in open sans bold
+text U+25BC in open sans bold italic
+text U+25BC in open sans italic
+text U+25BC in other family
+text U+25BC in other family bold
+text U+25BC in other family bold italic
+text U+25BC in other family italic
+text U+25BC in sans-serif
+text U+25BC in sans-serif bold
+text U+25BC in system-ui
+text U+25BC in system-ui bold
+text U+25C0 in manrope
+text U+25C0 in manrope bold
+text U+25C0 in monospace
+text U+25C0 in monospace bold
+text U+25C0 in open sans
+text U+25C0 in open sans bold
+text U+25C0 in open sans bold italic
+text U+25C0 in open sans italic
+text U+25C0 in other family
+text U+25C0 in other family bold
+text U+25C0 in other family bold italic
+text U+25C0 in other family italic
+text U+25C0 in sans-serif
+text U+25C0 in sans-serif bold
+text U+25C0 in system-ui
+text U+25C0 in system-ui bold
+text U+25C6 in manrope
+text U+25C6 in manrope bold
+text U+25C6 in monospace
+text U+25C6 in monospace bold
+text U+25C6 in open sans
+text U+25C6 in open sans bold
+text U+25C6 in open sans bold italic
+text U+25C6 in open sans italic
+text U+25C6 in other family
+text U+25C6 in other family bold
+text U+25C6 in other family bold italic
+text U+25C6 in other family italic
+text U+25C6 in sans-serif
+text U+25C6 in sans-serif bold
+text U+25C6 in system-ui
+text U+25C6 in system-ui bold
+text U+25C9 in manrope
+text U+25C9 in manrope bold
+text U+25C9 in monospace
+text U+25C9 in monospace bold
+text U+25C9 in open sans
+text U+25C9 in open sans bold
+text U+25C9 in open sans bold italic
+text U+25C9 in open sans italic
+text U+25C9 in other family
+text U+25C9 in other family bold
+text U+25C9 in other family bold italic
+text U+25C9 in other family italic
+text U+25C9 in sans-serif
+text U+25C9 in sans-serif bold
+text U+25C9 in system-ui
+text U+25C9 in system-ui bold
+text U+25CB in manrope
+text U+25CB in manrope bold
+text U+25CB in monospace
+text U+25CB in monospace bold
+text U+25CB in open sans
+text U+25CB in open sans bold
+text U+25CB in open sans bold italic
+text U+25CB in open sans italic
+text U+25CB in other family
+text U+25CB in other family bold
+text U+25CB in other family bold italic
+text U+25CB in other family italic
+text U+25CB in sans-serif
+text U+25CB in sans-serif bold
+text U+25CB in system-ui
+text U+25CB in system-ui bold
+text U+25CF in manrope
+text U+25CF in manrope bold
+text U+25CF in monospace
+text U+25CF in monospace bold
+text U+25CF in open sans
+text U+25CF in open sans bold
+text U+25CF in open sans bold italic
+text U+25CF in open sans italic
+text U+25CF in other family
+text U+25CF in other family bold
+text U+25CF in other family bold italic
+text U+25CF in other family italic
+text U+25CF in sans-serif
+text U+25CF in sans-serif bold
+text U+25CF in system-ui
+text U+25CF in system-ui bold
+text U+25E6 in manrope
+text U+25E6 in manrope bold
+text U+25E6 in monospace
+text U+25E6 in monospace bold
+text U+25E6 in open sans
+text U+25E6 in open sans bold
+text U+25E6 in open sans bold italic
+text U+25E6 in open sans italic
+text U+25E6 in other family
+text U+25E6 in other family bold
+text U+25E6 in other family bold italic
+text U+25E6 in other family italic
+text U+25E6 in sans-serif
+text U+25E6 in sans-serif bold
+text U+25E6 in system-ui
+text U+25E6 in system-ui bold
+text U+2600 in open sans
+text U+2605 in manrope
+text U+2605 in manrope bold
+text U+2605 in monospace
+text U+2605 in monospace bold
+text U+2605 in open sans
+text U+2605 in open sans bold
+text U+2605 in open sans bold italic
+text U+2605 in open sans italic
+text U+2605 in other family
+text U+2605 in other family bold
+text U+2605 in other family bold italic
+text U+2605 in other family italic
+text U+2605 in sans-serif
+text U+2605 in sans-serif bold
+text U+2605 in system-ui
+text U+2605 in system-ui bold
+text U+2606 in manrope
+text U+2606 in manrope bold
+text U+2606 in monospace
+text U+2606 in monospace bold
+text U+2606 in open sans
+text U+2606 in open sans bold
+text U+2606 in open sans bold italic
+text U+2606 in open sans italic
+text U+2606 in other family
+text U+2606 in other family bold
+text U+2606 in other family bold italic
+text U+2606 in other family italic
+text U+2606 in sans-serif
+text U+2606 in sans-serif bold
+text U+2606 in system-ui
+text U+2606 in system-ui bold
+text U+260E in manrope
+text U+260E in manrope bold
+text U+260E in monospace
+text U+260E in monospace bold
+text U+260E in open sans
+text U+260E in open sans bold
+text U+260E in open sans bold italic
+text U+260E in open sans italic
+text U+260E in other family
+text U+260E in other family bold
+text U+260E in other family bold italic
+text U+260E in other family italic
+text U+260E in sans-serif
+text U+260E in sans-serif bold
+text U+260E in system-ui
+text U+260E in system-ui bold
+text U+2610 in manrope
+text U+2610 in manrope bold
+text U+2610 in monospace
+text U+2610 in monospace bold
+text U+2610 in open sans
+text U+2610 in open sans bold
+text U+2610 in open sans bold italic
+text U+2610 in open sans italic
+text U+2610 in other family
+text U+2610 in other family bold
+text U+2610 in other family bold italic
+text U+2610 in other family italic
+text U+2610 in sans-serif
+text U+2610 in sans-serif bold
+text U+2610 in system-ui
+text U+2610 in system-ui bold
+text U+2611 in manrope
+text U+2611 in manrope bold
+text U+2611 in monospace
+text U+2611 in monospace bold
+text U+2611 in open sans
+text U+2611 in open sans bold
+text U+2611 in open sans bold italic
+text U+2611 in open sans italic
+text U+2611 in other family
+text U+2611 in other family bold
+text U+2611 in other family bold italic
+text U+2611 in other family italic
+text U+2611 in sans-serif
+text U+2611 in sans-serif bold
+text U+2611 in system-ui
+text U+2611 in system-ui bold
+text U+2666 in manrope
+text U+2666 in manrope bold
+text U+2666 in monospace
+text U+2666 in monospace bold
+text U+2666 in open sans
+text U+2666 in open sans bold
+text U+2666 in open sans bold italic
+text U+2666 in open sans italic
+text U+2666 in other family
+text U+2666 in other family bold
+text U+2666 in other family bold italic
+text U+2666 in other family italic
+text U+2666 in sans-serif
+text U+2666 in sans-serif bold
+text U+2666 in system-ui
+text U+2666 in system-ui bold
+text U+26A0 in manrope
+text U+26A0 in manrope bold
+text U+26A0 in monospace
+text U+26A0 in monospace bold
+text U+26A0 in open sans
+text U+26A0 in open sans bold
+text U+26A0 in open sans bold italic
+text U+26A0 in open sans italic
+text U+26A0 in other family
+text U+26A0 in other family bold
+text U+26A0 in other family bold italic
+text U+26A0 in other family italic
+text U+26A0 in sans-serif
+text U+26A0 in sans-serif bold
+text U+26A0 in system-ui
+text U+26A0 in system-ui bold
+text U+2702 in manrope
+text U+2702 in manrope bold
+text U+2702 in monospace
+text U+2702 in monospace bold
+text U+2702 in open sans
+text U+2702 in open sans bold
+text U+2702 in open sans bold italic
+text U+2702 in open sans italic
+text U+2702 in other family
+text U+2702 in other family bold
+text U+2702 in other family bold italic
+text U+2702 in other family italic
+text U+2702 in sans-serif
+text U+2702 in sans-serif bold
+text U+2702 in system-ui
+text U+2702 in system-ui bold
+text U+2705 in manrope
+text U+2705 in manrope bold
+text U+2705 in monospace
+text U+2705 in monospace bold
+text U+2705 in no family
+text U+2705 in no family bold
+text U+2705 in open sans
+text U+2705 in open sans bold
+text U+2705 in open sans bold italic
+text U+2705 in open sans italic
+text U+2705 in other family
+text U+2705 in other family bold
+text U+2705 in other family bold italic
+text U+2705 in other family italic
+text U+2705 in sans-serif
+text U+2705 in sans-serif bold
+text U+2705 in system-ui
+text U+2705 in system-ui bold
+text U+2708 in manrope
+text U+2708 in manrope bold
+text U+2708 in monospace
+text U+2708 in monospace bold
+text U+2708 in open sans
+text U+2708 in open sans bold
+text U+2708 in open sans bold italic
+text U+2708 in open sans italic
+text U+2708 in other family
+text U+2708 in other family bold
+text U+2708 in other family bold italic
+text U+2708 in other family italic
+text U+2708 in sans-serif
+text U+2708 in sans-serif bold
+text U+2708 in system-ui
+text U+2708 in system-ui bold
+text U+2709 in manrope
+text U+2709 in manrope bold
+text U+2709 in monospace
+text U+2709 in monospace bold
+text U+2709 in open sans
+text U+2709 in open sans bold
+text U+2709 in open sans bold italic
+text U+2709 in open sans italic
+text U+2709 in other family
+text U+2709 in other family bold
+text U+2709 in other family bold italic
+text U+2709 in other family italic
+text U+2709 in sans-serif
+text U+2709 in sans-serif bold
+text U+2709 in system-ui
+text U+2709 in system-ui bold
+text U+2713 in embedded and other family
+text U+2713 in embedded and other family bold
+text U+2713 in manrope
+text U+2713 in manrope bold
+text U+2713 in monospace
+text U+2713 in monospace bold
+text U+2713 in open sans
+text U+2713 in open sans bold
+text U+2713 in open sans bold italic
+text U+2713 in open sans italic
+text U+2713 in other family
+text U+2713 in other family bold
+text U+2713 in other family bold italic
+text U+2713 in other family italic
+text U+2713 in sans-serif
+text U+2713 in sans-serif bold
+text U+2713 in system-ui
+text U+2713 in system-ui bold
+text U+2714 in manrope
+text U+2714 in manrope bold
+text U+2714 in monospace
+text U+2714 in monospace bold
+text U+2714 in open sans
+text U+2714 in open sans bold
+text U+2714 in open sans bold italic
+text U+2714 in open sans italic
+text U+2714 in other family
+text U+2714 in other family bold
+text U+2714 in other family bold italic
+text U+2714 in other family italic
+text U+2714 in sans-serif
+text U+2714 in sans-serif bold
+text U+2714 in system-ui
+text U+2714 in system-ui bold
+text U+2717 in embedded and other family
+text U+2717 in embedded and other family bold
+text U+2717 in manrope
+text U+2717 in manrope bold
+text U+2717 in monospace
+text U+2717 in monospace bold
+text U+2717 in open sans
+text U+2717 in open sans bold
+text U+2717 in open sans bold italic
+text U+2717 in open sans italic
+text U+2717 in other family
+text U+2717 in other family bold
+text U+2717 in other family bold italic
+text U+2717 in other family italic
+text U+2717 in sans-serif
+text U+2717 in sans-serif bold
+text U+2717 in system-ui
+text U+2717 in system-ui bold
+text U+2718 in manrope
+text U+2718 in manrope bold
+text U+2718 in monospace
+text U+2718 in monospace bold
+text U+2718 in open sans
+text U+2718 in open sans bold
+text U+2718 in open sans bold italic
+text U+2718 in open sans italic
+text U+2718 in other family
+text U+2718 in other family bold
+text U+2718 in other family bold italic
+text U+2718 in other family italic
+text U+2718 in sans-serif
+text U+2718 in sans-serif bold
+text U+2718 in system-ui
+text U+2718 in system-ui bold
+text U+2764 in manrope
+text U+2764 in manrope bold
+text U+2764 in monospace
+text U+2764 in monospace bold
+text U+2764 in no family
+text U+2764 in no family bold
+text U+2764 in open sans
+text U+2764 in open sans bold
+text U+2764 in open sans bold italic
+text U+2764 in open sans italic
+text U+2764 in other family
+text U+2764 in other family bold
+text U+2764 in other family bold italic
+text U+2764 in other family italic
+text U+2764 in sans-serif
+text U+2764 in sans-serif bold
+text U+2764 in system-ui
+text U+2764 in system-ui bold
+text U+2794 in manrope
+text U+2794 in manrope bold
+text U+2794 in monospace
+text U+2794 in monospace bold
+text U+2794 in open sans
+text U+2794 in open sans bold
+text U+2794 in open sans bold italic
+text U+2794 in open sans italic
+text U+2794 in other family
+text U+2794 in other family bold
+text U+2794 in other family bold italic
+text U+2794 in other family italic
+text U+2794 in sans-serif
+text U+2794 in sans-serif bold
+text U+2794 in system-ui
+text U+2794 in system-ui bold
+text U+279C in manrope
+text U+279C in manrope bold
+text U+279C in monospace
+text U+279C in monospace bold
+text U+279C in open sans
+text U+279C in open sans bold
+text U+279C in open sans bold italic
+text U+279C in open sans italic
+text U+279C in other family
+text U+279C in other family bold
+text U+279C in other family bold italic
+text U+279C in other family italic
+text U+279C in sans-serif
+text U+279C in sans-serif bold
+text U+279C in system-ui
+text U+279C in system-ui bold
+text U+27A4 in manrope
+text U+27A4 in manrope bold
+text U+27A4 in monospace
+text U+27A4 in monospace bold
+text U+27A4 in open sans
+text U+27A4 in open sans bold
+text U+27A4 in open sans bold italic
+text U+27A4 in open sans italic
+text U+27A4 in other family
+text U+27A4 in other family bold
+text U+27A4 in other family bold italic
+text U+27A4 in other family italic
+text U+27A4 in sans-serif
+text U+27A4 in sans-serif bold
+text U+27A4 in system-ui
+text U+27A4 in system-ui bold
+text U+27F6 in manrope
+text U+27F6 in manrope bold
+text U+27F6 in monospace
+text U+27F6 in monospace bold
+text U+27F6 in open sans
+text U+27F6 in open sans bold
+text U+27F6 in open sans bold italic
+text U+27F6 in open sans italic
+text U+27F6 in other family
+text U+27F6 in other family bold
+text U+27F6 in other family bold italic
+text U+27F6 in other family italic
+text U+27F6 in sans-serif
+text U+27F6 in sans-serif bold
+text U+27F6 in system-ui
+text U+27F6 in system-ui bold
+text U+2B50 in open sans
+text arabic in embedded and other family
+text arabic in freesans
+text arabic in freesans bold
+text arabic in manrope
+text arabic in manrope bold
+text arabic in monospace
+text arabic in monospace bold
+text arabic in no family
+text arabic in no family bold
+text arabic in open sans
+text arabic in open sans bold
+text arabic in open sans bold italic
+text arabic in open sans italic
+text arabic in other family
+text arabic in other family bold
+text arabic in other family bold italic
+text arabic in other family italic
+text arabic in sans-serif
+text arabic in sans-serif bold
+text arabic in serif
+text arabic in serif bold
+text arabic in system-ui
+text arabic in system-ui bold
+text armenian in open sans
+text armenian in open sans bold
+text armenian in open sans italic
+text bengali in manrope
+text bengali in manrope bold
+text bengali in monospace
+text bengali in monospace bold
+text bengali in no family
+text bengali in no family bold
+text bengali in open sans
+text bengali in open sans bold
+text bengali in open sans bold italic
+text bengali in open sans italic
+text bengali in other family
+text bengali in other family bold
+text bengali in other family bold italic
+text bengali in other family italic
+text bengali in sans-serif
+text bengali in sans-serif bold
+text bengali in serif
+text bengali in serif bold
+text bengali in system-ui
+text bengali in system-ui bold
+text combining marks in manrope
+text combining marks in manrope bold
+text combining marks in monospace
+text combining marks in monospace bold
+text combining marks in no family
+text combining marks in no family bold
+text combining marks in open sans
+text combining marks in open sans bold
+text combining marks in open sans bold italic
+text combining marks in open sans italic
+text combining marks in other family
+text combining marks in other family bold
+text combining marks in other family bold italic
+text combining marks in other family italic
+text combining marks in sans-serif
+text combining marks in sans-serif bold
+text combining marks in serif
+text combining marks in serif bold
+text combining marks in system-ui
+text combining marks in system-ui bold
+text cyrillic in embedded and other family
+text cyrillic in embedded and other family bold
+text cyrillic in embedded and other family heavy
+text cyrillic in freesans
+text cyrillic in freesans bold
+text cyrillic in manrope
+text cyrillic in manrope bold
+text cyrillic in monospace
+text cyrillic in monospace bold
+text cyrillic in no family
+text cyrillic in no family bold
+text cyrillic in open sans
+text cyrillic in open sans bold
+text cyrillic in open sans bold italic
+text cyrillic in open sans italic
+text cyrillic in other family
+text cyrillic in other family bold
+text cyrillic in other family bold italic
+text cyrillic in other family italic
+text cyrillic in sans-serif
+text cyrillic in sans-serif bold
+text cyrillic in serif
+text cyrillic in serif bold
+text cyrillic in system-ui
+text cyrillic in system-ui bold
+text devanagari in embedded and other family
+text devanagari in embedded and other family bold
+text devanagari in embedded and other family heavy
+text devanagari in freesans
+text devanagari in freesans bold
+text devanagari in manrope
+text devanagari in manrope bold
+text devanagari in monospace
+text devanagari in monospace bold
+text devanagari in no family
+text devanagari in no family bold
+text devanagari in open sans
+text devanagari in open sans bold
+text devanagari in open sans bold italic
+text devanagari in open sans italic
+text devanagari in other family
+text devanagari in other family bold
+text devanagari in other family bold italic
+text devanagari in other family italic
+text devanagari in sans-serif
+text devanagari in sans-serif bold
+text devanagari in serif
+text devanagari in serif bold
+text devanagari in system-ui
+text devanagari in system-ui bold
+text east asian forms in manrope
+text east asian forms in manrope bold
+text east asian forms in monospace
+text east asian forms in monospace bold
+text east asian forms in no family
+text east asian forms in no family bold
+text east asian forms in open sans
+text east asian forms in open sans bold
+text east asian forms in open sans italic
+text east asian forms in other family
+text east asian forms in other family bold
+text east asian forms in other family italic
+text east asian forms in sans-serif
+text east asian forms in sans-serif bold
+text east asian forms in serif
+text east asian forms in serif bold
+text east asian forms in system-ui
+text east asian forms in system-ui bold
+text emoji
+text emoji in manrope
+text emoji in manrope bold
+text emoji in monospace
+text emoji in monospace bold
+text emoji in no family
+text emoji in no family bold
+text emoji in open sans
+text emoji in open sans bold
+text emoji in open sans bold italic
+text emoji in open sans italic
+text emoji in other family
+text emoji in other family bold
+text emoji in other family bold italic
+text emoji in other family italic
+text emoji in sans-serif
+text emoji in sans-serif bold
+text emoji in system-ui
+text emoji in system-ui bold
+text ethiopic in open sans
+text ethiopic in open sans bold
+text ethiopic in open sans italic
+text georgian in open sans
+text georgian in open sans bold
+text georgian in open sans italic
+text greek in embedded and other family
+text greek in embedded and other family bold
+text greek in embedded and other family heavy
+text greek in freesans
+text greek in freesans bold
+text greek in open sans
+text greek in open sans bold
+text greek in open sans bold italic
+text greek in open sans italic
+text gujarati in manrope
+text gujarati in manrope bold
+text gujarati in monospace
+text gujarati in monospace bold
+text gujarati in no family
+text gujarati in no family bold
+text gujarati in open sans
+text gujarati in open sans bold
+text gujarati in open sans bold italic
+text gujarati in open sans italic
+text gujarati in other family
+text gujarati in other family bold
+text gujarati in other family bold italic
+text gujarati in other family italic
+text gujarati in sans-serif
+text gujarati in sans-serif bold
+text gujarati in serif
+text gujarati in serif bold
+text gujarati in system-ui
+text gujarati in system-ui bold
+text gurmukhi in manrope
+text gurmukhi in manrope bold
+text gurmukhi in monospace
+text gurmukhi in monospace bold
+text gurmukhi in no family
+text gurmukhi in no family bold
+text gurmukhi in open sans
+text gurmukhi in open sans bold
+text gurmukhi in open sans bold italic
+text gurmukhi in open sans italic
+text gurmukhi in other family
+text gurmukhi in other family bold
+text gurmukhi in other family bold italic
+text gurmukhi in other family italic
+text gurmukhi in sans-serif
+text gurmukhi in sans-serif bold
+text gurmukhi in serif
+text gurmukhi in serif bold
+text gurmukhi in system-ui
+text gurmukhi in system-ui bold
+text han in embedded and other family
+text han in embedded and other family bold
+text han in embedded and other family heavy
+text han in freesans
+text han in freesans bold
+text han in manrope
+text han in manrope bold
+text han in monospace
+text han in monospace bold
+text han in no family
+text han in no family bold
+text han in open sans
+text han in open sans bold
+text han in open sans bold italic
+text han in open sans italic
+text han in other family
+text han in other family bold
+text han in other family bold italic
+text han in other family italic
+text han in sans-serif
+text han in sans-serif bold
+text han in serif
+text han in serif bold
+text han in system-ui
+text han in system-ui bold
+text hangul in embedded and other family
+text hangul in embedded and other family bold
+text hangul in embedded and other family heavy
+text hangul in freesans
+text hangul in freesans bold
+text hangul in manrope
+text hangul in manrope bold
+text hangul in monospace
+text hangul in monospace bold
+text hangul in no family
+text hangul in no family bold
+text hangul in open sans
+text hangul in open sans bold
+text hangul in open sans bold italic
+text hangul in open sans italic
+text hangul in other family
+text hangul in other family bold
+text hangul in other family bold italic
+text hangul in other family italic
+text hangul in sans-serif
+text hangul in sans-serif bold
+text hangul in serif
+text hangul in serif bold
+text hangul in system-ui
+text hangul in system-ui bold
+text hebrew in embedded and other family
+text hebrew in embedded and other family bold
+text hebrew in embedded and other family heavy
+text hebrew in freesans
+text hebrew in freesans bold
+text hebrew in manrope
+text hebrew in manrope bold
+text hebrew in monospace
+text hebrew in monospace bold
+text hebrew in no family
+text hebrew in no family bold
+text hebrew in open sans
+text hebrew in open sans bold
+text hebrew in open sans bold italic
+text hebrew in open sans italic
+text hebrew in other family
+text hebrew in other family bold
+text hebrew in other family bold italic
+text hebrew in other family italic
+text hebrew in sans-serif
+text hebrew in sans-serif bold
+text hebrew in serif
+text hebrew in serif bold
+text hebrew in system-ui
+text hebrew in system-ui bold
+text in block
+text in body
+text in caption
+text in cell
+text in flex
+text in grid
+text in inline
+text in item
+text joiner
+text kana in embedded and other family
+text kana in embedded and other family bold
+text kana in embedded and other family heavy
+text kana in freesans
+text kana in freesans bold
+text kana in manrope
+text kana in manrope bold
+text kana in monospace
+text kana in monospace bold
+text kana in no family
+text kana in no family bold
+text kana in open sans
+text kana in open sans bold
+text kana in open sans bold italic
+text kana in open sans italic
+text kana in other family
+text kana in other family bold
+text kana in other family bold italic
+text kana in other family italic
+text kana in sans-serif
+text kana in sans-serif bold
+text kana in serif
+text kana in serif bold
+text kana in system-ui
+text kana in system-ui bold
+text latin
+text latin extended in embedded and other family
+text latin extended in embedded and other family bold
+text latin extended in embedded and other family heavy
+text latin extended in freesans
+text latin extended in freesans bold
+text latin extended in open sans
+text latin extended in open sans bold
+text latin extended in open sans bold italic
+text latin extended in open sans italic
+text no-break space
+text no-break space in open sans
+text other in open sans
+text other in open sans bold
+text other in open sans italic
+text rare han in open sans
+text soft hyphen
+text space
+text tamil in manrope
+text tamil in manrope bold
+text tamil in monospace
+text tamil in monospace bold
+text tamil in no family
+text tamil in no family bold
+text tamil in open sans
+text tamil in open sans bold
+text tamil in open sans bold italic
+text tamil in open sans italic
+text tamil in other family
+text tamil in other family bold
+text tamil in other family bold italic
+text tamil in other family italic
+text tamil in sans-serif
+text tamil in sans-serif bold
+text tamil in serif
+text tamil in serif bold
+text tamil in system-ui
+text tamil in system-ui bold
+text thai in manrope
+text thai in manrope bold
+text thai in monospace
+text thai in monospace bold
+text thai in no family
+text thai in no family bold
+text thai in open sans
+text thai in open sans bold
+text thai in open sans bold italic
+text thai in open sans italic
+text thai in other family
+text thai in other family bold
+text thai in other family bold italic
+text thai in other family italic
+text thai in sans-serif
+text thai in sans-serif bold
+text thai in system-ui
+text thai in system-ui bold
+weight 100 in cursive
+weight 100 in freemono
+weight 100 in freesans
+weight 100 in freeserif
+weight 100 in manrope
+weight 100 in monospace
+weight 100 in open sans
+weight 100 in other family
+weight 100 in serif
+weight 100 in system-ui
+weight 200 in cursive
+weight 200 in freemono
+weight 200 in freesans
+weight 200 in freeserif
+weight 200 in manrope
+weight 200 in monospace
+weight 200 in open sans
+weight 200 in other family
+weight 200 in serif
+weight 200 in system-ui
+weight 300 in cursive
+weight 300 in embedded and other family
+weight 300 in freemono
+weight 300 in freesans
+weight 300 in freeserif
+weight 300 in manrope
+weight 300 in monospace
+weight 300 in open sans
+weight 300 in other family
+weight 300 in serif
+weight 300 in system-ui
+weight 400 in cursive
+weight 400 in embedded and other family
+weight 400 in fantasy
+weight 400 in freemono
+weight 400 in freesans
+weight 400 in freeserif
+weight 400 in manrope
+weight 400 in monospace
+weight 400 in no family
+weight 400 in open sans
+weight 400 in other family
+weight 400 in sans-serif
+weight 400 in serif
+weight 400 in system-ui
+weight 500 in cursive
+weight 500 in embedded and other family
+weight 500 in freemono
+weight 500 in freesans
+weight 500 in freeserif
+weight 500 in manrope
+weight 500 in monospace
+weight 500 in open sans
+weight 500 in other family
+weight 500 in serif
+weight 500 in system-ui
+weight 600 in cursive
+weight 600 in embedded and other family
+weight 600 in freemono
+weight 600 in freesans
+weight 600 in freeserif
+weight 600 in manrope
+weight 600 in monospace
+weight 600 in open sans
+weight 600 in other family
+weight 600 in serif
+weight 600 in system-ui
+weight 700 in cursive
+weight 700 in embedded and other family
+weight 700 in freemono
+weight 700 in freesans
+weight 700 in freeserif
+weight 700 in manrope
+weight 700 in monospace
+weight 700 in no family
+weight 700 in open sans
+weight 700 in other family
+weight 700 in sans-serif
+weight 700 in serif
+weight 700 in system-ui
+weight 800 in cursive
+weight 800 in embedded and other family
+weight 800 in freemono
+weight 800 in freesans
+weight 800 in freeserif
+weight 800 in manrope
+weight 800 in monospace
+weight 800 in open sans
+weight 800 in other family
+weight 800 in serif
+weight 800 in system-ui
+weight 900 in cursive
+weight 900 in freemono
+weight 900 in freeserif
+weight 900 in manrope
+weight 900 in monospace
+weight 900 in open sans
+weight 900 in other family
+weight 900 in serif
+weight 900 in system-ui

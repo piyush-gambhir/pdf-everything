@@ -25,11 +25,15 @@ export async function createHttpServer(options: Options): Promise<Server> {
   const port = await freePort();
   const settings: Record<string, string | number | null | undefined> = {
     PORT: port,
+    // The documents of these tests are no templates.
+    ACCEPT_UNPROVEN_TEMPLATES: 'true',
     FONTS_DIR: process.env.FONTS_DIR ?? `${root}fonts/built`,
     API_TOKEN: options.apiToken,
     MAX_REQUEST_BYTES: options.maxRequestBytes,
     MAX_ACTIVE_RENDERS: options.maxActiveRenders,
     MAX_PDF_PAGES: options.limits?.maxPages,
+    MAX_PDF_BYTES: options.limits?.maxOutputBytes,
+    RENDER_DEADLINE_MS: options.limits?.deadlineMs,
     RENDER_TIMING_LOG: options.logRenderTimings ? 'true' : 'false',
   };
   const env = Object.fromEntries(

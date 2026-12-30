@@ -1,5 +1,7 @@
 //! Which characters need fonts that are loaded only on demand.
 
+use std::borrow::Cow;
+
 /// Chinese, Japanese and Korean characters and forms: they are not in `latin/` of the font set.
 /// Keep in step with `CJK` in fonts/build.py.
 pub fn is_cjk(character: char) -> bool {
@@ -48,4 +50,59 @@ pub fn is_emoji(character: char) -> bool {
         | 0x1F000..=0x1F0FF
         | 0x1F1E6..=0x1F1FF
         | 0x1F300..=0x1FAFF)
+}
+
+/// The key of the script a character belongs to. Signs have no script, and which font has one
+/// says nothing about the next: each is a key of its own.
+pub fn script(character: char) -> Cow<'static, str> {
+    let name = match u32::from(character) {
+        0x09 | 0x0A | 0x0C | 0x0D => "text space",
+        0x00..=0x1F | 0x7F..=0x9F => "text control",
+        0xA0 | 0x2009 | 0x202F => "text no-break space",
+        0xAD => "text soft hyphen",
+        0x20..=0xFF => "text latin",
+        0x100..=0x24F | 0x1E00..=0x1EFF => "text latin extended",
+        0x300..=0x36F => "text combining marks",
+        0x370..=0x3FF | 0x1F00..=0x1FFF => "text greek",
+        0x400..=0x52F => "text cyrillic",
+        0x530..=0x58F => "text armenian",
+        0x590..=0x5FF => "text hebrew",
+        0x600..=0x6FF => "text arabic",
+        0x900..=0x97F => "text devanagari",
+        0x980..=0x9FF => "text bengali",
+        0xA00..=0xA7F => "text gurmukhi",
+        0xA80..=0xAFF => "text gujarati",
+        0xB80..=0xBFF => "text tamil",
+        0xE00..=0xE7F => "text thai",
+        0x10A0..=0x10FF => "text georgian",
+        0x1200..=0x137F => "text ethiopic",
+        0x200B..=0x200D => "text joiner",
+        0x20E3 => "text emoji",
+        code @ (0x2010..=0x2027 | 0x2030..=0x205E | 0x2070..=0x2BFF) => {
+            return format!("text U+{code:04X}").into();
+        }
+        0x3000..=0x303F | 0xFF00..=0xFFEF => "text east asian forms",
+        0x3040..=0x30FF => "text kana",
+        0x3400..=0x4DBF | 0x4E00..=0x9FFF | 0xF900..=0xFAFF => "text han",
+        0x20000..=0x3FFFF => "text rare han",
+        0xAC00..=0xD7A3 => "text hangul",
+        0xFE0E..=0xFE0F | 0x1F1E6..=0x1F1FF | 0x1F300..=0x1FAFF => "text emoji",
+        _ => "text other",
+    };
+    name.into()
+}
+
+/// Whether every font of the font set has a character, or it needs none.
+pub fn in_every_font(character: char) -> bool {
+    matches!(u32::from(character), 0..=0xFF | 0x200B..=0x200D | 0xFE0E..=0xFE0F)
+}
+
+/// Whether a character may bring a font for others in its line, or get theirs. The common
+/// punctuation is in the fonts of documents.
+pub fn may_mix(character: char) -> bool {
+    !in_every_font(character)
+        && !matches!(
+            character,
+            '–' | '—' | '‘' | '’' | '“' | '”' | '•' | '…' | '€' | '™'
+        )
 }

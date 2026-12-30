@@ -22,24 +22,25 @@ struct Place {
 const SAME: f32 = 1.5;
 
 impl Place {
-    fn of(page: (f32, f32), paper: (f32, f32)) -> Option<Self> {
-        let paper = if (page.0 > page.1) == (paper.0 > paper.1) {
+    /// `own` is the size the document gives the page, `page` the one in the PDF, which is rounded.
+    fn of(own: (f32, f32), page: (f32, f32), paper: (f32, f32)) -> Option<Self> {
+        let paper = if (own.0 > own.1) == (paper.0 > paper.1) {
             paper
         } else {
             (paper.1, paper.0)
         };
-        if (page.0 - paper.0).abs() < SAME && (page.1 - paper.1).abs() < SAME {
+        if (own.0 - paper.0).abs() < SAME && (own.1 - paper.1).abs() < SAME {
             return None;
         }
-        let scale = (paper.0 / page.0).min(paper.1 / page.1).min(1.0);
+        let scale = (paper.0 / own.0).min(paper.1 / own.1).min(1.0);
         // Chromium puts the corner on a whole CSS pixel, counted from the top left.
         let whole = |points: f32| (points / 0.75).round() * 0.75;
-        let top = whole((paper.1 - page.1 * scale) / 2.0);
+        let top = whole((paper.1 - own.1 * scale) / 2.0);
         Some(Self {
             paper,
             page,
             scale,
-            left: whole((paper.0 - page.0 * scale) / 2.0),
+            left: whole((paper.0 - own.0 * scale) / 2.0),
             bottom: paper.1 - page.1 * scale - top,
         })
     }
@@ -144,13 +145,21 @@ fn move_targets(object: &mut Object, places: &BTreeMap<ObjectId, Place>) {
     }
 }
 
-/// The PDF with every page on `paper`; as it was where all of them have that size already.
-pub fn put_on(pdf: Vec<u8>, paper: (f32, f32)) -> Result<Vec<u8>> {
+/// The PDF with every page on `paper`; as it was where all of them have that size already. `own`
+/// is the size the document gives its pages: the PDF has it rounded.
+pub fn put_on(pdf: Vec<u8>, own: (f32, f32), paper: (f32, f32)) -> Result<Vec<u8>> {
     let mut document = Document::load_mem(&pdf)?;
     let places: BTreeMap<ObjectId, Place> = document
         .get_pages()
         .into_values()
-        .filter_map(|page| Some((page, Place::of(page_size(&document, page)?, paper)?)))
+        .filter_map(|page| {
+            let written = page_size(&document, page)?;
+            let near = (written.0 - own.0).abs() < SAME && (written.1 - own.1).abs() < SAME;
+            Some((
+                page,
+                Place::of(if near { own } else { written }, written, paper)?,
+            ))
+        })
         .collect();
     if places.is_empty() {
         return Ok(pdf);
@@ -192,14 +201,14 @@ mod tests {
     fn places_pages_as_chromium_does() {
         // Measured with Chromium 159: A5 on A4 and on Letter, 400 by 300 mm on A4.
         let a4 = (596.0, 842.0);
-        assert_eq!(Place::of((595.28, 841.89), a4), None);
-        assert_eq!(Place::of((841.89, 595.28), a4), None);
-        let small = Place::of((419.53, 595.28), a4).unwrap();
+        assert_eq!(Place::of((595.28, 841.89), (595.28, 841.89), a4), None);
+        assert_eq!(Place::of((841.89, 595.28), (841.89, 595.28), a4), None);
+        let small = Place::of((419.53, 595.28), (419.53, 595.28), a4).unwrap();
         assert_eq!(
             (small.scale, small.left.round(), small.bottom.round()),
             (1.0, 89.0, 124.0)
         );
-        let large = Place::of((1133.86, 850.39), a4).unwrap();
+        let large = Place::of((1133.86, 850.39), (1133.86, 850.39), a4).unwrap();
         assert_eq!(large.paper, (842.0, 596.0));
         assert!((large.scale - 0.7009).abs() < 0.001);
         assert!((large.left - 24.0).abs() < 0.5 && large.bottom.abs() < 0.5);

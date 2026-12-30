@@ -6,8 +6,10 @@ use std::time::Duration;
 
 use pdf_maker::config::Config;
 use pdf_maker::http::{App, serve};
-use pdf_maker::render::{RenderLimits, Renderer};
-use pdf_maker::{lambda, operations, worker};
+use pdf_maker::render::survey::Survey;
+use pdf_maker::render::template::engine;
+use pdf_maker::render::{Failure, RenderLimits, Renderer};
+use pdf_maker::{lambda, operations, options, worker};
 
 // musl's own allocator is slow with many small allocations.
 #[cfg(target_env = "musl")]
@@ -21,6 +23,12 @@ const HELP: &str = "pdf-maker: HTML and Markdown to PDF
   pdf-maker health                exit 0 when the service on PORT answers
   pdf-maker render FILE OUT [OPTIONS_JSON]
                                   render one .html or .md file
+  pdf-maker try DIRECTORY OUT     render every design without asking what is verified,
+                                  and write what each is made of to OUT/keys.json
+  pdf-maker prove DIRECTORY OUT   render every sample of a template, and write how each is
+                                  built to OUT/keys.json, for fidelity/prove.py
+  pdf-maker check DIRECTORY OUT   render every document as the service does, and write why
+                                  one needs a browser to OUT/keys.json
 
 FONTS_DIR is the font set (/fonts).";
 
@@ -74,16 +82,88 @@ fn render(config: &Config, arguments: &[String]) -> std::io::Result<()> {
             memory: limits.memory,
         },
     };
-    let created = std::env::var(worker::DATE)
-        .ok()
-        .and_then(|date| date.parse().ok());
-    let mut renderer = Renderer::new(&config.fonts, created)?;
+    let mut renderer = worker::renderer(&config.fonts)?;
     let (done, pdf) = worker::run(&mut renderer, &request, &work.source)
         .map_err(|failure| Error::other(format!("{failure:?}")))?;
     for warning in done.warnings {
         eprintln!("{}: {}", warning.code, warning.detail);
     }
     std::fs::write(output, pdf)
+}
+
+/// For fidelity/accept.py, which decides what is verified, and for fidelity/prove.py.
+fn attempt(config: &Config, arguments: &[String], how: &str) -> std::io::Result<()> {
+    let [designs, out] = arguments else {
+        return Err(Error::new(ErrorKind::InvalidInput, HELP));
+    };
+    let limits = RenderLimits {
+        max_pages: 1000,
+        max_output_bytes: 100 << 20,
+        time: Duration::from_secs(60),
+        memory: 1 << 30,
+    };
+    let new = || Renderer::new(&config.fonts, Some(0));
+    let mut renderer = match how {
+        "prove" => new()?.proving(),
+        "check" => worker::renderer(&config.fonts)?,
+        _ => new()?.trying(),
+    };
+    let trying = how == "try";
+    let mut all = serde_json::Map::new();
+    let mut files: Vec<_> = std::fs::read_dir(designs)?
+        .map(|entry| entry.map(|entry| entry.path()))
+        .collect::<Result<_, _>>()?;
+    files.sort();
+    for file in files {
+        let extension = file.extension().and_then(|end| end.to_str());
+        let markdown = extension == Some("md");
+        if !markdown && extension != Some("html") {
+            continue;
+        }
+        let name = file
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        let source = std::fs::read_to_string(&file)?;
+        let given = file.with_extension("json");
+        let given: Option<serde_json::Value> = if given.exists() {
+            Some(serde_json::from_slice(&std::fs::read(given)?)?)
+        } else {
+            None
+        };
+        let (html, page) = if markdown {
+            let options = options::parse_markdown(given.as_ref()).map_err(Error::other)?;
+            let html =
+                pdf_maker::markdown::page(&source, options.template, options.title.as_deref())
+                    .map_err(Error::other)?;
+            (html, options.page)
+        } else {
+            (
+                source,
+                options::parse_html(given.as_ref()).map_err(Error::other)?,
+            )
+        };
+        let (survey, _) = Survey::of(&html, &page);
+        let mut one = serde_json::json!({ "keys": survey.keys, "failure": "" });
+        match renderer.render(&html, &page, limits) {
+            Ok(rendered) => {
+                std::fs::write(Path::new(out).join(format!("{name}.pdf")), rendered.pdf)?;
+                if how == "prove" {
+                    one["shape"] = serde_json::to_value(rendered.shape)?;
+                }
+            }
+            Err(Failure::NeedsBrowser(reasons)) if !trying => {
+                one["failure"] = serde_json::to_value(reasons)?;
+            }
+            Err(failure) => one["failure"] = format!("{failure:?}").into(),
+        }
+        all.insert(name, one);
+    }
+    if !trying {
+        std::fs::write(Path::new(out).join("engine"), engine())?;
+    }
+    std::fs::write(Path::new(out).join("keys.json"), serde_json::to_vec(&all)?)
 }
 
 fn run() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
@@ -98,6 +178,7 @@ fn run() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         "lambda" => runtime()?.block_on(lambda::serve(config)),
         "health" => Ok(health(config.port)?),
         "render" => Ok(render(&config, &arguments[1..])?),
+        "try" | "prove" | "check" => Ok(attempt(&config, &arguments[1..], command)?),
         _ => {
             println!("{HELP}");
             Ok(())

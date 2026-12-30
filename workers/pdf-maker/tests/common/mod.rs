@@ -35,11 +35,16 @@ pub fn free_port() -> u16 {
 }
 
 pub fn command(arguments: &[&str], environment: &[(&str, &str)]) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_pdf-maker"));
+    // Another build can be put to the same tests.
+    let program =
+        std::env::var("PDF_MAKER").unwrap_or_else(|_| env!("CARGO_BIN_EXE_pdf-maker").to_owned());
+    let mut command = Command::new(program);
     command
         .args(arguments)
         .env_clear()
         .env("FONTS_DIR", fonts())
+        // Most tests are about the engine and the checks behind the gate of tests/gate.rs.
+        .env("ACCEPT_UNPROVEN_TEMPLATES", "true")
         .envs(environment.iter().copied())
         .stdout(Stdio::piped());
     command

@@ -41,6 +41,11 @@ pub struct Reply {
 pub const FONTS: &str = "FONTS_DIR";
 pub const MEMORY: &str = "PDF_WORKER_MEMORY";
 pub const DATE: &str = "SOURCE_DATE_EPOCH";
+/// A folder of template files (`fidelity/prove.py`).
+pub const TEMPLATES: &str = "TEMPLATES_DIR";
+/// `true` draws documents whose features are accepted one by one, although no template file proves
+/// them together. Some of these PDFs will differ from Chromium's.
+pub const UNPROVEN: &str = "ACCEPT_UNPROVEN_TEMPLATES";
 
 pub fn write_frame(to: &mut impl Write, data: &[u8]) -> io::Result<()> {
     let length = u32::try_from(data.len()).map_err(|_| io::Error::other("a frame is too long"))?;
@@ -81,16 +86,26 @@ pub fn run(
     Ok((done, rendered.pdf))
 }
 
+/// The renderer that the environment asks for.
+pub fn renderer(fonts: &Path) -> io::Result<Renderer> {
+    let setting = |name: &str| std::env::var(name).ok();
+    let mut renderer = Renderer::new(fonts, setting(DATE).and_then(|date| date.parse().ok()))?;
+    if let Some(folder) = setting(TEMPLATES).filter(|folder| !folder.is_empty()) {
+        renderer = renderer.templates(Path::new(&folder))?;
+    }
+    if setting(UNPROVEN).is_some_and(|value| value == "true") {
+        renderer = renderer.accepting_unproven_templates();
+    }
+    Ok(renderer)
+}
+
 /// The loop of a worker process, until its input ends.
 pub fn serve() -> io::Result<()> {
     let setting = |name: &str| std::env::var(name).ok();
     let fonts = setting(FONTS).unwrap_or_else(|| "/fonts".to_owned());
     let limit = setting(MEMORY).and_then(|value| value.parse().ok());
     sandbox::limit(limit);
-    let mut renderer = Renderer::new(
-        Path::new(&fonts),
-        setting(DATE).and_then(|value| value.parse().ok()),
-    )?;
+    let mut renderer = renderer(Path::new(&fonts))?;
     sandbox::enter();
 
     let mut input = io::stdin().lock();

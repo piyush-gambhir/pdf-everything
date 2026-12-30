@@ -125,37 +125,69 @@ fn answers_the_events_of_both_callers() {
     }
 }
 
+/// A part of a PNG file with its length and checksum.
+fn chunk(name: &[u8; 4], data: &[u8]) -> Vec<u8> {
+    let named = [name, data].concat();
+    let mut sum = u32::MAX;
+    for byte in &named {
+        sum ^= u32::from(*byte);
+        for _ in 0..8 {
+            sum = (sum >> 1) ^ (0xEDB8_8320 & (sum & 1).wrapping_neg());
+        }
+    }
+    [
+        &(data.len() as u32).to_be_bytes()[..],
+        &named,
+        &(!sum).to_be_bytes(),
+    ]
+    .concat()
+}
+
+/// Data in the zlib format without compression.
+fn stored(data: &[u8]) -> Vec<u8> {
+    let mut out = vec![0x78, 0x01];
+    let blocks = data.chunks(65_535);
+    let last = blocks.len() - 1;
+    for (number, block) in blocks.enumerate() {
+        let size = block.len() as u16;
+        out.push(u8::from(number == last));
+        out.extend(size.to_le_bytes());
+        out.extend((!size).to_le_bytes());
+        out.extend(block);
+    }
+    let (mut a, mut b) = (1_u32, 0_u32);
+    for byte in data {
+        a = (a + u32::from(*byte)) % 65_521;
+        b = (b + a) % 65_521;
+    }
+    out.extend(((b << 16) | a).to_be_bytes());
+    out
+}
+
 #[test]
 fn a_pdf_too_large_for_an_answer_is_refused_as_such() {
-    // Noise does not compress: a bitmap of 1500 by 1200 pixels makes a PDF of over 5 MB.
-    let (width, height) = (1500_u32, 1200_u32);
-    let mut bitmap = b"BM".to_vec();
-    let size = 54 + width * height * 3;
-    for value in [
-        size,
-        0,
-        54,
-        40,
-        width,
-        height,
-        0x0018_0001,
-        0,
-        size - 54,
-        2835,
-        2835,
-        0,
-        0,
-    ] {
-        bitmap.extend(value.to_le_bytes());
-    }
+    // Noise, which no compression makes smaller.
+    let (width, height) = (1600_u32, 1000_u32);
     let mut state = 1_u32;
-    bitmap.extend((0..size - 54).map(|_| {
-        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-        (state >> 24) as u8
-    }));
+    let mut rows = Vec::new();
+    for _ in 0..height {
+        rows.push(0);
+        rows.extend((0..width * 3).map(|_| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (state >> 24) as u8
+        }));
+    }
+    let head = [width.to_be_bytes(), height.to_be_bytes()].concat();
+    let png = [
+        b"\x89PNG\r\n\x1a\n".to_vec(),
+        chunk(b"IHDR", &[&head[..], &[8, 2, 0, 0, 0]].concat()),
+        chunk(b"IDAT", &stored(&rows)),
+        chunk(b"IEND", &[]),
+    ]
+    .concat();
     let html = format!(
-        "<img src='data:image/bmp;base64,{}'>",
-        STANDARD.encode(bitmap)
+        "<!doctype html><img src='data:image/png;base64,{}' alt=''>",
+        STANDARD.encode(png)
     );
     let answers = invoke(
         &[event(&json!({ "html": html }))],
