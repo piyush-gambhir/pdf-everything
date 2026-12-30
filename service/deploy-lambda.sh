@@ -2,13 +2,10 @@
 # Build a Lambda image, push it to ECR and deploy it behind an alias-qualified
 # function URL that streams replies.
 #
-#   bash workers/deploy-lambda.sh pdf-everything    # renders HTML and Markdown
-#   bash workers/deploy-lambda.sh pdf-worker        # the same with Chromium
-#   bash workers/deploy-lambda.sh pdf-core-worker   # the TypeScript operations
+#   bash service/deploy-lambda.sh pdf-everything    # renders HTML and Markdown
 #
-# Settings come from service/.env.deploy.lambda, or from
-# workers/<worker>/.env.deploy.lambda; copy the .env.deploy.example next to it. AWS credentials come from the environment or
-# the AWS CLI's credential files. See workers/DEPLOYMENT.md.
+# Settings come from service/.env.deploy.lambda; copy the .env.deploy.example next to it. AWS credentials come from the environment or
+# the AWS CLI's credential files. See service/DEPLOYMENT.md.
 
 set -euo pipefail
 
@@ -29,24 +26,8 @@ case "$WORKER" in
     TOKEN_HEADER="Authorization"
     TOKEN_REQUIRED=false
     ;;
-  pdf-worker)
-    BUILD_CONTEXT="${WORKERS_DIR}/pdf-worker"
-    DOCKERFILE="${WORKERS_DIR}/pdf-worker/deploy/lambda/Dockerfile"
-    BUILD_TARGET=""
-    TOKEN_VAR="API_TOKEN"
-    TOKEN_HEADER="Authorization"
-    TOKEN_REQUIRED=false
-    ;;
-  pdf-core-worker)
-    BUILD_CONTEXT="$REPO_DIR"
-    DOCKERFILE="${WORKERS_DIR}/pdf-core-worker/Dockerfile"
-    BUILD_TARGET="lambda"
-    TOKEN_VAR="WORKER_API_TOKEN"
-    TOKEN_HEADER="Authorization"
-    TOKEN_REQUIRED=false
-    ;;
   *)
-    echo "usage: bash workers/deploy-lambda.sh <pdf-everything|pdf-worker|pdf-core-worker>" >&2
+    echo "usage: bash service/deploy-lambda.sh pdf-everything" >&2
     exit 2
     ;;
 esac
@@ -216,7 +197,7 @@ case "$MEDIA_TYPE" in
   application/vnd.docker.distribution.manifest.v2+json | application/vnd.oci.image.manifest.v1+json) ;;
   *)
     echo "error: ${ECR_URI}@${IMAGE_DIGEST} is '${MEDIA_TYPE}', not a single-platform image." >&2
-    echo "       Lambda needs one platform's manifest; see workers/DEPLOYMENT.md." >&2
+    echo "       Lambda needs one platform's manifest; see service/DEPLOYMENT.md." >&2
     exit 1
     ;;
 esac

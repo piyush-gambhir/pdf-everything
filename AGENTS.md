@@ -12,7 +12,7 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 ## Project Operations & Gotchas
 
 - **Default branch:** `main`.
-- **Hosting:** **static Cloudflare Workers only** (**no API is hosted**; do not deploy `service/` or `backend/`):
+- **Hosting:** **static Cloudflare Workers only** (**no API is hosted**; do not deploy `service/`):
   - Marketing site (`web/`): `projects.piyushgambhir.com/pdf-everything`
   - PDF tools console (`console/`): `projects.piyushgambhir.com/pdf-everything/console` (must stage to `.cloudflare/assets/pdf-everything/console` with `NEXT_PUBLIC_BASE_PATH=/pdf-everything/console`)
 - **Manual deploy only:** Merging to `main` does **NOT** auto-deploy. From `web/` or `console/`:

@@ -94,13 +94,13 @@ function URL or an API Gateway itself, without an adapter:
 
 ```bash
 cp service/.env.deploy.example service/.env.deploy.lambda
-bash workers/deploy-lambda.sh pdf-everything
+bash service/deploy-lambda.sh pdf-everything
 ```
 
 The script deploys by image digest, publishes a version, moves an alias, and keeps
 the function's existing environment variables, memory and timeout unless told
 otherwise. Lambda needs the image for one platform in an ECR repository of the
-same region; [`workers/DEPLOYMENT.md`](https://github.com/piyush-gambhir/pdf-everything/blob/main/workers/DEPLOYMENT.md)
+same region; [`service/DEPLOYMENT.md`](https://github.com/piyush-gambhir/pdf-everything/blob/main/service/DEPLOYMENT.md)
 has the procedure.
 
 - A request may have 6 MB. So may a buffered answer, which leaves about 4.7 MB for

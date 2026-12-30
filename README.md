@@ -43,13 +43,7 @@ service/              The PDF service (Rust)
 console/              Next.js app (the PDF tool console)
 web/                  Marketing site + Fumadocs documentation
 types/                Zod schemas of the API, for the console
-backend/, workers/    The TypeScript services before version 0.3.0
 ```
-
-> `backend/` and `workers/` are no longer released. They stay for a while as the
-> reference that the service is tested against. `workers/pdf-worker`, with Chromium,
-> still renders all HTML that is not built like a proven template
-> (`BROWSER_WORKER_URL`); `compose.yaml` starts its image of version 0.2.0.
 
 ## Run it
 
@@ -93,15 +87,13 @@ evidence, effort, and the owner question it needs answered.
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 docker build --target test --build-arg PROFILE=quick service
 docker build --target server --build-arg PROFILE=quick -t pdf-everything:local service
-pnpm --dir workers/pdf-worker install --frozen-lockfile
 pnpm --filter @pdf-everything/service-tests test:image
 pnpm --filter @pdf-everything/service-tests contract
 ```
 
 The last two start the image and test it over HTTP: all operations, the console's
 own calls, hostile and heavy requests, and 200 requests whose answers are compared
-with those of version 0.2.0. `pnpm verify:stack` still checks the TypeScript
-services.
+with those of version 0.2.0.
 
 ### TypeScript versions
 

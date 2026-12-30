@@ -7,8 +7,6 @@ on:
       - 'service/**'
       - 'console/lib/**'
       - 'types/**'
-      - 'workers/pdf-core-worker/tests/**'
-      - 'workers/pdf-worker/tests/typescript/http.test.ts'
       - 'compose.yaml'
       - 'pnpm-lock.yaml'
       - '.github/workflows/service-ci.yml'
@@ -98,7 +96,6 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter @pdf-everything/types build
-          pnpm --dir workers/pdf-worker install --frozen-lockfile
 
       - name: Test the image over HTTP
         env:

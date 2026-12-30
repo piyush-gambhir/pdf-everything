@@ -9,10 +9,6 @@ updates:
         patterns: ['*']
   - package-ecosystem: docker
     directories:
-      - '/backend'
-      - '/workers/pdf-core-worker'
-      - '/workers/pdf-worker/deploy/docker'
-      - '/workers/pdf-worker/deploy/lambda'
       - '/service'
     schedule:
       interval: weekly

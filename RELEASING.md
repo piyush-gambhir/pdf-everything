@@ -11,7 +11,7 @@ docker pull ghcr.io/piyush-gambhir/pdf-everything-lambda:0.3.0  # rendering on A
 
 Both are new packages: make them public in the GitHub package settings before announcing them.
 Lambda takes only an image for one platform; copy that manifest to ECR
-([`workers/DEPLOYMENT.md`](workers/DEPLOYMENT.md#deploy-to-aws-lambda)).
+([`service/DEPLOYMENT.md`](service/DEPLOYMENT.md)).
 
 Set the version in `service/Cargo.toml` (`[workspace.package]`), `compose.yaml`, the root
 `package.json` and here, then run `cargo update --workspace` in `service/`.
