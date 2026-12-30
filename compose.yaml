@@ -1,0 +1,44 @@
+# The PDF service: the public API and, for callers on the same network, the internal protocols.
+#
+#   docker compose up --build --detach
+#   curl --fail http://localhost:3001/api/ready
+services:
+  pdf:
+    image: ghcr.io/piyush-gambhir/pdf-everything:${PDF_EVERYTHING_VERSION:-0.3.0}
+    build:
+      context: service
+      target: server
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${API_PORT:-3001}:3001'
+    # For callers of the two workers before this one: http://pdf-worker:8010 and
+    # http://pdf-core-worker:8020 still answer on this network.
+    networks:
+      default:
+        aliases: [pdf-worker, pdf-core-worker]
+    environment:
+      # Only documents of proven templates are drawn here; all others go to Chromium. Without it
+      # (BROWSER_WORKER_URL= in .env) they are refused with 422 needs_browser.
+      BROWSER_WORKER_URL: ${BROWSER_WORKER_URL-http://chromium:8010}
+      ACCEPT_UNPROVEN_TEMPLATES: ${ACCEPT_UNPROVEN_TEMPLATES:-false}
+      FILE_TTL_HOURS: ${FILE_TTL_HOURS:-24}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      # Bearer tokens of the internal protocols.
+      API_TOKEN: ${PDF_RENDER_WORKER_TOKEN:-}
+      WORKER_API_TOKEN: ${PDF_CORE_WORKER_TOKEN:-}
+    volumes:
+      - storage:/app/storage
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 2g
+    stop_grace_period: 30s
+
+  chromium:
+    image: ghcr.io/piyush-gambhir/pdf-everything-pdf-worker:0.2.0
+    restart: unless-stopped
+    mem_limit: 2g
+
+volumes:
+  storage:

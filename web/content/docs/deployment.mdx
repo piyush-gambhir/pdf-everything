@@ -1,20 +1,16 @@
 ---
 title: Deployment
-description: Build and deploy the static apps, Nest API, PDF core worker, and Chromium worker.
+description: Build and deploy the static apps and the PDF service.
 ---
 
 ## Deployment map
 
-| Surface         | Artifact                     | Recommended boundary                              |
-| --------------- | ---------------------------- | ------------------------------------------------- |
-| Web + docs      | static export                | public CDN or edge assets                         |
-| Console         | static export                | public CDN or edge assets                         |
-| Nest API        | Node.js container            | public HTTPS                                      |
-| PDF core worker | container                    | private service network                           |
-| Chromium worker | standard or Lambda container | private service network or authenticated function |
-
-The console never receives worker credentials. It calls Nest; Nest selects and
-authenticates to the execution worker.
+| Surface         | Artifact         | Recommended boundary                        |
+| --------------- | ---------------- | ------------------------------------------- |
+| Web + docs      | static export    | public CDN or edge assets                   |
+| Console         | static export    | public CDN or edge assets                   |
+| PDF service     | one container    | port 3001 public over HTTPS, others private |
+| Rendering alone | Lambda container | authenticated function                      |
 
 ## Build the static apps
 
@@ -42,207 +38,115 @@ Both outputs use trailing-slash routes. Preserve these path prefixes:
 When both apps share an origin, the website routes must not swallow the more
 specific console prefix.
 
-## Build the API and workers
-
-From the repository root:
+## Run the service
 
 ```bash
-docker build \
-  -f backend/Dockerfile \
-  -t pdf-everything-api:local \
-  .
-
-docker build \
-  -f workers/pdf-core-worker/Dockerfile \
-  -t pdf-core-worker:local \
-  .
-
-docker build \
-  -f workers/pdf-worker/deploy/docker/Dockerfile \
-  -t pdf-worker:local \
-  workers/pdf-worker
+docker run --detach --name pdf-everything \
+  --publish 3001:3001 \
+  --volume pdf-everything:/app/storage \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  --memory 2g \
+  ghcr.io/piyush-gambhir/pdf-everything:0.3.0
 ```
 
-Published images:
+This one draws Markdown and documents of proven templates; for all other HTML, set
+`BROWSER_WORKER_URL` to a `pdf-worker` with Chromium
+([Configuration](/docs/configuration#html-and-markdown)). `compose.yaml` in the
+repository starts both, and builds the image from source with `--build`. Published images, both for `linux/amd64` and `linux/arm64`:
 
 ```text
-ghcr.io/piyush-gambhir/pdf-everything-api
-ghcr.io/piyush-gambhir/pdf-everything-pdf-core-worker
-ghcr.io/piyush-gambhir/pdf-everything-pdf-worker
-ghcr.io/piyush-gambhir/pdf-everything-pdf-worker-lambda
+ghcr.io/piyush-gambhir/pdf-everything
+ghcr.io/piyush-gambhir/pdf-everything-lambda
 ```
 
-Pin a `sha-<commit>` tag or digest for production.
+Pin a version tag or a digest for production. Moving from version 0.2.0, with its
+three images, is described in
+[`RELEASING.md`](https://github.com/piyush-gambhir/pdf-everything/blob/main/RELEASING.md).
 
-## Connect the services
-
-Generate a different long random secret for each worker group:
-
-```dotenv
-# Nest
-PDF_CORE_WORKER_URL=http://pdf-core-worker:8020
-PDF_CORE_WORKER_TOKEN=core-secret
-PDF_RENDER_WORKER_URL=http://pdf-worker:8010
-PDF_RENDER_WORKER_TOKEN=render-secret
-
-# PDF core worker
-WORKER_API_TOKEN=core-secret
-
-# Chromium worker
-API_TOKEN=render-secret
-```
-
-Expose only Nest publicly. Health and readiness probes:
+Health and readiness probes:
 
 ```text
 GET /api/health
-GET http://pdf-core-worker:8020/ready
-GET http://pdf-worker:8010/ready
+GET /api/ready
 ```
 
 ## Container platforms
 
 For Cloud Run, ECS/Fargate, Kubernetes, Railway, Render, Fly.io, or a VM:
 
-1. deploy the standard worker images;
-2. keep their service origins private where possible;
-3. allocate about 2 GiB to Chromium initially;
-4. start at concurrency `1` or `2`;
-5. use the platform secret manager for tokens;
-6. use `/health` for liveness and `/ready` for readiness;
-7. keep minimum replicas at zero only when cold starts are acceptable.
+1. publish port 3001 only, or set `PORT`, which is the port of the public API;
+2. mount a volume at `/app/storage` that user 1000 can write to;
+3. start with 2 GiB and two processors: small documents need much less, large
+   images and long PDFs need it;
+4. use the platform secret manager for the tokens of the internal protocols;
+5. keep the public API on a private network or behind a gateway that knows its
+   callers, since it has no token, and set `CORS_ORIGIN`;
+6. give the container 30 seconds to end, so that running jobs finish.
 
-The Chromium folder includes a Cloud Run deployment script under
-`deploy/cloudrun`.
+A worker locks itself up with seccomp, which Docker, containerd and gVisor allow.
+Where it is not allowed the service is not ready and says so
+([Configuration](/docs/configuration#pdf-service)).
 
 ## AWS Lambda
 
-### Can the workers run on Lambda?
-
-**The Chromium worker can today.** The repository includes:
-
-- `workers/pdf-worker/deploy/lambda/Dockerfile`;
-- the AWS Lambda Web Adapter;
-- `workers/pdf-worker/scripts/deploy-lambda.sh`, which deploys by image
-  digest, publishes a version, optionally moves an alias, and keeps the
-  function's existing environment variables, memory and timeout unless told
-  otherwise.
-
-Prepare:
+HTML and Markdown can be rendered on Lambda. The image answers events of a
+function URL or an API Gateway itself, without an adapter:
 
 ```bash
-cd workers/pdf-worker
-cp .env.deploy.example .env.deploy.lambda
+cp service/.env.deploy.example service/.env.deploy.lambda
+bash workers/deploy-lambda.sh pdf-everything
 ```
 
-Set:
+The script deploys by image digest, publishes a version, moves an alias, and keeps
+the function's existing environment variables, memory and timeout unless told
+otherwise. Lambda needs the image for one platform in an ECR repository of the
+same region; [`workers/DEPLOYMENT.md`](https://github.com/piyush-gambhir/pdf-everything/blob/main/workers/DEPLOYMENT.md)
+has the procedure.
 
-```dotenv
-AWS_REGION=ap-south-1
-ECR_REPOSITORY=pdf-everything-pdf-worker
-FUNCTION_NAME=pdf-everything-pdf-worker
-LAMBDA_EXECUTION_ROLE_ARN=arn:aws:iam::<account-id>:role/<lambda-exec-role>
+- A request may have 6 MB. So may a buffered answer, which leaves about 4.7 MB for
+  a PDF. With `AWS_LWA_INVOKE_MODE=response_stream` on the function and the
+  `RESPONSE_STREAM` mode on its URL, answers may be larger.
+- `FUNCTION_URL_AUTH=AWS_IAM` keeps the function URL to callers that sign their
+  requests, or call the function through the Lambda API. With `NONE`, configure
+  `API_TOKEN`.
+- Give the function a role that can only write its log. Lambda refuses to filter
+  system calls, so limits take the place of the filter: a document reaches no file
+  and no network, but one that takes over its process could read the credentials of
+  the role ([details](https://github.com/piyush-gambhir/pdf-everything/blob/main/service/README.md#the-sandbox-and-what-happens-without-it)).
+  `/ready` says `limits` there.
+- Give it 1024 MB. 512 MB is the least to use, and several times slower, since
+  Lambda gives processor time in proportion to memory.
 
-ARCHITECTURE=arm64
-FUNCTION_URL_AUTH=AWS_IAM
-ALIAS_NAME=live
-```
-
-Deploy:
-
-```bash
-bash scripts/deploy-lambda.sh
-```
-
-The source-build path supports `arm64` or `x86_64`. The published GHCR Lambda
-image is a multi-architecture index (`linux/amd64` and `linux/arm64`). Lambda
-accepts only a single-architecture manifest, so copy the platform manifest that
-matches the function by digest:
-
-```bash
-SOURCE=ghcr.io/piyush-gambhir/pdf-everything-pdf-worker-lambda:sha-<full-commit>
-DIGEST="$(docker buildx imagetools inspect "$SOURCE" --format \
-  '{{range .Manifest.Manifests}}{{if eq .Platform.Architecture "arm64"}}{{.Digest}}{{end}}{{end}}')"
-crane copy "${SOURCE%%:*}@${DIGEST}" "<account>.dkr.ecr.<region>.amazonaws.com/<repository>:arm64-${DIGEST#sha256:}"
-```
-
-Then deploy that digest with `IMAGE_DIGEST="${DIGEST}" bash
-scripts/deploy-lambda.sh`. `crane copy` keeps the digest; the full procedure is
-in `workers/DEPLOYMENT.md`. Send traffic to the alias or a published version,
-not the unqualified function, so a rollback is moving the alias back.
-
-### Registry requirement
-
-Keep public distribution images on GHCR or ECR Public. Lambda itself requires
-the executable image in an ECR repository in the **same AWS Region** as the
-function. The included script creates and pushes to that deployment repository.
-
-Public registry storage and Lambda deployment storage are separate concerns:
-an image may be public for users while your Lambda copy remains private and
-same-region.
-
-### Important limits
-
-Lambda functions have a maximum fifteen-minute execution time, a maximum 10 GB
-uncompressed container image, up to 10 GB writable `/tmp`, and a 6 MB
-synchronous request and response payload limit.
-
-These limits make synchronous Lambda suitable for small HTML/Markdown inputs,
-but risky for general PDF uploads and generated files. For large documents,
-use:
-
-```text
-client -> S3 presigned upload -> Nest/job API -> Lambda
-       -> S3 result -> signed download URL
-```
-
-The current core worker sends base64 document bytes over HTTP, so it should stay
-on a normal container platform until an S3-reference job adapter is added.
-
-### Authentication
-
-`FUNCTION_URL_AUTH=AWS_IAM` keeps the Function URL private to callers that sign
-their requests with SigV4, or call the function through the Lambda API. Nest's
-worker client sends only a bearer token and does not sign, so it cannot call an
-`AWS_IAM` URL directly. If you use `NONE`, configure `API_TOKEN` and put rate
-limiting in front of the Function URL. Never expose an unauthenticated renderer: anyone could spend its Chromium
-capacity.
+The other operations are not on Lambda: files do not fit into its events.
 
 ## Persistent files
 
-Nest currently stores temporary files on local disk. For a single replica,
-mount a durable volume. Before horizontally scaling Nest, implement shared
-object storage so every replica can resolve the same file ID.
+Stored files are on local disk, with an index in SQLite. For a single replica,
+mount a durable volume. Before scaling horizontally, use sticky routing or a
+shared store, so that every replica can resolve the same file ID.
 
 Do not treat a container's ephemeral filesystem as durable storage.
 
 ## Release and rollout
 
-The publishing workflow creates:
-
-- immutable `sha-<commit>` tags;
-- `latest` from `main`;
-- `edge` from development branches;
-- version tags from Git tags such as `workers-v1.0.0`.
-
-Use an immutable tag, deploy one worker group at a time, verify readiness, run a
-real public API operation, and then shift traffic.
+A Git tag such as `v0.3.0` publishes both images with that version, and with
+`sha-<commit>`. Start the new version, wait for `/api/ready`, run a real operation,
+and then shift traffic.
 
 ## Production verification
 
 ```bash
 curl --fail https://api.example.com/api/health
 curl --fail https://api.example.com/api/docs
-curl --fail http://pdf-core-worker:8020/ready
-curl --fail http://pdf-worker:8010/ready
+curl --fail https://api.example.com/api/ready
 ```
 
 Then run:
 
-1. one PDF core operation through Nest;
-2. one HTML or Markdown render through Nest;
+1. one operation on a file;
+2. one HTML or Markdown render;
 3. one `?output=ref` operation followed by a file download;
 4. one request from the deployed console origin.
 
-That sequence validates the public routes, CORS, gateway, both worker
-connections, temporary storage, and static console configuration.
+That sequence validates the public routes, CORS, all three engines, stored files,
+and the static console configuration.

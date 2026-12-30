@@ -6,47 +6,37 @@ updates:
       interval: weekly
     groups:
       github-actions:
-        patterns: ["*"]
+        patterns: ['*']
   - package-ecosystem: docker
     directories:
-      - "/backend"
-      - "/workers/pdf-core-worker"
-      - "/workers/pdf-maker"
-      - "/workers/pdf-worker/deploy/docker"
-      - "/workers/pdf-worker/deploy/lambda"
-      - "/workers/pdf-tools"
+      - '/backend'
+      - '/workers/pdf-core-worker'
+      - '/workers/pdf-worker/deploy/docker'
+      - '/workers/pdf-worker/deploy/lambda'
+      - '/service'
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
     groups:
       dependencies:
-        patterns: ["*"]
-        update-types: [minor, patch]
-  - package-ecosystem: cargo
-    directory: /workers/pdf-tools
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 3
-    groups:
-      dependencies:
-        patterns: ["*"]
+        patterns: ['*']
         update-types: [minor, patch]
   - package-ecosystem: npm
     directories:
-      - "/"
+      - '/'
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
     groups:
       dependencies:
-        patterns: ["*"]
+        patterns: ['*']
         update-types: [minor, patch]
   - package-ecosystem: cargo
-    directory: /workers/pdf-maker
+    directory: /service
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
     groups:
       dependencies:
-        patterns: ["*"]
+        patterns: ['*']
         update-types: [minor, patch]

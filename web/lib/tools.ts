@@ -35,7 +35,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     label: 'Convert',
     tools: [
       { id: 'images-to-pdf', title: 'Images to PDF', description: 'One image per page, fitted to size.', endpoint: 'convert-to/images-to-pdf' },
-      { id: 'html-to-pdf', title: 'HTML to PDF', description: 'Rendered by headless Chromium.', endpoint: 'render/html' },
+      { id: 'html-to-pdf', title: 'HTML to PDF', description: 'Rendered without a browser.', endpoint: 'render/html' },
       { id: 'markdown-to-pdf', title: 'Markdown to PDF', description: 'GitHub, academic and RCA templates.', endpoint: 'render/markdown' },
       { id: 'extract-text', title: 'Extract text', description: 'Get plain text from the document.', endpoint: 'convert-from/extract-text' },
     ],

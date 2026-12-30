@@ -1,21 +1,9 @@
-name: Publish runtime images
+# The images before version 0.3.0. Only by hand, for a security fix: publish-versioned-images.yml
+# releases the service that took their place.
+name: Publish images before 0.3.0
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - 'agent/**'
-    tags:
-      - 'workers-v*'
-    paths:
-      - 'workers/**'
-      - 'backend/**'
-      - 'types/**'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/workers-ci.yml'
-      - '.github/workflows/publish-worker-images.yml'
 
 permissions:
   contents: read

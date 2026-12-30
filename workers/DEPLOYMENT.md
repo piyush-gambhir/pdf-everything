@@ -1,13 +1,10 @@
-# Deploying the PDF workers
+# Deploying to AWS Lambda, and the workers before 0.3.0
 
-The Nest gateway uses `pdf-core-worker` for the 17 public file-based
-operations. Deploy it from
-`ghcr.io/piyush-gambhir/pdf-everything-pdf-core-worker`, keep port `8020`
-private, and configure matching `WORKER_API_TOKEN` and
-`PDF_CORE_WORKER_TOKEN` values on the worker and Nest respectively. To run it
-on AWS Lambda instead, see [Deploy to AWS Lambda](#deploy-to-aws-lambda).
-
-The remainder of this guide covers the separately packaged Chromium worker.
+The PDF service in [`../service`](../service/README.md) is what is released. For
+rendering HTML and Markdown on Lambda, start at
+[Deploy to AWS Lambda](#deploy-to-aws-lambda). The rest of this guide is about
+`pdf-worker`, the separately packaged Chromium worker, which now only matters for
+documents that need a browser.
 
 `pdf-worker` is one independently deployable HTTP service with two rendering
 operations:
@@ -277,15 +274,56 @@ zero minimum instances. Set a minimum instance if cold-start latency matters.
 
 ## Deploy to AWS Lambda
 
-Both workers run on Lambda as container images that carry the
-[AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter):
-it turns each function URL request into an ordinary HTTP request to the
-worker's own server, so the code is the same as in the standard images.
+The image `pdf-everything-lambda` renders HTML and Markdown and answers Lambda
+itself. The two older workers carry the
+[AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter),
+which turns each function URL request into an ordinary HTTP request.
 
-| Worker            | Lambda image                                                                    | Deploy                                          |
-| ----------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `pdf-worker`      | `workers/pdf-worker/deploy/lambda/Dockerfile` (also published to GHCR, above)   | `bash workers/deploy-lambda.sh pdf-worker`      |
-| `pdf-core-worker` | `workers/pdf-core-worker/Dockerfile`, build target `lambda` (built from source) | `bash workers/deploy-lambda.sh pdf-core-worker` |
+| Name              | Lambda image                                                                 | Deploy                                          |
+| ----------------- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
+| `pdf-everything`  | `service/Dockerfile`, target `lambda` (published as `pdf-everything-lambda`) | `bash workers/deploy-lambda.sh pdf-everything`  |
+| `pdf-worker`      | `workers/pdf-worker/deploy/lambda/Dockerfile`                                | `bash workers/deploy-lambda.sh pdf-worker`      |
+| `pdf-core-worker` | `workers/pdf-core-worker/Dockerfile`, target `lambda`                        | `bash workers/deploy-lambda.sh pdf-core-worker` |
+
+### Replacing a Chromium function with `pdf-everything`
+
+The paths, the JSON, the events and `AWS_LWA_INVOKE_MODE` are the same, so the
+image can replace the one of an existing function; keep `FUNCTION_NAME` and
+`ECR_REPOSITORY` in `service/.env.deploy.lambda`.
+
+- **Callers that use `Invoke`** with an API Gateway event need
+  `INVOKE_MODE=BUFFERED`. The script sets `response_stream` otherwise.
+- **Documents that need a browser** are refused with `422 needs_browser`. To have
+  them rendered, keep the Chromium function under another name and set
+  `BROWSER_WORKER_FUNCTION` to it. The role of the function (or of the ECS task,
+  for the server image) then needs `lambda:InvokeFunction` on it.
+- **Templates of your own** come in a small layer on top of the image:
+
+  ```dockerfile
+  FROM ghcr.io/piyush-gambhir/pdf-everything-lambda:0.3.0
+  COPY --chmod=a+rX templates/ /templates/
+  ```
+
+  Only documents of proven templates are drawn; this is how to
+  [prove one](../service/crates/pdf-maker/README.md#prove-a-template). The files are
+  read when a process starts, before it is locked up. The log says at the start how
+  many there are, and which were made for another version and count for nothing.
+  Build with `--provenance=false --sbom=false` (see below). Give each product an image
+  with its own files only.
+
+- **Give the function a role that can only write its log**, and invoke the
+  Chromium function if there is one. Lambda refuses to
+  filter system calls, so limits protect it instead: a document reaches no file and
+  no network, but one that takes over its process could read the credentials of the
+  role. [`service/README.md`](../service/README.md#the-sandbox-and-what-happens-without-it)
+  has the details. `GET /ready` says `limits` under `sandbox`; a function whose
+  limits do not hold answers no document. `SANDBOX=required` refuses there always.
+- **After a worker crashes, the environment ends** once its answer is sent, and
+  Lambda starts another. The log says so.
+- Give it 1024 MB. Lambda gives processor time in proportion to memory, and a
+  function with 512 MB, the least to use, was 4.5 times slower than one with 2048
+  on the same document. A function that Chromium used has 2048 already: set
+  `MEMORY_MB` to lower it.
 
 `workers/pdf-worker/scripts/deploy-lambda.sh` still works and runs the same
 script for `pdf-worker`. The Nest gateway does not sign its requests, so it
@@ -351,8 +389,8 @@ variables survive (the script adds `AWS_LWA_INVOKE_MODE` and, when set, the
 worker token), memory and timeout change only when `MEMORY_MB` or `TIMEOUT_S`
 is set, and every update names the revision it read, so a change made in the
 meantime fails the deploy instead of being overwritten. A new function gets
-2048 MiB and a 90-second timeout, which leaves time to stream a large reply
-after a render that ran close to its 50-second deadline; pdf-worker needs at
+1024 MiB for `pdf-everything`, 2048 MiB for the others, and a 90-second timeout,
+which leaves time to stream a large reply after a render that ran close to its 50-second deadline; pdf-worker needs at
 least 1536 MiB for Chromium. The script refuses an `ARCHITECTURE` that differs
 from an existing function's.
 
@@ -369,8 +407,14 @@ of the function URL. Replies then stop at about 6 MB; for pdf-worker, also set
 `MAX_PDF_BYTES=4194304` on the function so a large PDF is refused with a clear
 `422` instead.
 
-To deploy the published GHCR Lambda image of `pdf-worker` instead of building
-it, copy the platform manifest by digest, so the image in ECR is
+**Lambda takes no image index.** It refuses the tag of an image for several
+platforms, and one that `docker build` has given a provenance attestation. The
+script builds without. When you build and push by hand, use
+`docker buildx build --platform linux/arm64 --provenance=false --sbom=false --push`.
+
+To deploy the published GHCR image `pdf-everything-lambda` instead of building
+it, copy the platform manifest by digest (the publish workflow lists the digests
+in its summary), so the image in ECR is
 byte-for-byte the one that was published, then deploy that digest with
 `IMAGE_DIGEST`. [`crane`](https://github.com/google/go-containerregistry/tree/main/cmd/crane)
 copies a manifest without rewriting it (`docker pull` and `docker push` may
@@ -378,8 +422,8 @@ not):
 
 ```bash
 export AWS_REGION=ap-south-1
-export ECR_REPOSITORY=pdf-everything-pdf-worker
-export SOURCE=ghcr.io/piyush-gambhir/pdf-everything-pdf-worker-lambda:sha-<full-commit>
+export ECR_REPOSITORY=pdf-everything-lambda
+export SOURCE=ghcr.io/piyush-gambhir/pdf-everything-lambda:0.3.0
 export AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
 export ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
 
@@ -400,7 +444,7 @@ aws ecr get-login-password --region "${AWS_REGION}" \
 crane copy "${SOURCE%%:*}@${DIGEST}" "${ECR_REGISTRY}/${ECR_REPOSITORY}:arm64-${DIGEST#sha256:}"
 crane digest "${ECR_REGISTRY}/${ECR_REPOSITORY}:arm64-${DIGEST#sha256:}"   # prints ${DIGEST}
 
-IMAGE_DIGEST="${DIGEST}" bash workers/deploy-lambda.sh pdf-worker
+IMAGE_DIGEST="${DIGEST}" bash workers/deploy-lambda.sh pdf-everything
 ```
 
 For an `x86_64` function, select `amd64` instead of `arm64`.
@@ -563,7 +607,7 @@ ghcr.io/piyush-gambhir/pdf-everything-pdf-worker-lambda:1.0.0
 
 ## Gateway integration
 
-Nest exposes the browser operations through
+The NestJS gateway exposed the browser operations through
 `/api/v1/render/html` and `/api/v1/render/markdown`. Configure
 `PDF_RENDER_WORKER_URL` and `PDF_RENDER_WORKER_TOKEN` on Nest; the token must
 match `API_TOKEN` on this worker. Keep the worker origin private. The static

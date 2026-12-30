@@ -1,6 +1,10 @@
 # workers/
 
-Deployable runtime services grouped by dependency and scaling profile.
+The TypeScript workers before version 0.3.0. The service in
+[`../service`](../service/README.md) has taken their place, with the same
+protocols, and their images are no longer released. They stay as the reference
+that it is tested against; `pdf-worker` also renders documents that need a
+browser, where `BROWSER_WORKER_URL` or `BROWSER_WORKER_FUNCTION` names one.
 
 ## Current workers
 
@@ -8,10 +12,6 @@ Deployable runtime services grouped by dependency and scaling profile.
 | ------------------ | ---------------------------------------- | ---: | ------------------------------------------------------- |
 | `pdf-core-worker/` | 17 PDF, image, text, and form operations | 8020 | `ghcr.io/piyush-gambhir/pdf-everything-pdf-core-worker` |
 | `pdf-worker/`      | `html-to-pdf`, `markdown-to-pdf`         | 8010 | `ghcr.io/piyush-gambhir/pdf-everything-pdf-worker`      |
-
-`pdf-maker/` renders HTML and Markdown in Rust, without a browser, and has the
-API of `pdf-worker`. It is not published yet; see its
-[README](pdf-maker/README.md).
 
 `pdf-core-worker` participates in the root pnpm workspace so it can share the
 public Zod contracts with Nest and the console. Nest calls its private internal
@@ -28,10 +28,6 @@ uses the repository root as its Docker build context because it shares
 `@pdf-everything/types`; the Chromium worker folder remains a standalone build
 context.
 
-`pdf-tools/` has the 17 operations of `pdf-core-worker` in Rust, behind the same
-internal protocol. It is not published yet; see its
-[README](pdf-tools/README.md).
-
 ## Image targets
 
 - `deploy/docker/Dockerfile`: `linux/amd64` and `linux/arm64` image for Cloud
@@ -42,8 +38,8 @@ internal protocol. It is not published yet; see its
 - `pdf-core-worker/Dockerfile --target lambda`: pdf-core-worker with the
   AWS Lambda Web Adapter. The default target is the standard image.
 
-`bash workers/deploy-lambda.sh <pdf-worker|pdf-core-worker>` builds a worker's
-Lambda image, pushes it to ECR and deploys it behind a function URL; see
+`bash workers/deploy-lambda.sh <pdf-everything|pdf-worker|pdf-core-worker>` builds
+a Lambda image, pushes it to ECR and deploys it behind a function URL; see
 [Deploy to AWS Lambda](DEPLOYMENT.md#deploy-to-aws-lambda).
 
 Build locally from the repository root:
@@ -77,12 +73,8 @@ The root workflows are authoritative:
 
 - `.github/workflows/workers-ci.yml` tests both workers, smoke-tests both
   standard images, renders both browser inputs, and verifies the Lambda image.
-- `.github/workflows/publish-worker-images.yml` publishes the core, browser, and
-  Lambda images with OCI metadata and build attestations.
-
-Every publishing run creates an immutable `sha-<commit>` tag. `main` also gets
-`latest`; other branches get `edge`. A tag such as `workers-v1.0.0` publishes
-the corresponding `1.0.0` image tag.
+- `.github/workflows/publish-worker-images.yml` can still publish these images
+  by hand, if a security fix is needed.
 
 The earlier per-operation images remain as historical artifacts but are
 superseded by `pdf-worker`. For full deployment instructions, including Docker,

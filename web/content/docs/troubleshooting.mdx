@@ -26,18 +26,22 @@ console origins at build time.
 4. Inspect the browser network request for CORS or mixed-content failures.
 5. Confirm the deployed API allows the console origin.
 
-## The API returns `worker_unavailable`
+## The service is not ready
 
-Check the corresponding readiness route:
+The service ends when a process of one kind does not start, and its log says why.
+`GET /api/ready` says how they are locked up, under `sandbox`.
 
-```bash
-curl --fail http://pdf-core-worker:8020/ready
-curl --fail http://pdf-worker:8010/ready
-```
+- "cannot lock a worker down": the container runtime refuses to filter system
+  calls. Allow `seccomp`, or accept less with `SANDBOX=limits`.
+- "cannot write to": `STORAGE_DIR` is not writable for user 1000. Mount a volume
+  there.
 
-Then verify the worker URL, service discovery, port, and bearer-token pair. A
-token mismatch usually returns `401`; a connection or DNS failure returns
-`503` from Nest.
+## The API answers `needs_browser`
+
+The document is not built like a proven template, or uses something that only a
+browser shows as it should; `errors` names it. Run a worker with Chromium and set
+`BROWSER_WORKER_URL`, as `compose.yaml` does, or prove your template
+([Configuration](/docs/configuration#html-and-markdown)).
 
 ## A stored result cannot be downloaded
 
@@ -45,24 +49,12 @@ Stored files expire after `FILE_TTL_HOURS` and are held in `STORAGE_DIR`.
 Confirm that:
 
 - the file has not expired;
-- the Nest process can write the directory;
+- the service can write the directory;
 - the same storage is visible to the replica handling the download;
 - a container restart did not discard an ephemeral volume.
 
-For more than one Nest replica, replace local storage with shared object
+For more than one replica, replace local storage with shared object
 storage before production.
-
-## Chromium is not ready
-
-The browser worker's `/ready` route verifies Chromium discovery. Check:
-
-- `PUPPETEER_EXECUTABLE_PATH`;
-- image architecture matches the host;
-- the container has enough memory;
-- `/tmp` is writable on Lambda;
-- required fonts and Chromium libraries are present.
-
-Begin with 2 GiB for Chromium and concurrency `1` or `2`.
 
 ## Lambda rejects the image
 
@@ -71,8 +63,7 @@ Lambda requires:
 - a Linux image targeting one architecture, not a multi-architecture index;
 - no OCI provenance index when the loader expects a single manifest;
 - an image stored in private ECR in the same Region as the function;
-- matching Lambda and image architecture;
-- a writable `/tmp` path for Chromium data.
+- matching Lambda and image architecture.
 
 The included deployment script builds with `--provenance=false` and handles the
 same-region ECR push.

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Build one worker's Lambda image, push it to ECR and deploy it behind an
-# alias-qualified function URL that streams replies.
+# Build a Lambda image, push it to ECR and deploy it behind an alias-qualified
+# function URL that streams replies.
 #
-#   bash workers/deploy-lambda.sh pdf-worker
-#   bash workers/deploy-lambda.sh pdf-core-worker
+#   bash workers/deploy-lambda.sh pdf-everything    # renders HTML and Markdown
+#   bash workers/deploy-lambda.sh pdf-worker        # the same with Chromium
+#   bash workers/deploy-lambda.sh pdf-core-worker   # the TypeScript operations
 #
-# Settings come from workers/<worker>/.env.deploy.lambda; copy the
-# .env.deploy.example next to it. AWS credentials come from the environment or
+# Settings come from service/.env.deploy.lambda, or from
+# workers/<worker>/.env.deploy.lambda; copy the .env.deploy.example next to it. AWS credentials come from the environment or
 # the AWS CLI's credential files. See workers/DEPLOYMENT.md.
 
 set -euo pipefail
@@ -17,7 +18,17 @@ WORKER="${1:-}"
 
 # Per-worker build and auth settings. TOKEN_VAR is the worker's own token
 # variable; TOKEN_HEADER is the request header that carries it.
+CONFIG_DIR="${WORKERS_DIR}/${WORKER}"
 case "$WORKER" in
+  pdf-everything)
+    CONFIG_DIR="${REPO_DIR}/service"
+    BUILD_CONTEXT="${REPO_DIR}/service"
+    DOCKERFILE="${REPO_DIR}/service/Dockerfile"
+    BUILD_TARGET="lambda"
+    TOKEN_VAR="API_TOKEN"
+    TOKEN_HEADER="Authorization"
+    TOKEN_REQUIRED=false
+    ;;
   pdf-worker)
     BUILD_CONTEXT="${WORKERS_DIR}/pdf-worker"
     DOCKERFILE="${WORKERS_DIR}/pdf-worker/deploy/lambda/Dockerfile"
@@ -35,15 +46,15 @@ case "$WORKER" in
     TOKEN_REQUIRED=false
     ;;
   *)
-    echo "usage: bash workers/deploy-lambda.sh <pdf-worker|pdf-core-worker>" >&2
+    echo "usage: bash workers/deploy-lambda.sh <pdf-everything|pdf-worker|pdf-core-worker>" >&2
     exit 2
     ;;
 esac
 
-ENV_FILE="${WORKERS_DIR}/${WORKER}/.env.deploy.lambda"
+ENV_FILE="${CONFIG_DIR}/.env.deploy.lambda"
 if [[ ! -f "$ENV_FILE" ]]; then
   echo "error: ${ENV_FILE} not found." >&2
-  echo "       copy workers/${WORKER}/.env.deploy.example to it and fill in the AWS values." >&2
+  echo "       copy the .env.deploy.example next to it and fill in the AWS values." >&2
   exit 1
 fi
 
@@ -78,7 +89,8 @@ case "$FUNCTION_URL_AUTH" in
   *) echo "error: FUNCTION_URL_AUTH must be AWS_IAM or NONE (got '$FUNCTION_URL_AUTH')" >&2; exit 1 ;;
 esac
 
-# The image's Lambda Web Adapter and the function URL must agree on the mode.
+# The program (or the Lambda Web Adapter of the older images) and the function URL must agree on
+# the mode. Both read AWS_LWA_INVOKE_MODE.
 case "$INVOKE_MODE" in
   RESPONSE_STREAM) ADAPTER_MODE="response_stream" ;;
   BUFFERED)        ADAPTER_MODE="buffered" ;;
@@ -163,6 +175,7 @@ if [[ -z "$IMAGE_DIGEST" ]]; then
   docker buildx build \
     --platform "$DOCKER_PLATFORM" \
     --provenance=false \
+    --sbom=false \
     --file "$DOCKERFILE" \
     ${BUILD_TARGET:+--target "$BUILD_TARGET"} \
     --tag "${ECR_URI}:${TAG}" \
@@ -177,6 +190,20 @@ if [[ -z "$IMAGE_DIGEST" ]]; then
     echo "error: the build reported no image digest." >&2
     exit 1
   fi
+
+  # What the registry has now, under the tag: Lambda refuses an index, which a build with an
+  # attestation makes.
+  PUSHED="$(docker buildx imagetools inspect "${ECR_URI}:${TAG}" --raw | node -e '
+    const manifest = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+    process.stdout.write(manifest.manifests ? "index" : manifest.layers ? "image" : "unknown");
+  ')"
+  if [[ "$PUSHED" != image ]]; then
+    echo "error: ${ECR_URI}:${TAG} is an image ${PUSHED}, and Lambda only takes the manifest of one" >&2
+    echo "       image. The function was not changed. Build without attestations" >&2
+    echo "       (--provenance=false --sbom=false) and for one platform." >&2
+    exit 1
+  fi
+  echo "==> Pushed a plain image manifest"
 fi
 
 MEDIA_TYPE="$(aws ecr describe-images \
@@ -271,7 +298,10 @@ if [[ "$FUNCTION_EXISTS" == true ]]; then
   aws lambda wait function-updated --function-name "$FUNCTION_NAME" --region "$AWS_REGION"
 else
   echo "==> Creating function: ${FUNCTION_NAME}"
-  SET_MEMORY="${MEMORY_MB:-2048}" SET_TIMEOUT="${TIMEOUT_S:-90}"
+  # Chromium needs far more than the engine of pdf-everything.
+  DEFAULT_MEMORY=2048
+  [[ "$WORKER" == pdf-everything ]] && DEFAULT_MEMORY=1024
+  SET_MEMORY="${MEMORY_MB:-$DEFAULT_MEMORY}" SET_TIMEOUT="${TIMEOUT_S:-90}"
   node -e '
     require("node:fs").writeFileSync(
       process.argv[1],
