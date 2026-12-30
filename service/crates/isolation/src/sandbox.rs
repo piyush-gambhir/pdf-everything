@@ -126,9 +126,6 @@ mod linux {
     /// Keeps other processes of the same user from reading the memory and the environment of this
     /// one, which hold tokens.
     pub fn hide() {
-        // Kernels before 6.4 say how large a page is only in a file that is closed from here on.
-        // What is asked now is remembered.
-        let _ = rustix::param::page_size();
         if let Err(error) = set_dumpable_behavior(DumpableBehavior::NotDumpable) {
             eprintln!("pdf-everything: other processes may read this one ({error})");
         }
