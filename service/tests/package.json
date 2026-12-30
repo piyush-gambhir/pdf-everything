@@ -1,6 +1,6 @@
 {
   "name": "@pdf-everything/service-tests",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Black-box tests of the PDF service: they start its image and talk to it over HTTP",

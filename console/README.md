@@ -3,7 +3,7 @@
 Static Next.js client for all nineteen public PDF API operations.
 
 The console contains presentation and request-building code only. It does not
-import PDF or Chromium runtimes; every workflow calls the Nest API gateway.
+import a PDF engine; every workflow calls the public API of the service.
 
 ## Development
 

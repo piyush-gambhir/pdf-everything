@@ -11,7 +11,7 @@ export const markdownToPdfTool: ToolDefinition<MarkdownToPdfRequest> = {
   category: "convert-to",
   title: "Markdown to PDF",
   description:
-    "Render Markdown with a built-in template through the isolated Chromium worker.",
+    "Render Markdown with a built-in template in an isolated process.",
   Icon: FileCode2,
   acceptMimes: [],
   acceptExtensions: [],

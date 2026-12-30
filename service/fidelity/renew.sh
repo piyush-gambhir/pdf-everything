@@ -12,6 +12,8 @@ references="$(cd "${3:-$here/references}" && pwd)"
 name="pdf-maker-references-$$"
 trap 'docker rm --force "$name" >/dev/null 2>&1' EXIT
 
+docker image inspect "$image" >/dev/null 2>&1 || docker pull --quiet "$image" >/dev/null
+
 # The digest in the registry: the image id is another hash where Docker keeps images the old way.
 digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | sed -n '1s/.*@//p')"
 [ -n "$digest" ] || digest="$(docker image inspect --format '{{.Id}}' "$image")"

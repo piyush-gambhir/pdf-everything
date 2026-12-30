@@ -79,7 +79,7 @@ They are therefore only a warning (`script_not_run`, `resource_not_loaded`).
 ### Prove a template
 
 ```bash
-export PDF_IMAGE=ghcr.io/piyush-gambhir/pdf-everything:0.3.0
+export PDF_IMAGE=ghcr.io/piyush-gambhir/pdf-everything:1.0.0
 uv run --with-requirements service/fidelity/requirements.txt \
   python service/fidelity/prove.py SAMPLES templates/receipt.json \
   --pdf-maker service/fidelity/pdf-maker.sh

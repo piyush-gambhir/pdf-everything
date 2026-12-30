@@ -1,9 +1,7 @@
 packages:
   - 'console'
   - 'web'
-  - 'backend'
   - 'types'
-  - 'workers/pdf-core-worker'
   - 'service/tests'
 
 allowBuilds:

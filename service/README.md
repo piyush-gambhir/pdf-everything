@@ -1,8 +1,8 @@
 # The PDF service
 
 One Rust program with the public API of pdf-everything, its stored files, and all 19 operations.
-It took the place of three services: the NestJS gateway in `backend/`, `workers/pdf-core-worker`
-and `workers/pdf-worker` with Chromium.
+It took the place of the three TypeScript services of version 0.2.0: the API gateway, `pdf-core-worker`
+and `pdf-worker` with Chromium.
 
 ```bash
 docker compose up --build --detach     # from the root of the repository
@@ -108,7 +108,7 @@ The [configuration page](../web/content/docs/configuration.mdx) lists them all.
 ## AWS Lambda
 
 `docker build --target lambda --provenance=false --sbom=false` makes the image (Lambda refuses the
-index that a build with attestations gives); [`workers/DEPLOYMENT.md`](../workers/DEPLOYMENT.md)
+index that a build with attestations gives); [`service/DEPLOYMENT.md`](DEPLOYMENT.md)
 says how to deploy it. It takes the events of function URLs and API Gateway, HTTP APIs (payload 2.0)
 and REST APIs (1.0), with any stage, also when they come with a plain `Invoke`. Other events are
 answered with an error that says so.
@@ -130,7 +130,6 @@ Black-box tests, against an image:
 ```bash
 docker build --target server --build-arg PROFILE=quick -t pdf-everything:local service
 pnpm install && pnpm --filter @pdf-everything/types build
-pnpm --dir workers/pdf-worker install
 pnpm --filter @pdf-everything/service-tests test:image     # PDF_IMAGE names another image
 pnpm --filter @pdf-everything/service-tests contract
 ```
