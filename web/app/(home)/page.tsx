@@ -28,19 +28,14 @@ const shortcuts = [
 
 const containers = [
   {
-    name: 'pdf-everything-api',
-    title: 'The API',
-    body: 'The one address your users and your code talk to.',
+    name: 'pdf-everything',
+    title: 'The service',
+    body: 'The API and all nineteen tools. Each document gets a process of its own, without network or files.',
   },
   {
-    name: 'pdf-everything-pdf-core-worker',
-    title: 'The PDF core worker',
-    body: 'Merges, splits, stamps and fills. It runs the seventeen tools that work on files.',
-  },
-  {
-    name: 'pdf-everything-pdf-worker',
-    title: 'The Chromium worker',
-    body: 'Turns HTML and Markdown into PDFs.',
+    name: 'pdf-everything-lambda',
+    title: 'For AWS Lambda',
+    body: 'Only turns HTML and Markdown into PDFs.',
   },
 ];
 
@@ -164,9 +159,7 @@ export default function HomePage() {
           title="Run it on your own server"
           intro={
             <>
-              <p>
-                Three published containers. The two workers sit behind the API and scale separately.
-              </p>
+              <p>One container, written in Rust, with a volume for stored files.</p>
               <Link
                 href="/docs/deployment"
                 className="text-link mt-2 inline-flex min-h-11 items-center"

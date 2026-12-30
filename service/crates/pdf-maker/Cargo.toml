@@ -1,0 +1,38 @@
+[package]
+name = "pdf-maker"
+description = "HTML and Markdown to PDF without a browser"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[features]
+# The life of a worker process that renders. Without it the crate is only the renderer: HTML or
+# Markdown and typed options in, a PDF and notes out.
+worker = ["dep:isolation"]
+
+[dependencies]
+# The engine, pinned to the commit of release v1.5.1. It is not on crates.io.
+fagus = { version = "1.5.1", git = "https://github.com/nforst/fagus", rev = "1e1286d9104592f25a47b08b92e4b5431b15a9f7", default-features = false }
+
+base64.workspace = true
+comrak = { version = "1.5.0", default-features = false }
+cssparser = "0.37.0"
+# Reads finished PDFs back; of the version whose parser the engine uses.
+hayro-interpret = { version = "0.7.0", default-features = false }
+hayro-syntax = "0.7.2"
+html5ever = "0.40.1"
+isolation = { workspace = true, optional = true }
+kurbo = "0.13.0"
+lopdf.workspace = true
+markup5ever_rcdom = "0.40.1"
+rayon = "1.12.0"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = { version = "0.11.1", default-features = false }
+unicode-normalization = "0.1.25"
+
+[lints]
+workspace = true

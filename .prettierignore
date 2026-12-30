@@ -7,3 +7,6 @@ pnpm-lock.yaml
 /storage/
 /backend/storage/
 /web/.source/
+# Checked by a hash, or by rustfmt and ruff
+/service/fidelity/
+/service/crates/**/*.json

@@ -5,47 +5,36 @@ description: Run the local stack and complete your first PDF request.
 
 ## Prerequisites
 
-- Node 26 (26.15.1 or newer)
-- pnpm 12.30.1
-- Docker when you want to run the production worker images
-- Chromium or Chrome to run the browser worker locally (outside Docker) and for
-  its integration tests
+- Docker
+- Node 26 (26.15.1 or newer) and pnpm 12.30.1 for the console and this website
 
-## Run the repository
+## Run the service
 
-Install the root workspace and start the web, console, API, and PDF core worker:
+```bash
+docker compose up --build --detach
+curl --fail http://localhost:3001/api/ready
+```
+
+Or without the repository:
+
+```bash
+docker run --rm --publish 127.0.0.1:3001:3001 ghcr.io/piyush-gambhir/pdf-everything:0.3.0
+```
+
+## Run the console and the website
 
 ```bash
 pnpm install
-pnpm dev
+pnpm --filter @pdf-everything/types build
+pnpm --filter @pdf-everything/console --filter @pdf-everything/web dev
 ```
 
-The Chromium worker owns a separate lockfile. Start it in another terminal:
-
-```bash
-cd workers/pdf-worker
-pnpm install
-pnpm dev
-```
-
-Default local addresses:
-
-| Surface         | URL                                             |
-| --------------- | ----------------------------------------------- |
-| Console         | `http://localhost:3000/pdf-everything/console/` |
-| API             | `http://localhost:3001/api`                     |
-| Swagger UI      | `http://localhost:3001/api/docs`                |
-| Website + docs  | `http://localhost:3002/pdf-everything/`         |
-| PDF core worker | `http://localhost:8020`                         |
-| Chromium worker | `http://localhost:8010`                         |
-
-Verify the three runtime services:
-
-```bash
-curl --fail http://localhost:3001/api/health
-curl --fail http://localhost:8020/ready
-curl --fail http://localhost:8010/ready
-```
+| Surface        | URL                                             |
+| -------------- | ----------------------------------------------- |
+| Console        | `http://localhost:3000/pdf-everything/console/` |
+| API            | `http://localhost:3001/api`                     |
+| Swagger UI     | `http://localhost:3001/api/docs`                |
+| Website + docs | `http://localhost:3002/pdf-everything/`         |
 
 ## Merge two PDFs
 
@@ -73,8 +62,7 @@ curl --fail -X POST "$API_ORIGIN/api/v1/organize/rotate" \
 
 ## Render Markdown
 
-HTML and Markdown accept JSON through the public Nest API. Nest forwards the
-validated request to the private Chromium worker:
+HTML and Markdown are sent as JSON:
 
 ```bash
 curl --fail -X POST "$API_ORIGIN/api/v1/render/markdown" \

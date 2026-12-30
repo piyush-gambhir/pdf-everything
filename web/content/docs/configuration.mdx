@@ -20,68 +20,124 @@ The console is a static export mounted at `/pdf-everything/console`.
 
 | Variable                  | Required   | Default                                                    | Purpose                 |
 | ------------------------- | ---------- | ---------------------------------------------------------- | ----------------------- |
-| `NEXT_PUBLIC_API_ORIGIN`  | production | `http://localhost:3001`                                    | Public Nest API origin  |
+| `NEXT_PUBLIC_API_ORIGIN`  | production | `http://localhost:3001`                                    | Origin of the service   |
 | `NEXT_PUBLIC_SITE_ORIGIN` | no         | local web server in development; same origin in production | Website and docs origin |
 
 These values are compiled into the static JavaScript bundle. Rebuild the
 console after changing them.
 
-## Nest API
+## PDF service
 
-| Variable                       | Default                 | Purpose                                                 |
-| ------------------------------ | ----------------------- | ------------------------------------------------------- |
-| `API_PORT`                     | `3001`                  | Public HTTP port                                        |
-| `STORAGE_DIR`                  | `./storage`             | Temporary local file directory                          |
-| `FILE_TTL_HOURS`               | `24`                    | Stored-file lifetime                                    |
-| `PDF_CORE_WORKER_URL`          | `http://127.0.0.1:8020` | Core worker origin                                      |
-| `PDF_CORE_WORKER_TOKEN`        | unset                   | Bearer token sent to the core worker                    |
-| `PDF_RENDER_WORKER_URL`        | `http://127.0.0.1:8010` | Chromium worker origin                                  |
-| `PDF_RENDER_WORKER_TOKEN`      | unset                   | Bearer token sent to the Chromium worker                |
-| `MAX_UPLOAD_MB`                | `100`                   | Largest multipart request, and each file or field in it |
-| `PDF_CORE_WORKER_TIMEOUT_MS`   | `120000`                | Deadline for a core worker exchange (then `504`)        |
-| `PDF_RENDER_WORKER_TIMEOUT_MS` | `60000`                 | Deadline for a render worker exchange (then `504`)      |
+| Variable              | Default        | Purpose                                                               |
+| --------------------- | -------------- | --------------------------------------------------------------------- |
+| `API_PORT`            | `3001`         | Port of the public API                                                |
+| `STORAGE_DIR`         | `./storage`    | Directory of stored files; `/app/storage` in the image                |
+| `FILE_TTL_HOURS`      | `24`           | Stored-file lifetime                                                  |
+| `MAX_UPLOAD_MB`       | `100`          | Largest multipart request, and each file in it                        |
+| `API_JSON_BODY_LIMIT` | `8mb`          | Largest JSON request                                                  |
+| `CORS_ORIGIN`         | any origin     | Comma-separated origins that browsers may call from, with credentials |
+| `SPOOL_DIR`           | in the storage | Where large requests and results wait, in files that have no name     |
+| `MAX_SPOOL_BYTES`     | `2147483648`   | The most that waits there; then `503 storage_full`                    |
+| `MAX_STORAGE_BYTES`   | `10737418240`  | The most that stored files take; then `503 storage_full`              |
+| `SANDBOX`             | `required`     | What must protect the processes; `limits` where seccomp is refused    |
 
-Uploads are held in memory until a worker answers. A multipart request larger
-than `MAX_UPLOAD_MB` is refused with `413` before it is read, and one that does
-not declare its `Content-Length` with `411`. The render routes accept no files.
+**The public API has no token**, and stored files can be read by anyone who has
+their address. Keep it on a private network or behind a gateway that knows its
+callers, and set `CORS_ORIGIN` to the origins that need it: without it, any website
+that a person inside the network opens can use the service through their browser.
+
+A multipart request larger than `MAX_UPLOAD_MB` is refused with `413` before it
+is read, and one that does not declare its `Content-Length` with `411`. The
+render routes accept no files. The fields beside the files may have 1 MB together.
+A client that sends or reads less than 1 MB in 30 seconds is cut off.
 
 `FILE_TTL_HOURS` must be positive. Expired files stop being accessible immediately;
-the API removes expired references and unreferenced content at startup and every
-minute while running.
+the service removes expired references and unreferenced content at startup and
+every minute while running.
 
-The current file store is local filesystem storage. A horizontally scaled Nest
-deployment needs shared object storage or sticky routing; otherwise one replica
-cannot read a file created by another replica.
+The current file store is local filesystem storage. Several replicas need shared
+object storage or sticky routing; otherwise one replica cannot read a file
+created by another.
 
-## PDF core worker
+### Operations on files
 
-| Variable                | Default     | Purpose                                        |
-| ----------------------- | ----------- | ---------------------------------------------- |
-| `PORT`                  | `8020`      | Worker HTTP port                               |
-| `WORKER_API_TOKEN`      | unset       | Bearer token required on execution routes      |
-| `MAX_REQUEST_BYTES`     | `157286400` | Maximum internal JSON request body             |
-| `MAX_ACTIVE_OPERATIONS` | `2`         | Operations at once; more get `503 worker_busy` |
+| Variable                     | Default              | Purpose                                        |
+| ---------------------------- | -------------------- | ---------------------------------------------- |
+| `MAX_ACTIVE_OPERATIONS`      | `2`                  | Operations at once; more get `503 worker_busy` |
+| `OPERATION_TIMEOUT_MS`       | `110000`             | Longest operation, then `504`                  |
+| `MAX_OPERATION_MEMORY_BYTES` | from the container's | Most memory for one operation, see below       |
+| `MAX_OUTPUT_BYTES`           | `268435456`          | Largest result, then `422 output_too_large`    |
+| `TOOLS_PORT`                 | `8020`               | Port of the internal protocol                  |
+| `WORKER_API_TOKEN`           | unset                | Its bearer token                               |
+| `MAX_TOOLS_REQUEST_BYTES`    | `157286400`          | Its largest request                            |
 
-`WORKER_API_TOKEN` must match `PDF_CORE_WORKER_TOKEN` on Nest.
+### HTML and Markdown
 
-## Chromium worker
+| Variable                     | Default              | Purpose                                                          |
+| ---------------------------- | -------------------- | ---------------------------------------------------------------- |
+| `MAX_ACTIVE_RENDERS`         | `4`                  | Renders at once; more get `503 worker_busy`                      |
+| `RENDER_DEADLINE_MS`         | `30000`              | Longest render, then `504`                                       |
+| `MAX_PDF_PAGES`              | `200`                | Most pages                                                       |
+| `MAX_PDF_BYTES`              | `26214400`           | Largest PDF                                                      |
+| `MAX_RENDER_MEMORY_BYTES`    | from the container's | Most memory for one document, see below                          |
+| `MAX_RENDER_REQUEST_BYTES`   | `5242880`            | Largest document, and largest request of the internal protocol   |
+| `RENDER_TIMING_LOG`          | on                   | One JSON line per render; `off` stops it                         |
+| `SOURCE_DATE_EPOCH`          | unset                | Fixed creation date: the same document then gives the same bytes |
+| `RENDER_PORT`                | `8010`               | Port of the internal protocol                                    |
+| `API_TOKEN`                  | unset                | Its bearer token                                                 |
+| `BROWSER_WORKER_URL`         | unset                | A `pdf-worker` for documents that need a browser                 |
+| `BROWSER_WORKER_FUNCTION`    | unset                | The same as a Lambda function, by name or ARN                    |
+| `BROWSER_WORKER_TOKEN`       | unset                | The bearer token of either                                       |
+| `MAX_ACTIVE_BROWSER_RENDERS` | `4`                  | Documents there at once; more get `503 worker_busy`              |
+| `BROWSER_DEADLINE_MS`        | `55000`              | Longest request whose document goes there, then `504`            |
+| `TEMPLATES_DIR`              | `/templates`         | Directory of the templates whose documents are drawn here        |
+| `ACCEPT_UNPROVEN_TEMPLATES`  | `false`              | `true` also draws documents of other templates, see below        |
 
-| Variable                    | Default       | Purpose                                         |
-| --------------------------- | ------------- | ----------------------------------------------- |
-| `PORT`                      | `8010`        | Worker HTTP port                                |
-| `API_TOKEN`                 | unset         | Bearer token required on render routes          |
-| `MAX_REQUEST_BYTES`         | `5242880`     | Maximum JSON body                               |
-| `MAX_ACTIVE_RENDERS`        | `4`           | Renders at once; more get `503 worker_busy`     |
-| `RENDER_TIMING_LOG`         | on            | One JSON timing line per render; `off` stops it |
-| `PUPPETEER_EXECUTABLE_PATH` | auto-detected | Chromium executable                             |
+Only documents that are built like a proven template are drawn by the service, since
+only those are known to look as in Chromium. The three Markdown templates are proven;
+for HTML of your own,
+[prove your templates](https://github.com/piyush-gambhir/pdf-everything/blob/main/service/crates/pdf-maker/README.md#prove-a-template)
+and put the files into `TEMPLATES_DIR`. All other documents go to the browser worker,
+or are refused with `422 needs_browser` when there is none. With
+`ACCEPT_UNPROVEN_TEMPLATES=true` most of them are drawn as well, and some will have a
+word on another line or a row on another page than in Chromium.
 
-`API_TOKEN` must match `PDF_RENDER_WORKER_TOKEN` on Nest.
+`BROWSER_WORKER_FUNCTION` is invoked directly, with the role of the ECS task or
+Lambda function that the service runs as. It needs `lambda:InvokeFunction` on that
+function and `AWS_REGION`, unless an ARN names the region.
+
+### Memory
+
+The service divides the memory of its container: 128 MB for the process that
+listens, a sixteenth for connections, 32 MB for each process that waits, and the
+rest among the jobs that may run at once. An operation on files gets twice the
+share of a document to render. With 2 GB these are 424 MB and 212 MB. With less
+memory fewer jobs run at once, unless `MAX_ACTIVE_OPERATIONS` or
+`MAX_ACTIVE_RENDERS` say otherwise. The whole service needs 1 GB and does not start
+with less. Rendering alone (`serve render`, or the Lambda image) needs 512 MB.
+
+A file that needs more than its share is tried again with what nobody uses: up to
+1,484 MB for an operation with 2 GB. All together never have more than the
+container. Room for a document to render always stays; while a very large file has
+nearly everything, other operations on files get `503 worker_busy`.
+
+- `413` with the title `needs_more_memory` is final: the file does not fit into
+  the most that this server can give. Give the container more memory. Where
+  `MAX_OPERATION_MEMORY_BYTES` or `MAX_RENDER_MEMORY_BYTES` is set, that is the most.
+- `503` with the title `worker_busy` can be retried: other jobs have the memory now.
+
+### Names from version 0.2.0
+
+`PDF_CORE_WORKER_TIMEOUT_MS` (`120000`) and `PDF_RENDER_WORKER_TIMEOUT_MS`
+(`60000`) still say how long the public API waits, for `worker_timeout` and
+`render_worker_timeout`. `PDF_CORE_WORKER_URL`, `PDF_RENDER_WORKER_URL` and their
+tokens have no effect. When the program serves only one internal protocol
+(`serve render`, `serve tools`), `PORT` and `MAX_REQUEST_BYTES` mean the same as
+in the image it replaces.
 
 ## Secret handling
 
-- Keep worker tokens in the target platform's secret manager.
-- Never include worker tokens in `NEXT_PUBLIC_*` variables.
-- Never expose private worker URLs to the console.
-- Use long, independently generated values for the two worker groups.
-- Rotate a worker token by updating the worker first, then Nest during a
-  controlled rollout.
+- Keep the tokens in the target platform's secret manager.
+- Never include them in `NEXT_PUBLIC_*` variables.
+- Never publish the internal ports.
+- Use long, independently generated values for the two internal protocols.

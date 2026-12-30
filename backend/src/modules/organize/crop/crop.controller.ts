@@ -24,7 +24,11 @@ export class CropController {
   @Post('crop')
   @HttpCode(200)
   @UseInterceptors(FileInterceptor('file'))
-  @ApiOperation({ summary: 'Crop pages by trimming margins (in PDF points, 1pt = 1/72 inch)' })
+  @ApiOperation({
+    summary: 'Crop pages by trimming margins (in PDF points, 1pt = 1/72 inch)',
+    description:
+      'Cropping hides, it does not remove: what is cut off stays in the file, and any editor can show it again.',
+  })
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiBody({
     schema: {

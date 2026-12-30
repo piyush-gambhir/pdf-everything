@@ -1,0 +1,37 @@
+[package]
+name = "isolation"
+description = "Runs each job in a process of its own, locked down and with limits"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[features]
+# The side that starts the processes. A program that only is one leaves it out.
+pool = ["dep:bytes", "dep:tempfile", "dep:tokio"]
+# Only for tests: a job that holds the words "crash this worker" does.
+crash-test = []
+
+[dependencies]
+bytes = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+tempfile = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock = "0.4.8"
+libc = "0.2.192"
+rustix.workspace = true
+seccompiler = "0.5.0"
+
+[lints]
+workspace = true
+
+[[test]]
+name = "pool"
+required-features = ["pool"]
+# It is the worker too, for which it needs a main function of its own.
+harness = false

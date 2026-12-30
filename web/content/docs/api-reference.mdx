@@ -188,7 +188,7 @@ Fill options:
 Field values can be a string, boolean, or string array. The fill response also
 sets `X-Filled-Fields` and `X-Missing-Fields`.
 
-## Browser rendering
+## HTML and Markdown
 
 | Operation       | Endpoint                  | Body                                       |
 | --------------- | ------------------------- | ------------------------------------------ |
@@ -211,6 +211,16 @@ object JSON-encoded in an `options` text field. The renderer loads nothing over
 the network and runs no page scripts: embed images, fonts, and stylesheets as
 `data:` URIs.
 
+The renderer is not a browser. It draws documents that are built like a template
+that was proven against Chromium, and passes all others on to a worker with
+Chromium ([Configuration](/docs/configuration#html-and-markdown)). A service without
+one refuses them with `422`, the title `needs_browser`, and the reasons in `errors`,
+such as `{ "code": "template_not_proven", "detail": "element html>body>p" }`. The
+answer to the same document stays the same, so do not retry it.
+
+`X-PDF-Renderer` says which engine made the PDF, `fagus` or `chromium`, and
+`X-PDF-Renderer-Reason` why it was not the first, as one or more codes.
+
 ## Errors
 
 Failures are JSON problem documents:
@@ -225,9 +235,11 @@ Failures are JSON problem documents:
 ```
 
 Treat `title` and `detail` as user-safe summaries. Do not retry validation
-errors. Retry worker-unavailable responses only with bounded exponential
-backoff. A `503` titled `worker_busy` means a worker is at its concurrency
-limit; a `504` means a worker did not answer within the gateway's deadline.
+errors. Retry a `503` only with bounded exponential backoff: `worker_busy` means
+that as many jobs run as may, `storage_full` that there is no room for the
+request now. A `504` means that the job did not finish in its time.
+A `413` titled `needs_more_memory` means that the file is too large for the memory
+of this server; it stays so until the server gets more.
 If you disconnect before the reply, the job is stopped where possible, and with
 `?output=ref` its result may not be stored.
 Uploads above `MAX_UPLOAD_MB` (default 100) are refused with `413`.

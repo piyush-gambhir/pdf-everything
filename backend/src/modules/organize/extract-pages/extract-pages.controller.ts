@@ -24,7 +24,11 @@ export class ExtractPagesController {
   @Post('extract-pages')
   @HttpCode(200)
   @UseInterceptors(FileInterceptor('file'))
-  @ApiOperation({ summary: 'Extract specified pages into a new PDF' })
+  @ApiOperation({
+    summary: 'Extract specified pages into a new PDF',
+    description:
+      'This is not redaction: a drawing or font that a removed page shares with a kept page stays in the file as a whole. Do not use it to protect information in such drawings.',
+  })
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiBody({
     schema: {

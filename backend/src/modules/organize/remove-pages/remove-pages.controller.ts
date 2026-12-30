@@ -24,7 +24,11 @@ export class RemovePagesController {
   @Post('remove-pages')
   @HttpCode(200)
   @UseInterceptors(FileInterceptor('file'))
-  @ApiOperation({ summary: 'Remove specified pages from a PDF' })
+  @ApiOperation({
+    summary: 'Remove specified pages from a PDF',
+    description:
+      'This is not redaction: a drawing or font that a removed page shares with a kept page stays in the file as a whole. Do not use it to protect information in such drawings.',
+  })
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiBody({
     schema: {

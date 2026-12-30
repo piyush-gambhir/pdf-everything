@@ -4,6 +4,7 @@ packages:
   - 'backend'
   - 'types'
   - 'workers/pdf-core-worker'
+  - 'service/tests'
 
 allowBuilds:
   '@nestjs/core': true

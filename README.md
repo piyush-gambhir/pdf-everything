@@ -28,51 +28,59 @@ Merging three PDFs (left) and the text extracted from the merged file (right).
 
 ## Stack
 
-- **Monorepo**: pnpm workspaces + Turborepo
-- **Console**: Next.js + shadcn/ui
-- **Backend**: thin NestJS REST gateway + OpenAPI/Swagger
-- **PDF core worker**: 17 `pdf-lib`/`pdfjs-dist`/`sharp` operations
-- **Browser worker**: HTML/Markdown rendering through Chromium
+- **Service**: one Rust program with the public API, stored files, and all
+  operations: [Fagus](https://github.com/nforst/fagus) for HTML and Markdown,
+  [lopdf](https://github.com/J-F-Liu/lopdf) for PDFs, PDFium for text. Each
+  document gets a process of its own, without network or files
+- **Console**: Next.js + shadcn/ui, a static export
+- **Monorepo**: pnpm workspaces + Turborepo for the TypeScript parts, a Cargo
+  workspace for the service
 
 ## Layout
 
 ```
+service/              The PDF service (Rust)
 console/              Next.js app (the PDF tool console)
 web/                  Marketing site + Fumadocs documentation
-backend/              NestJS API
-types/                Zod schemas shared by console + backend
-workers/
-├── pdf-core-worker/  Existing PDF/image/text/form operations
-└── pdf-worker/       HTML/Markdown -> PDF (shared headless Chrome runtime)
+types/                Zod schemas of the API, for the console
+backend/, workers/    The TypeScript services before version 0.3.0
 ```
 
-> **PDF execution lives in workers.** Nest owns the stable public API, file
-> storage, validation, and orchestration; the static Next.js console calls that
-> same API. See [`workers/README.md`](workers/README.md).
+> `backend/` and `workers/` are no longer released. They stay for a while as the
+> reference that the service is tested against. `workers/pdf-worker`, with Chromium,
+> still renders all HTML that is not built like a proven template
+> (`BROWSER_WORKER_URL`); `compose.yaml` starts its image of version 0.2.0.
+
+## Run it
+
+```bash
+docker compose up --build --detach
+curl --fail http://localhost:3001/api/ready
+```
+
+| Surface            | Local URL                                                                |
+| ------------------ | ------------------------------------------------------------------------ |
+| API                | http://localhost:3001/api                                                |
+| Swagger UI         | http://localhost:3001/api/docs                                           |
+| Internal protocols | ports 8010 and 8020, not published ([service/README](service/README.md)) |
 
 ## Develop
 
 ```bash
 pnpm install
-pnpm dev
-
-# Chromium worker has an independent lockfile
-cd workers/pdf-worker
-pnpm install
-pnpm dev
+pnpm --filter @pdf-everything/types build
+pnpm --filter @pdf-everything/console --filter @pdf-everything/web dev
 ```
 
-| Surface         | Local URL                                     |
-| --------------- | --------------------------------------------- |
-| Console         | http://localhost:3000/pdf-everything/console/ |
-| Nest API        | http://localhost:3001/api                     |
-| Swagger UI      | http://localhost:3001/api/docs                |
-| Web + docs      | http://localhost:3002/pdf-everything/         |
-| PDF core worker | http://localhost:8020                         |
-| Chromium worker | http://localhost:8010                         |
+| Surface    | Local URL                                     |
+| ---------- | --------------------------------------------- |
+| Console    | http://localhost:3000/pdf-everything/console/ |
+| Web + docs | http://localhost:3002/pdf-everything/         |
 
-Read the [documentation](web/content/docs/index.mdx) or the complete
-[deployment guide](web/content/docs/deployment.mdx).
+Read the [documentation](web/content/docs/index.mdx), the
+[deployment guide](web/content/docs/deployment.mdx), or how
+[the service](service/README.md) works. To move from version 0.2.0, see
+[RELEASING.md](RELEASING.md#moving-an-installation-from-020).
 
 See the [maintenance review](docs/maintenance-review.md) for cleanup findings,
 remaining reliability work, and the
@@ -83,18 +91,17 @@ evidence, effort, and the owner question it needs answered.
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
+docker build --target test --build-arg PROFILE=quick service
+docker build --target server --build-arg PROFILE=quick -t pdf-everything:local service
 pnpm --dir workers/pdf-worker install --frozen-lockfile
-pnpm --dir workers/pdf-worker build
-pnpm --dir workers/pdf-worker test
-pnpm --dir workers/pdf-worker test:integration
-pnpm verify:stack
+pnpm --filter @pdf-everything/service-tests test:image
+pnpm --filter @pdf-everything/service-tests contract
 ```
 
-`verify:stack` needs a locally installed Chrome/Chromium and the compiled API,
-shared types, and both workers. It starts isolated local processes, checks all 19
-operations and file storage through the gateway, then removes its temporary
-documents. See the [upgrade playbook](docs/upgrade-playbook.md) for container,
-browser, and dependency verification.
+The last two start the image and test it over HTTP: all operations, the console's
+own calls, hostile and heavy requests, and 200 requests whose answers are compared
+with those of version 0.2.0. `pnpm verify:stack` still checks the TypeScript
+services.
 
 ### TypeScript versions
 
