@@ -21,7 +21,7 @@ base64.workspace = true
 comrak = { version = "1.5.0", default-features = false }
 cssparser = "0.37.0"
 # Reads finished PDFs back; of the version whose parser the engine uses.
-hayro-interpret = { version = "0.7.0", default-features = false }
+hayro-interpret = { version = "0.10.0", default-features = false }
 hayro-syntax = "0.7.2"
 html5ever = "0.40.1"
 isolation = { workspace = true, optional = true }
