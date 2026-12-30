@@ -54,15 +54,28 @@ async function look(pdf: Buffer, field: string, widget = 0): Promise<string> {
 const places = (drawing: string) =>
   [...drawing.matchAll(/^1 0 0 1 (\S+) (\S+) Tm$/gm)].map((match) => Number(match[1]));
 
-/**
- * PDFium gives the letters of a word that runs to the left in reverse, though the PDF has them in
- * their order. The same letters have to be there.
- */
-function inOrder(found: string, text: string): string {
-  const letters = (value: string) => [...value].sort().join('');
-  const toTheLeft = /[\u0590-\u06ff]/.test(text);
-  return toTheLeft && letters(found) === letters(text) ? text : found;
+/** The texts that a page or a look says it shows, for readers that search and copy. */
+async function marked(pdf: Buffer): Promise<string[]> {
+  return (await streams(pdf)).flatMap((stream) =>
+    [...stream.matchAll(/ActualText <FEFF([0-9A-F]*)>/g)].map((match) =>
+      Buffer.from(match[1]!, 'hex').swap16().toString('utf16le'),
+    ),
+  );
 }
+
+/** Every stream of a file, unpacked, whether anything leads to it or not. */
+async function streams(pdf: Buffer): Promise<string[]> {
+  const doc = await PDFDocument.load(pdf);
+  return doc.context
+    .enumerateIndirectObjects()
+    .flatMap(([, object]) =>
+      object instanceof PDFRawStream && !/DCTDecode/.test(object.dict.toString())
+        ? [Buffer.from(decodePDFRawStream(object).decode()).toString('latin1')]
+        : [],
+    );
+}
+
+const runsToTheLeft = (text: string) => /[\u0590-\u06ff]/.test(text);
 
 describe('watermarks', () => {
   /** The middle of the capital letters on the page. */
@@ -99,7 +112,9 @@ describe('watermarks', () => {
     ['mixed', 'DRAFT गोपनीय 2026 机密'],
   ])('can be in %s', async (_, text) => {
     const pdf = await watermarkPdf(await blank(), { text, rotation: 0, fontSize: 30 });
-    expect(inOrder((await extractText(pdf)).text, text)).toBe(text);
+    expect(await marked(pdf)).toEqual([text]);
+    // PDFium gives the letters of such words in reverse, though the PDF has them in order.
+    if (!runsToTheLeft(text)) expect((await extractText(pdf)).text).toBe(text);
     // Only the characters that are needed come along.
     expect(pdf.length).toBeLessThan(40_000);
   });
@@ -133,10 +148,38 @@ describe('images', () => {
         ),
     ],
   ])('takes %s', async (_, make) => {
-    const doc = await PDFDocument.load(
-      await imagesToPdf([await make()], { pageSize: 'auto', margin: 0 }),
-    );
+    const file = await make();
+    const doc = await PDFDocument.load(await imagesToPdf([file], { pageSize: 'auto', margin: 0 }));
     expect(doc.getPage(0).getSize()).toEqual({ width: 60, height: 40 });
+    const images = doc.context
+      .enumerateIndirectObjects()
+      .map(([, object]) => object)
+      .filter((object): object is PDFRawStream => object instanceof PDFRawStream)
+      .filter((object) => object.dict.get(name('Subtype')) === name('Image'));
+    expect(images).toHaveLength(1);
+    const isJpeg = images[0]!.dict.get(name('Filter')) === name('DCTDecode');
+    const pixels = isJpeg
+      ? await sharp(images[0]!.contents).toColourspace('srgb').raw().toBuffer()
+      : decodePDFRawStream(images[0]!).decode();
+    const color = pixels.subarray(0, 3);
+    // Ink cannot show this blue, so the picture itself says what is right.
+    const expected = await sharp(file).toColourspace('srgb').removeAlpha().raw().toBuffer();
+    [...expected.subarray(0, 3)].forEach((part, index) =>
+      expect(Math.abs(color[index]! - part)).toBeLessThan(12),
+    );
+    expect(expected[2]).toBeGreaterThan(expected[0]! + 60);
+  });
+
+  it('keeps the transparency of a PNG', async () => {
+    const background = { r: 200, g: 30, b: 10, alpha: 0.5 };
+    const png = await sharp({ create: { width: 6, height: 4, channels: 4, background } })
+      .png()
+      .toBuffer();
+    const all = (await streams(await imagesToPdf([png], {}))).map((stream) =>
+      Buffer.from(stream, 'latin1'),
+    );
+    expect(all).toContainEqual(Buffer.alloc(24, 128));
+    expect(all).toContainEqual(Buffer.concat(Array(24).fill(Buffer.from([200, 30, 10]))));
   });
 
   it('says that a file is no image', async () => {
@@ -186,7 +229,14 @@ describe('pages from other files', () => {
       'choice',
     ]);
     expect((await extractFormData(second!)).map((field) => field.name)).toEqual(['choice']);
-    expect((await extractFormData(second!))[0]!.options).toEqual(['one']);
+    // The button on the second page is still the second choice.
+    const [choice] = await extractFormData(second!);
+    expect(choice).toMatchObject({ value: null, options: ['two'] });
+    const { pdf } = await fillForm(second!, { fields: { choice: 'two' } });
+    expect((await extractFormData(pdf))[0]!.value).toBe('two');
+    expect(await look(pdf, 'choice')).toMatch(/ c\nQ\nf\n/);
+    const refilled = await post('forms-fill', [second!], { fields: { choice: 'one' } });
+    expect(refilled.status).toBe(400);
   });
 
   it('keep links to named places', async () => {
@@ -221,9 +271,13 @@ describe('pages from other files', () => {
       .getPage(0)
       .node.Annots()!
       .asArray()
-      .map((annotation) =>
-        out.context.lookup(annotation, PDFDict).lookup(name('Dest'), PDFArray).get(0),
-      );
+      .map((annotation) => {
+        const dict = out.context.lookup(annotation, PDFDict);
+        const action = dict.lookupMaybe(name('A'), PDFDict);
+        return (action?.lookup(name('D')) ?? dict.lookup(name('Dest'))) as PDFArray;
+      })
+      .map((target) => target.get(0));
+    // The page is not in the file.
     expect(out.context.lookup(targets[0] as PDFRef)).toBeUndefined();
     expect(targets[1]).toBe(out.getPage(1).ref);
   });
@@ -368,7 +422,8 @@ describe('forms', () => {
     );
     for (const flatten of [false, true]) {
       const { pdf } = await fillForm(file, { fields: { text }, flatten });
-      if (flatten) expect(inOrder((await extractText(pdf)).text, text)).toBe(text);
+      expect(await marked(pdf)).toEqual([text]);
+      if (flatten && !runsToTheLeft(text)) expect((await extractText(pdf)).text).toBe(text);
       if (!flatten) expect((await extractFormData(pdf))[0]!.value).toBe(text);
     }
   });
@@ -385,7 +440,15 @@ describe('forms', () => {
       secret.addToPage(doc.getPage(0), { ...box, hidden: true });
     });
     const flat = await flattenForm(file);
-    expect((await extractText(flat)).text).not.toContain('SECRET');
+    const all =
+      (await streams(flat)).join() +
+      (await PDFDocument.load(flat)).context
+        .enumerateIndirectObjects()
+        .map(([, object]) => object.toString())
+        .join();
+    expect(all).not.toContain('SECRET');
+    expect(all).not.toContain(Buffer.from('SECRET').toString('hex').toUpperCase());
+    expect(all).not.toContain('005300450043005200450054');
   });
 });
 

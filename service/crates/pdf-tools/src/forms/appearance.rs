@@ -2,15 +2,19 @@
 
 use lopdf::{Dictionary, Document, Object, ObjectId};
 
-use super::layout::{Align, Bounds, Layout, boxes, one_line, paragraphs};
-use super::{Field, Kind, choices, chosen, flags, form_default, is_sorted, on_state, value_of};
+use super::layout::{
+    Align, Bounds, Layout, Line, boxes, fitted, is_line_end, one_line, paragraphs,
+};
+use super::{
+    Field, Kind, PASSWORD, choices, chosen, chosen_labels, flags, form_default, is_sorted,
+    on_state, value_of,
+};
 use crate::error::Result;
 use crate::fonts::Pen;
 use crate::ops::{Color, Ops};
 use crate::pdf::{self, Pdf, Rect, lookup, number, numbers, text};
 
 const MULTILINE: i64 = 1 << 12;
-const PASSWORD: i64 = 1 << 13;
 const FILE: i64 = 1 << 20;
 const COMB: i64 = 1 << 24;
 
@@ -186,15 +190,15 @@ impl<'a> Artist<'a> {
                 Self::wear(pdf, widget, &style, vec![("N", ops, fonts)])
             }
             Kind::Dropdown => {
-                let value = chosen(pdf, field).into_iter().next().unwrap_or_default();
-                // The value of a choice can differ from what people see.
-                let value = shown_choice(pdf, field, &value).unwrap_or(value);
-                let layout = one_line(
-                    &mut self.pen,
-                    &value,
-                    Align::Left,
+                let value = chosen_labels(pdf, field)
+                    .into_iter()
+                    .next()
+                    .unwrap_or_default();
+                let bounds = style.inside(1.0);
+                let layout = fitted(
                     style.size,
-                    style.inside(1.0),
+                    |size| one_line(&mut self.pen, &value, Align::Left, size, bounds),
+                    |layout| layout.is_inside(bounds.width, bounds.height),
                 )?;
                 let (ops, fonts) = self.boxed(pdf, &style, &layout, 1.0, &[])?;
                 Self::wear(pdf, widget, &style, vec![("N", ops, fonts)])
@@ -210,7 +214,10 @@ impl<'a> Artist<'a> {
             Kind::CheckBox | Kind::Radio => {
                 let state = match (on_state(pdf, widget), field.kind) {
                     (Some(state), _) => state,
-                    (None, Kind::CheckBox) => b"Yes".to_vec(),
+                    (None, Kind::CheckBox) => match super::state(pdf, field) {
+                        off if off == b"Off" => b"Yes".to_vec(),
+                        on => on,
+                    },
                     // Nothing says which choice this button stands for.
                     _ => return Ok(()),
                 };
@@ -250,10 +257,7 @@ impl<'a> Artist<'a> {
 
     fn text(&mut self, pdf: &mut Pdf, field: &Field, style: &Style) -> Result<(Ops, Dictionary)> {
         let flags = flags(pdf, field.id);
-        let mut value = text(value_of(pdf, field.id, b"V")).unwrap_or_default();
-        if flags & PASSWORD != 0 {
-            value = "*".repeat(value.chars().count());
-        }
+        let value = text(value_of(pdf, field.id, b"V")).unwrap_or_default();
         let own = value_of(pdf, field.id, b"Q");
         let quadding = if own.is_null() {
             form_default(pdf, b"Q")
@@ -268,7 +272,12 @@ impl<'a> Artist<'a> {
         let length = value_of(pdf, field.id, b"MaxLen").as_i64().ok();
         let pen = &mut self.pen;
         if flags & MULTILINE != 0 {
-            let layout = paragraphs(pen, &value, align, style.size, style.inside(1.0))?;
+            let bounds = style.inside(1.0);
+            let layout = fitted(
+                style.size,
+                |size| paragraphs(pen, &value, align, size, bounds),
+                |layout| layout.is_stacked_inside(bounds.width, bounds.height),
+            )?;
             return self.boxed(pdf, style, &layout, 1.0, &[]);
         }
         if let Some(length) = length
@@ -277,33 +286,89 @@ impl<'a> Artist<'a> {
             && flags & (PASSWORD | FILE) == 0
         {
             let count = usize::try_from(length).unwrap_or(0);
-            let layout = boxes(pen, &value, count, style.size, style.inside(0.0))?;
+            let bounds = style.inside(0.0);
+            let layout = fitted(
+                style.size,
+                |size| boxes(pen, &value, count, size, bounds),
+                |layout| layout.is_inside(bounds.width / count.max(1) as f64, bounds.height),
+            )?;
             return self.boxed(pdf, style, &layout, 0.0, &[]);
         }
-        let layout = one_line(pen, &value, align, style.size, style.inside(1.0))?;
+        let bounds = style.inside(1.0);
+        let layout = fitted(
+            style.size,
+            |size| one_line(pen, &value, align, size, bounds),
+            |layout| layout.is_inside(bounds.width, bounds.height),
+        )?;
         self.boxed(pdf, style, &layout, 1.0, &[])
     }
 
     fn list(&mut self, pdf: &mut Pdf, field: &Field, style: &Style) -> Result<(Ops, Dictionary)> {
-        let mut options = choices(pdf, field);
+        let choices = choices(pdf, field);
+        let chosen = chosen(pdf, field, &choices);
+        let mut options: Vec<(String, bool)> = choices
+            .into_iter()
+            .enumerate()
+            .map(|(place, choice)| (choice.label, chosen.contains(&Ok(place))))
+            .collect();
         if is_sorted(pdf, field) {
             options.sort();
         }
-        let chosen = chosen(pdf, field);
-        let layout = paragraphs(
-            &mut self.pen,
-            &options.join("\n"),
-            Align::Left,
+        // A line end in a label would be a choice of its own.
+        let text: Vec<String> = options
+            .iter()
+            .map(|(label, _)| label.replace(is_line_end, " "))
+            .collect();
+        let text = text.join("\n");
+        let bounds = style.inside(1.0);
+        let is_chosen = |line: &Line| {
+            options
+                .get(line.paragraph)
+                .is_some_and(|(_, chosen)| *chosen)
+        };
+        // As many whole lines as fit, from the one at the top of the list, or so that what is
+        // chosen can be seen.
+        let first = |layout: &Layout| -> Option<usize> {
+            let line = Pen::height(layout.kind, layout.size) * 1.2;
+            let fit = (((bounds.height + 0.01) / line) as usize).max(1);
+            let most = layout.lines.len().saturating_sub(fit);
+            let mut chosen = (0..layout.lines.len()).filter(|at| is_chosen(&layout.lines[*at]));
+            let given = value_of(pdf, field.id, b"TI").as_i64().unwrap_or(0);
+            let given = usize::try_from(given).unwrap_or(0);
+            let given = layout.lines.iter().position(|line| line.paragraph == given);
+            let given = given.unwrap_or(0).min(most);
+            let Some(from) = chosen.next() else {
+                return Some(given);
+            };
+            let to = chosen.next_back().unwrap_or(from);
+            if (given..given + fit).contains(&from) && to < given + fit {
+                Some(given)
+            } else {
+                (to < from + fit).then_some(from.min(most))
+            }
+        };
+        let mut layout = fitted(
             style.size,
-            style.inside(1.0),
+            |size| paragraphs(&mut self.pen, &text, Align::Left, size, bounds),
+            |layout| {
+                let mut chosen = layout.lines.iter().filter(|line| is_chosen(line));
+                chosen.all(|line| line.width <= bounds.width + 0.01) && first(layout).is_some()
+            },
         )?;
+        let top = first(&layout).unwrap_or(0);
         let height = Pen::height(layout.kind, layout.size);
         let gap = height * 0.2;
+        layout.lines.drain(..top);
+        for line in &mut layout.lines {
+            line.y += top as f64 * height * 1.2;
+        }
+        let bottom = bounds.y - height;
+        layout.lines.retain(|line| line.y > bottom);
         let [_, _, width, _] = style.outline();
         let bars: Vec<[f64; 4]> = layout
             .lines
             .iter()
-            .filter(|line| chosen.contains(&line.text))
+            .filter(|line| is_chosen(line))
             .map(|line| {
                 [
                     line.x - 1.0,
@@ -414,21 +479,6 @@ impl<'a> Artist<'a> {
         }
         Ok(looks)
     }
-}
-
-/// What people see for a value that a form gives another name inside.
-fn shown_choice(pdf: &Pdf, field: &Field, value: &str) -> Option<String> {
-    value_of(pdf, field.id, b"Opt")
-        .as_array()
-        .ok()?
-        .iter()
-        .filter_map(|option| pdf.resolve(option).as_array().ok())
-        .find(|pair| {
-            pair.first()
-                .and_then(|inside| text(pdf.resolve(inside)))
-                .is_some_and(|inside| inside == value)
-        })
-        .and_then(|pair| text(pdf.resolve(pair.get(1)?)))
 }
 
 fn check_box(style: &Style, color: Option<Color>, ticked: bool) -> Ops {

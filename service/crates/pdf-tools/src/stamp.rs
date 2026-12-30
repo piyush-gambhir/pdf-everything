@@ -8,7 +8,7 @@ use crate::error::Result;
 use crate::fonts::{FontFiles, Kind, Pen, Shown, without_controls};
 use crate::ops::{Color, Ops, sin_cos};
 use crate::options::{Across, Down, NumberFormat, PageNumbers, Position, Watermark, selected};
-use crate::pdf::{self, Frame, Pdf, Rect, number};
+use crate::pdf::{self, Frame, Pdf, View, number};
 
 /// The distance of a watermark from the edge it is at.
 const WATERMARK_MARGIN: f64 = 40.0;
@@ -28,14 +28,15 @@ pub fn watermark(file: &[u8], options: &Watermark, fonts: &mut FontFiles) -> Res
     let mut stamps = Stamps::new(&mut pdf);
     for index in selected(options.pages.as_ref(), pdf.pages.len()) {
         let page = pdf.pages[index];
-        let area = pdf.media_box(page);
+        let view = pdf.view(page)?;
+        let area = view.size();
         let (x, y) = if options.position == (Down::Middle, Across::Center) {
             // The text turns around its start, so that is where the middle has to come from.
             let (sin, cos) = sin_cos(options.rotation);
             let (right, up) = (width / 2.0, visible_height(measured.kind, size) / 2.0);
             (
-                area.width / 2.0 - (right * cos - up * sin),
-                area.height / 2.0 - (right * sin + up * cos),
+                area.0 / 2.0 - (right * cos - up * sin),
+                area.1 / 2.0 - (right * sin + up * cos),
             )
         } else {
             let height = Pen::height(measured.kind, size);
@@ -50,6 +51,7 @@ pub fn watermark(file: &[u8], options: &Watermark, fonts: &mut FontFiles) -> Res
                 kind: measured.kind,
                 size,
                 at: (x, y),
+                view,
                 rotation: options.rotation,
                 color: Color::Rgb(0.5, 0.5, 0.5),
                 state: Some(&state),
@@ -81,7 +83,7 @@ pub fn page_numbers(file: &[u8], options: &PageNumbers, fonts: &mut FontFiles) -
         let measured = pen.measure(&label)?;
         let width = measured.width(0, measured.chars.len(), size);
         let shown = pen.show(&mut pdf.doc, measured.kind, &label, size)?;
-        let area = pdf.media_box(page);
+        let view = pdf.view(page)?;
         let height = Pen::height(measured.kind, size);
         stamps.put(
             &mut pdf,
@@ -91,7 +93,8 @@ pub fn page_numbers(file: &[u8], options: &PageNumbers, fonts: &mut FontFiles) -
                 shown: &shown,
                 kind: measured.kind,
                 size,
-                at: anchor(options.position, area, width, height, options.margin),
+                at: anchor(options.position, view.size(), width, height, options.margin),
+                view,
                 rotation: 0.0,
                 color: Color::Rgb(0.2, 0.2, 0.2),
                 state: None,
@@ -110,22 +113,23 @@ fn label(format: NumberFormat, number: u64, total: usize) -> String {
     }
 }
 
+/// Where a text starts on the page as it is seen, counted from its bottom left.
 fn anchor(
     (down, across): Position,
-    area: Rect,
+    (area_width, area_height): (f64, f64),
     width: f64,
     height: f64,
     margin: f64,
 ) -> (f64, f64) {
     let x = match across {
         Across::Left => margin,
-        Across::Center => (area.width - width) / 2.0,
-        Across::Right => area.width - width - margin,
+        Across::Center => (area_width - width) / 2.0,
+        Across::Right => area_width - width - margin,
     };
     let y = match down {
         Down::Bottom => margin,
-        Down::Middle => (area.height - height) / 2.0,
-        Down::Top => area.height - height - margin,
+        Down::Middle => (area_height - height) / 2.0,
+        Down::Top => area_height - height - margin,
     };
     (x, y)
 }
@@ -135,6 +139,7 @@ struct Stamp<'a> {
     kind: Kind,
     size: f64,
     at: (f64, f64),
+    view: View,
     rotation: f64,
     color: Color,
     state: Option<&'a Dictionary>,
@@ -180,6 +185,10 @@ impl Stamps {
         ops.save();
         if let Some(state) = names.get(fonts) {
             ops.raw(&format!("/{state} gs"));
+        }
+        let matrix = stamp.view.matrix();
+        if matrix != [1.0, 0.0, 0.0, 1.0, 0.0, 0.0] {
+            ops.matrix(matrix);
         }
         ops.raw("BT").fill(stamp.color);
         if stamp.kind == Kind::Standard {

@@ -1,4 +1,3 @@
-import { connect } from 'node:net';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { origin, post } from './client.js';
@@ -8,24 +7,6 @@ async function pagesPdf(count: number, words = ''): Promise<Buffer> {
   const font = await doc.embedFont(StandardFonts.Helvetica);
   for (let i = 0; i < count; i++) doc.addPage().drawText(`P${i + 1} ${words}`, { font, size: 9 });
   return Buffer.from(await doc.save());
-}
-
-/** A request whose body is still on its way, which holds one of the two places. */
-function hold(): Promise<{ end: () => void }> {
-  const { hostname, port } = new URL(origin);
-  return new Promise((resolve, reject) => {
-    const socket = connect(Number(port), hostname, () => {
-      socket.write(
-        'POST /v1/execute/merge HTTP/1.1\r\nhost: x\r\nexpect: 100-continue\r\ncontent-length: 100\r\n\r\n',
-      );
-    });
-    // The server asks for the body once the request has its place.
-    socket.once('data', (data) => {
-      if (data.toString().startsWith('HTTP/1.1 100')) resolve({ end: () => socket.destroy() });
-      else reject(new Error(data.toString()));
-    });
-    socket.on('error', reject);
-  });
 }
 
 const eventually = async (check: () => Promise<boolean>) => {
@@ -45,7 +26,7 @@ describe('the internal protocol', () => {
   it('has the routes of the TypeScript worker', async () => {
     const get = async (path: string) => (await fetch(origin + path)).json();
     expect(await get('/')).toMatchObject({ status: 'ok', service: 'pdf-core-worker' });
-    expect(await get('/ready')).toEqual({ status: 'ready' });
+    expect(await get('/ready')).toMatchObject({ status: 'ready' });
     expect((await get('/v1/operations')).operations).toHaveLength(17);
     expect((await fetch(`${origin}/v1/execute/merge`)).status).toBe(404);
     const unknown = await post('unknown', [], {});
@@ -54,22 +35,32 @@ describe('the internal protocol', () => {
   });
 
   it('refuses the third operation, and takes it once a place is free', async () => {
-    const held = [await hold(), await hold()];
+    const long = await pagesPdf(3000);
+    const ranges = Array.from({ length: 300 }, () => '1-3000');
+    const clients = [new AbortController(), new AbortController()];
+    const held = clients.map((client) =>
+      post('split', [long], { mode: 'ranges', ranges }, client.signal).catch(() => undefined),
+    );
     // Also a client that sends much gets to read the answer.
-    const refused = await post('merge', [Buffer.alloc(8_000_000)], {});
-    expect(refused.status).toBe(503);
+    let refused = await post('merge', [Buffer.alloc(8_000_000)], {});
+    await eventually(async () => {
+      refused = await post('merge', [Buffer.alloc(8_000_000)], {});
+      return refused.status === 503;
+    });
     expect(refused.headers.get('retry-after')).toBe('1');
     expect(await refused.json()).toMatchObject({ error: 'worker_busy' });
-    for (const request of held) request.end();
+    for (const client of clients) client.abort();
+    await Promise.all(held);
     await eventually(async () => (await post('merge', [small], {})).status === 200);
   });
 
   it('frees the place of an operation that fails, and of one whose client leaves', async () => {
-    const long = await pagesPdf(3000, 'lorem ipsum dolor sit amet '.repeat(8));
+    const long = await pagesPdf(3000);
+    const ranges = Array.from({ length: 300 }, () => '1-3000');
     for (let i = 0; i < 4; i++) {
       expect((await post('merge', [Buffer.from('x')], {})).status).toBe(422);
       const client = new AbortController();
-      const reply = post('split', [long], { mode: 'each' }, client.signal);
+      const reply = post('split', [long], { mode: 'ranges', ranges }, client.signal);
       setTimeout(() => client.abort(), 60);
       await expect(reply).rejects.toMatchObject({ name: 'AbortError' });
     }

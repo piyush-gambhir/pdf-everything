@@ -3,7 +3,10 @@
 //! A JPEG goes in as it is. A PNG keeps every pixel, with its transparency. The other formats
 //! become JPEGs, on black where they are transparent.
 
-use std::io::Cursor;
+use std::borrow::Cow;
+use std::io::{Cursor, Read};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits};
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream};
@@ -18,6 +21,9 @@ use crate::pdf::{self, numbers};
 const MOST_PIXELS: u64 = 16383 * 16383;
 
 const JPEG_QUALITY: u8 = 90;
+
+/// The most text an SVG may have, also when it arrives packed.
+const LARGEST_SVG: usize = 32 << 20;
 
 struct Picture {
     width: u32,
@@ -59,7 +65,7 @@ pub fn to_pdf(
     catalog.set("Pages", root);
     let catalog = doc.add_object(catalog);
     doc.trailer.set("Root", catalog);
-    pdf::save(doc)
+    pdf::save(doc, u64::MAX)
 }
 
 fn page(doc: &mut Document, picture: &Picture, options: &Images, parent: ObjectId) -> ObjectId {
@@ -288,6 +294,11 @@ fn embed_jpeg(doc: &mut Document, file: Vec<u8>) -> Result<Picture> {
     let Some((bits, width, height, channels)) = jpeg_size(&file) else {
         return Err(Error::bad("it is a damaged JPEG"));
     };
+    if u64::from(width) * u64::from(height) > MOST_PIXELS {
+        return Err(Error::bad(format!(
+            "{width} x {height} pixels are too many"
+        )));
+    }
     let colors = match channels {
         1 => "DeviceGray",
         3 => "DeviceRGB",
@@ -309,9 +320,13 @@ fn embed_jpeg(doc: &mut Document, file: Vec<u8>) -> Result<Picture> {
     })
 }
 
-/// Bits, width, height and channels, from the frame header of a JPEG.
+/// Bits, width, height and channels, of a JPEG that goes on to its end mark and has enough data
+/// for its size.
 fn jpeg_size(file: &[u8]) -> Option<(u8, u32, u32, u8)> {
     let mut at = 2;
+    let mut size = None;
+    let mut least = 0;
+    let mut data = 0;
     loop {
         if *file.get(at)? != 0xFF {
             return None;
@@ -323,17 +338,84 @@ fn jpeg_size(file: &[u8]) -> Option<(u8, u32, u32, u8)> {
             // These stand alone.
             0x01 | 0xD0..=0xD7 => at += 2,
             0xC0..=0xCF if ![0xC4, 0xC8, 0xCC].contains(&marker) => {
-                let frame = file.get(at + 4..at + 10)?;
+                let length = part_length(file, at)?;
+                let frame = file.get(at + 4..at + 2 + length)?;
                 let number = |at: usize| u32::from(frame[at]) << 8 | u32::from(frame[at + 1]);
+                if frame.len() < 6 || frame.len() != 6 + 3 * usize::from(frame[5]) {
+                    return None;
+                }
                 let (height, width) = (number(1), number(3));
-                return (width > 0 && height > 0).then_some((frame[0], width, height, frame[5]));
+                size = (width > 0 && height > 0).then_some((frame[0], width, height, frame[5]));
+                // Every block of 8 by 8 pixels takes a bit or more, unless the kind of packing
+                // has no whole bits.
+                let blocks = u64::from(width.div_ceil(8)) * u64::from(height.div_ceil(8));
+                least = if marker < 0xC8 { blocks / 8 } else { 1 };
+                at += 2 + length;
             }
+            0xDA => {
+                size?;
+                let start = at + 2 + part_length(file, at)?;
+                let rest = file.get(start..)?;
+                // The data goes on to the next mark. In it, such a byte is followed by zero, and
+                // there can be marks to start anew at.
+                let mut end = 0;
+                loop {
+                    end += rest[end..].iter().position(|byte| *byte == 0xFF)?;
+                    match rest.get(end + 1)? {
+                        0 | 0xD0..=0xD7 => end += 2,
+                        0xFF => end += 1,
+                        _ => break,
+                    }
+                }
+                data += end as u64;
+                at = start + end;
+            }
+            0xD9 => return size.filter(|_| data > 0 && data >= least),
             _ => {
-                let length = file.get(at + 2..at + 4)?;
-                at += 2 + (usize::from(length[0]) << 8 | usize::from(length[1]));
+                at += 2 + part_length(file, at)?;
             }
         }
     }
+}
+
+/// The length that a part of a JPEG gives itself, which counts the length.
+fn part_length(file: &[u8], at: usize) -> Option<usize> {
+    let length = file.get(at + 2..at + 4)?;
+    let length = usize::from(length[0]) << 8 | usize::from(length[1]);
+    (length >= 2).then_some(length)
+}
+
+/// The text of an SVG, unpacked when it is packed.
+fn svg_text(file: &[u8]) -> Option<Cow<'_, [u8]>> {
+    if !file.starts_with(&[0x1F, 0x8B]) {
+        return (file.len() <= LARGEST_SVG).then_some(Cow::Borrowed(file));
+    }
+    let mut text = Vec::new();
+    let most = LARGEST_SVG as u64 + 1;
+    flate2::read::GzDecoder::new(file)
+        .take(most)
+        .read_to_end(&mut text)
+        .ok()?;
+    // Packed twice, the reader would unpack it again, without this limit.
+    let is_packed = text.starts_with(&[0x1F, 0x8B]);
+    (text.len() <= LARGEST_SVG && !is_packed).then_some(Cow::Owned(text))
+}
+
+/// Whether a picture inside an SVG is small enough and of a kind that holds no other pictures.
+fn is_plain_picture(file: &[u8], memory: u64) -> bool {
+    ImageReader::new(Cursor::new(file))
+        .with_guessed_format()
+        .ok()
+        .and_then(|reader| {
+            matches!(
+                reader.format(),
+                Some(ImageFormat::Png | ImageFormat::Gif | ImageFormat::WebP)
+            )
+            .then(|| reader.into_dimensions().ok())
+            .flatten()
+        })
+        .or_else(|| jpeg_size(file).map(|(_, width, height, _)| (width, height)))
+        .is_some_and(|(width, height)| check_size(width, height, memory).is_ok())
 }
 
 fn is_svg(file: &[u8]) -> bool {
@@ -353,7 +435,25 @@ fn draw_svg(file: &[u8], fonts: &mut FontFiles, memory: u64) -> Result<(u32, u32
         font_family: "Noto Sans".to_owned(),
         ..usvg::Options::default()
     };
+    let text = svg_text(file).ok_or_else(|| {
+        Error::bad(format!(
+            "it is damaged or has more than {LARGEST_SVG} bytes"
+        ))
+    })?;
     options.image_href_resolver.resolve_string = Box::new(|_, _| None);
+    // An SVG in an SVG could go on without end, and each could unpack to a great deal.
+    let refused = Arc::new(AtomicBool::new(false));
+    let resolve = usvg::ImageHrefResolver::default_data_resolver();
+    options.image_href_resolver.resolve_data = Box::new({
+        let refused = Arc::clone(&refused);
+        move |kind, data, options| {
+            if is_plain_picture(&data, memory) {
+                return resolve(kind, data, options);
+            }
+            refused.store(true, Ordering::Relaxed);
+            None
+        }
+    });
     let database = options.fontdb_mut();
     for font in fonts.latin() {
         database.load_font_data(font);
@@ -365,8 +465,15 @@ fn draw_svg(file: &[u8], fonts: &mut FontFiles, memory: u64) -> Result<(u32, u32
     ] {
         set(database, "Noto Sans");
     }
-    let tree = usvg::Tree::from_data(file, &options)
+    let text = std::str::from_utf8(&text)
+        .map_err(|_| Error::bad("it is not a usable SVG (it is not in UTF-8)"))?;
+    let tree = usvg::Tree::from_str(text, &options)
         .map_err(|error| Error::bad(format!("it is not a usable SVG ({error})")))?;
+    if refused.load(Ordering::Relaxed) {
+        return Err(Error::bad(
+            "it holds a picture that is damaged, too large or an SVG itself",
+        ));
+    }
     let size = tree.size();
     let (width, height) = (size.width().ceil() as u32, size.height().ceil() as u32);
     check_size(width, height, memory)?;

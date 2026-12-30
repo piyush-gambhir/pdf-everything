@@ -1,10 +1,9 @@
 //! The operations as a library: typed options and the bytes of files in, a typed result out.
 //!
-//! [`run`] works in the calling process and has no limits of its own. `pool::Pool` runs
-//! the same in a process that is locked down, with limits on time and memory, and stops when its
-//! future is dropped. Neither knows about HTTP, JSON bodies or Base64.
+//! [`run`] works in the calling process and has no limits of its own. `worker` does the same in a
+//! process that is locked down.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -15,6 +14,7 @@ use crate::forms::{self, FieldInfo};
 use crate::options::{
     self, Convert, Crop, Fill, Images, PageNumbers, PageRange, Resize, Rotate, Watermark,
 };
+#[cfg(feature = "text")]
 use crate::text::TextReader;
 use crate::{images, organize, stamp, transform};
 
@@ -115,21 +115,15 @@ pub enum Output {
     Fields(Vec<FieldInfo>),
 }
 
-/// Where the parts are that do not belong to the program.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Paths {
-    /// A directory with the Noto fonts.
-    pub fonts: PathBuf,
-    /// The `PDFium` library.
-    pub pdfium: PathBuf,
-}
-
 /// What operations use beside their input. Opened once, before a process gives up its files.
 pub struct Tools {
     fonts: FontFiles,
+    #[cfg(feature = "text")]
     text: Option<TextReader>,
     /// How much memory there is, in bytes, for what would otherwise be found out by failing.
     memory: u64,
+    /// The most bytes that a result may have.
+    output: u64,
 }
 
 impl Tools {
@@ -137,17 +131,28 @@ impl Tools {
     pub fn for_editing(fonts: &Path, memory: u64) -> Self {
         Self {
             fonts: FontFiles::open(fonts),
+            #[cfg(feature = "text")]
             text: None,
             memory,
+            output: u64::MAX,
         }
     }
 
+    /// Stops an operation that makes many files when they get too large, before it has them all.
+    #[must_use]
+    pub fn with_largest_output(mut self, bytes: u64) -> Self {
+        self.output = bytes;
+        self
+    }
+
     /// For text extraction only.
+    #[cfg(feature = "text")]
     pub fn for_text(pdfium: &Path) -> std::io::Result<Self> {
         Ok(Self {
             fonts: FontFiles::default(),
             text: Some(TextReader::open(pdfium)?),
             memory: 0,
+            output: u64::MAX,
         })
     }
 }
@@ -167,7 +172,8 @@ pub fn run(operation: Operation, files: Vec<Vec<u8>>, tools: &mut Tools) -> Resu
     match operation {
         Operation::Merge => organize::merge(files).map(Output::Pdf),
         Operation::Split(ranges) => {
-            organize::split(&one(files)?, ranges.as_deref()).map(Output::Pdfs)
+            let largest = tools.output.min(tools.memory / 2);
+            organize::split(&one(files)?, ranges.as_deref(), largest).map(Output::Pdfs)
         }
         Operation::Rotate(options) => transform::rotate(&one(files)?, &options).map(Output::Pdf),
         Operation::RemovePages(pages) => organize::remove(&one(files)?, &pages).map(Output::Pdf),
@@ -187,15 +193,16 @@ pub fn run(operation: Operation, files: Vec<Vec<u8>>, tools: &mut Tools) -> Resu
             images::to_pdf(files, &options, fonts, tools.memory).map(Output::Pdf)
         }
         Operation::ExtractText { keep_blank_lines } => {
-            let file = one(files)?;
-            let Some(reader) = &tools.text else {
-                return Err(Error::Failed("PDFium is not loaded.".to_owned()));
-            };
-            let extracted = reader.extract(&file, keep_blank_lines)?;
-            Ok(Output::Text {
-                text: extracted.text,
-                pages: extracted.pages,
-            })
+            #[cfg(feature = "text")]
+            if let Some(reader) = &tools.text {
+                let extracted = reader.extract(&one(files)?, keep_blank_lines)?;
+                return Ok(Output::Text {
+                    text: extracted.text,
+                    pages: extracted.pages,
+                });
+            }
+            let _ = keep_blank_lines;
+            Err(Error::Failed("PDFium is not loaded.".to_owned()))
         }
         Operation::ResizePages(options) => {
             transform::resize(&one(files)?, &options).map(Output::Pdf)
@@ -226,7 +233,7 @@ mod tests {
     }
 
     #[test]
-    fn typed_options_survive_the_pipe() {
+    fn typed_options_survive_the_way_to_a_worker() {
         let options = json!({ "fields": { "a": "x", "b": true, "c": ["y"] }, "flatten": true });
         let fill = Operation::parse("forms-fill", &options).unwrap().unwrap();
         let sent = serde_json::to_vec(&fill).unwrap();
