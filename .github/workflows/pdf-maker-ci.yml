@@ -117,9 +117,13 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
+      - name: Show that the comparison finds faults
+        run: uv run --with-requirements fidelity/requirements.txt python fidelity/test_compare.py
+
       - name: Compare every design with Chromium
         run: |
           docker run --detach --name pdf-maker --publish 127.0.0.1:8010:8010 \
+            --env ACCEPT_UNPROVEN_TEMPLATES=true \
             --read-only --cap-drop ALL --memory 512m pdf-maker:ci
           for attempt in $(seq 1 30); do
             curl --fail --silent http://127.0.0.1:8010/ready && break
@@ -128,6 +132,16 @@ jobs:
           done
           uv run --with-requirements fidelity/requirements.txt \
             python fidelity/compare.py http://127.0.0.1:8010
+
+      - name: Prove the Markdown templates again
+        if: matrix.platform == 'arm64'
+        run: |
+          docker cp pdf-maker:/pdf-maker /tmp/pdf-maker
+          docker cp pdf-maker:/fonts /tmp/fonts
+          python3 fidelity/markdown_samples.py fidelity/out/samples
+          FONTS_DIR=/tmp/fonts uv run --with-requirements fidelity/requirements.txt \
+            python fidelity/prove.py fidelity/out/samples src/templates/proven.json \
+            --pdf-maker /tmp/pdf-maker --check
 
       - name: Keep the pages that differ
         if: failure()
