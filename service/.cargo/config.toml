@@ -1,0 +1,4 @@
+# PDFium is loaded at run time, which a static program cannot do. musl is linked statically
+# otherwise.
+[target.'cfg(target_env = "musl")']
+rustflags = ["-C", "target-feature=-crt-static"]

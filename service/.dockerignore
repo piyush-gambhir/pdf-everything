@@ -1,0 +1,7 @@
+target
+**/target
+fonts/built
+fidelity/out
+**/node_modules
+**/__pycache__
+tests

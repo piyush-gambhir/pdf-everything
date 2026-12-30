@@ -4,14 +4,17 @@ targets = ["aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"]
 [advisories]
 version = 2
 yanked = "deny"
-# The engine brings three crates that work but have no maintainer: rustybuzz, ttf-parser and paste.
-# Only crates that this one asks for itself count here; a vulnerability counts wherever it is.
+# Crates that work but have no maintainer: rustybuzz, ttf-parser and paste, for HTML and for the
+# text of SVG images. Only crates that these ones ask for themselves count here; a vulnerability counts wherever it is.
 unmaintained = "workspace"
 
+# No GPL, LGPL or AGPL.
 [licenses]
 version = 2
 allow = [
     "Apache-2.0",
+    # target-lexicon, which only the build uses.
+    "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
     "BSD-3-Clause",
     "BSL-1.0",
@@ -20,6 +23,7 @@ allow = [
     "IJG",
     "ISC",
     "MIT",
+    # The CSS parser of the engine, and mp4parse, which reads the container of AVIF images.
     "MPL-2.0",
     # Inter, which the engine carries.
     "OFL-1.1",
@@ -32,6 +36,8 @@ confidence-threshold = 0.9
 [bans]
 multiple-versions = "allow"
 wildcards = "deny"
+# The crates of this workspace name each other by path.
+allow-wildcard-paths = true
 
 [sources]
 unknown-registry = "deny"
