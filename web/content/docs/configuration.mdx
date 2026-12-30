@@ -98,7 +98,9 @@ only those are known to look as in Chromium. The three Markdown templates are pr
 for HTML of your own,
 [prove your templates](https://github.com/piyush-gambhir/pdf-everything/blob/main/service/crates/pdf-maker/README.md#prove-a-template)
 and put the files into `TEMPLATES_DIR`. All other documents go to the browser worker,
-or are refused with `422 needs_browser` when there is none. With
+or are refused with `422 needs_browser` when there is none. That worker is
+`ghcr.io/piyush-gambhir/pdf-everything-pdf-worker:0.2.0`, or the same as a Lambda function
+([how to run either](https://github.com/piyush-gambhir/pdf-everything/blob/main/RELEASING.md#the-chromium-worker)). With
 `ACCEPT_UNPROVEN_TEMPLATES=true` most of them are drawn as well, and some will have a
 word on another line or a row on another page than in Chromium.
 

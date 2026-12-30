@@ -1,7 +1,12 @@
 # pdf-everything
 
-An open-source PDF console, REST API, and worker stack. Nineteen operations are
-available through the visual console and the same versioned public endpoints.
+An open-source PDF console and REST API. Nineteen operations are available through
+the visual console and the same versioned public endpoints.
+
+**Version 1.0.0 is a big change:** one Rust service takes the place of the three
+TypeScript services. The public API answers as before, but the images, the settings
+and the way HTML is rendered are new. Coming from 0.2.0, read
+[how to upgrade, and how to go back](RELEASING.md#upgrading-from-020).
 
 ![The console's tool list, grouped by category](docs/images/console-home.png)
 
@@ -52,6 +57,11 @@ docker compose up --build --detach
 curl --fail http://localhost:3001/api/ready
 ```
 
+This starts two containers: the service, and the Chromium worker of version 0.2.0 for
+HTML that the service does not draw itself. `docker compose up --build --detach pdf`
+starts the service alone. Everything then works but that HTML, which is refused with
+`422 needs_browser` ([details](RELEASING.md#the-chromium-worker)).
+
 | Surface            | Local URL                                                                |
 | ------------------ | ------------------------------------------------------------------------ |
 | API                | http://localhost:3001/api                                                |
@@ -73,8 +83,7 @@ pnpm --filter @pdf-everything/console --filter @pdf-everything/web dev
 
 Read the [documentation](web/content/docs/index.mdx), the
 [deployment guide](web/content/docs/deployment.mdx), or how
-[the service](service/README.md) works. To move from version 0.2.0, see
-[RELEASING.md](RELEASING.md#moving-an-installation-from-020).
+[the service](service/README.md) works.
 
 See the [maintenance review](docs/maintenance-review.md) for cleanup findings,
 remaining reliability work, and the
@@ -97,23 +106,11 @@ with those of version 0.2.0.
 
 ### TypeScript versions
 
-All workspace `tsc` commands use TypeScript 7.0.2. The shared types package and
-both PDF workers also compile with TypeScript 7.
-
-The backend, console, and documentation site install TypeScript 7 as
-`@typescript/native`, alongside Microsoft's TypeScript 6 compatibility package
-aliased as `typescript`. This keeps the `tsc` command on version 7 while tools
-that import the compiler API receive version 6.0.3. The compatibility package
-provides `tsc6`, so the two packages do not compete for the `tsc` executable.
-
-Nest build/watch and the Next.js built-in build checks still use TypeScript 6.
-ESLint also needs its compiler API. The separate `pnpm typecheck` runs TypeScript
-7 against every workspace, including generated Next.js route types.
-
-Both checks matter: compiler versions can disagree on diagnostics or declaration
-files. New syntax accepted by TypeScript 7 can also fail in API-based tools still
-using version 6. Keep source and shared declarations compatible with both until
-those tools support the newer API. Replacing the `typescript` alias with version
-7 directly would remove the API that Nest and ESLint require.
+All workspace `tsc` commands use TypeScript 7. The console and the documentation
+site install it as `@typescript/native`, alongside Microsoft's TypeScript 6
+compatibility package aliased as `typescript`, because ESLint and the Next.js
+build checks still import the compiler API of version 6. The two do not compete
+for the `tsc` executable. Keep the source compatible with both, and do not point
+the `typescript` alias at version 7 before those tools support it.
 
 See Microsoft's [side-by-side setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0).

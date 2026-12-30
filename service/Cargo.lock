@@ -1935,7 +1935,7 @@ dependencies = [
 
 [[package]]
 name = "isolation"
-version = "0.3.0"
+version = "1.0.0"
 dependencies = [
  "bytes",
  "landlock",
@@ -2652,7 +2652,7 @@ dependencies = [
 
 [[package]]
 name = "pdf-everything"
-version = "0.3.0"
+version = "1.0.0"
 dependencies = [
  "axum",
  "base64",
@@ -2686,7 +2686,7 @@ dependencies = [
 
 [[package]]
 name = "pdf-maker"
-version = "0.3.0"
+version = "1.0.0"
 dependencies = [
  "base64",
  "comrak",
@@ -2708,7 +2708,7 @@ dependencies = [
 
 [[package]]
 name = "pdf-tools"
-version = "0.3.0"
+version = "1.0.0"
 dependencies = [
  "base64-simd",
  "flate2",

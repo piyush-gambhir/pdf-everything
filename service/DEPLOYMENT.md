@@ -12,13 +12,13 @@ image can replace the one of an existing function; keep `FUNCTION_NAME` and
 - **Callers that use `Invoke`** with an API Gateway event need
   `INVOKE_MODE=BUFFERED`. The script sets `response_stream` otherwise.
 - **Documents that need a browser** are refused with `422 needs_browser`. To have
-  them rendered, keep the Chromium function under another name and set
-  `BROWSER_WORKER_FUNCTION` to it. The role of the function (or of the ECS task,
+  them rendered, keep [a Chromium function](#a-chromium-function-as-the-backup)
+  under another name and set `BROWSER_WORKER_FUNCTION` to it. The role of the function (or of the ECS task,
   for the server image) then needs `lambda:InvokeFunction` on it.
 - **Templates of your own** come in a small layer on top of the image:
 
   ```dockerfile
-  FROM ghcr.io/piyush-gambhir/pdf-everything-lambda:0.3.0
+  FROM ghcr.io/piyush-gambhir/pdf-everything-lambda:1.0.0
   COPY --chmod=a+rX templates/ /templates/
   ```
 
@@ -42,6 +42,30 @@ image can replace the one of an existing function; keep `FUNCTION_NAME` and
   function with 512 MB, the least to use, was 4.5 times slower than one with 2048
   on the same document. A function that Chromium used has 2048 already: set
   `MEMORY_MB` to lower it.
+
+## A Chromium function as the backup
+
+A function that already runs the Chromium worker of version 0.2.0 can stay as it is.
+The service calls it through Lambda's `Invoke` API, so it needs buffered replies
+(`AWS_LWA_INVOKE_MODE=buffered`; the image itself says `response_stream`).
+
+Its image was not published to GHCR as 0.2.0, only the one for containers was. To
+create the function, build it from the tag, with the deploy script of that version:
+
+```bash
+git worktree add ../pdf-everything-0.2.0 v0.2.0
+cd ../pdf-everything-0.2.0
+cp workers/pdf-worker/.env.deploy.example workers/pdf-worker/.env.deploy.lambda
+# Set the AWS values, a FUNCTION_NAME of its own, and INVOKE_MODE=BUFFERED.
+bash workers/deploy-lambda.sh pdf-worker
+```
+
+Then set `BROWSER_WORKER_FUNCTION=<function-name>:live` on the service. A server
+outside of Lambda can use `BROWSER_WORKER_URL` with the published container
+`ghcr.io/piyush-gambhir/pdf-everything-pdf-worker:0.2.0` instead.
+
+Without a Chromium function, only Markdown and documents of proven templates are
+rendered, and all others get `422 needs_browser`.
 
 ## Limits on Lambda
 
@@ -130,7 +154,7 @@ not):
 ```bash
 export AWS_REGION=ap-south-1
 export ECR_REPOSITORY=pdf-everything-lambda
-export SOURCE=ghcr.io/piyush-gambhir/pdf-everything-lambda:0.3.0
+export SOURCE=ghcr.io/piyush-gambhir/pdf-everything-lambda:1.0.0
 export AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
 export ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
 
@@ -239,4 +263,3 @@ body stops early, so raise `TIMEOUT_S` rather than cut it close.
 - To cap how many copies one worker may run at once (and protect the
   account's other functions), reserve concurrency:
   `aws lambda put-function-concurrency --function-name <name> --reserved-concurrent-executions 20`.
-

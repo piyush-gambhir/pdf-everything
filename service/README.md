@@ -1,8 +1,8 @@
 # The PDF service
 
 One Rust program with the public API of pdf-everything, its stored files, and all 19 operations.
-It took the place of three services: the NestJS gateway in `backend/`, `workers/pdf-core-worker`
-and `workers/pdf-worker` with Chromium.
+It took the place of the three TypeScript services of version 0.2.0: the API gateway, `pdf-core-worker`
+and `pdf-worker` with Chromium.
 
 ```bash
 docker compose up --build --detach     # from the root of the repository

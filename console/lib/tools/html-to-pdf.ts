@@ -11,7 +11,7 @@ export const htmlToPdfTool: ToolDefinition<HtmlToPdfRequest> = {
   category: "convert-to",
   title: "HTML to PDF",
   description:
-    "Render an HTML document as PDF through the isolated Chromium worker.",
+    "Render an HTML document as PDF in an isolated process.",
   Icon: Code2,
   acceptMimes: [],
   acceptExtensions: [],

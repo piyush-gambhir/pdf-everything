@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: '%s | pdf-everything',
   },
   description:
-    'Nineteen PDF tools in one console and one REST API. Open source, self-hostable, and powered by independently scalable PDF workers.',
+    'Nineteen PDF tools in one console and one REST API. Open source, self-hostable, and one container to run.',
   alternates: { canonical: './' },
   openGraph: {
     type: 'website',

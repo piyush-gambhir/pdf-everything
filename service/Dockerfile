@@ -146,7 +146,7 @@ ENTRYPOINT ["/usr/bin/pdf-everything"]
 
 # A product adds the templates whose documents are drawn here in a layer of its own:
 #
-#   FROM ghcr.io/piyush-gambhir/pdf-everything-lambda:0.3.0
+#   FROM ghcr.io/piyush-gambhir/pdf-everything-lambda:1.0.0
 #   COPY --chmod=a+rX templates/ /templates/
 FROM base AS lambda
 LABEL org.opencontainers.image.description="AWS Lambda image for HTML and Markdown to PDF"
