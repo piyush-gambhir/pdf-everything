@@ -581,25 +581,17 @@ impl Pool {
 
 /// The memory that only this process holds, in bytes. Files that it reads are not counted: the
 /// system can take that memory back.
+///
+/// Not from `statm`, which counts in pages: how large they are, a kernel before 6.4 only says in a
+/// file that `sandbox::hide` closes.
 fn held(id: u32) -> Option<u64> {
     // Zero while there is no process yet: then there is no such file either.
-    let text = std::fs::read_to_string(format!("/proc/{id}/statm")).ok()?;
-    let mut pages = text
-        .split(' ')
-        .skip(1)
-        .map(|pages| pages.parse::<u64>().ok());
-    let (resident, shared) = (pages.next()??, pages.next()??);
-    Some(resident.saturating_sub(shared) * page_size())
-}
-
-#[cfg(target_os = "linux")]
-fn page_size() -> u64 {
-    rustix::param::page_size() as u64
-}
-
-#[cfg(not(target_os = "linux"))]
-fn page_size() -> u64 {
-    4096
+    let text = std::fs::read_to_string(format!("/proc/{id}/status")).ok()?;
+    let line = text
+        .lines()
+        .find_map(|line| line.strip_prefix("RssAnon:"))?;
+    let kilobytes: u64 = line.trim().strip_suffix(" kB")?.parse().ok()?;
+    Some(kilobytes << 10)
 }
 
 /// Takes in what a worker complains about, the start of it, so that it never has to wait.
@@ -659,5 +651,16 @@ mod tests {
         for other in ["Jane Doe", "panicked at Jane Doe.rs:1", ""] {
             assert_eq!(fault_in(other), None);
         }
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn sees_the_memory_of_a_process() {
+        let id = std::process::id();
+        let before = held(id).unwrap();
+        let more = vec![1_u8; 50 << 20];
+        assert!(held(id).unwrap() - before > 45 << 20);
+        drop(more);
+        assert_eq!(held(0), None);
     }
 }

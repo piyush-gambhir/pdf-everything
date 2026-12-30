@@ -112,6 +112,23 @@ def lasting(file: dict) -> dict:
     return file | {"proof": proof}
 
 
+def first_difference(had, has, at: str = "") -> str:
+    """Where two parts of a file first differ, as a path and both values."""
+    if isinstance(had, dict) and isinstance(has, dict):
+        for key in sorted(set(had) | set(has), key=str):
+            if key not in had or key not in has:
+                return f"{at}/{key}: only in {'the file' if key in had else 'this run'}"
+            if found := first_difference(had[key], has[key], f"{at}/{key}"):
+                return found
+        return ""
+    if isinstance(had, list) and isinstance(has, list):
+        for number, (one, other) in enumerate(zip(had, has)):
+            if found := first_difference(one, other, f"{at}/{number}"):
+                return found
+        return "" if len(had) == len(has) else f"{at}: {len(had)} items in the file, {len(has)} now"
+    return "" if had == has else f"{at or '/'}: file {json.dumps(had)[:120]}, now {json.dumps(has)[:120]}"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("samples", type=Path)
@@ -148,10 +165,17 @@ def main() -> int:
     for name in list(wrong):
         if close_lines(drawn[name]) - right:
             del drawn[name]
-            refused[name] = [{"code": "line_end", "detail": f"differs: {'; '.join(wrong.pop(name))[:200]}"}]
+            refused[name] = [
+                {
+                    "code": "line_end",
+                    "detail": f"differs: {'; '.join(wrong.pop(name))[:200]}",
+                }
+            ]
     (arguments.work / "result.json").write_text(
         json.dumps(
-            {"drawn": sorted(drawn), "refused": refused, "different": wrong}, indent=1, ensure_ascii=False
+            {"drawn": sorted(drawn), "refused": refused, "different": wrong},
+            indent=1,
+            ensure_ascii=False,
         )
     )
     for name, found in wrong.items():
@@ -189,11 +213,15 @@ def main() -> int:
     text = json.dumps(file, separators=(",", ":"), ensure_ascii=False) + "\n"
     if arguments.check:
         # Each run of Chromium writes its own date, and a machine may round the last digit its way.
-        same = arguments.file.exists() and lasting(json.loads(arguments.file.read_text())) == lasting(
-            json.loads(text)
-        )
-        print(f"{arguments.file} is {'as proven' if same else 'not what these samples prove'}")
-        return 0 if same else 1
+        committed = json.loads(arguments.file.read_text()) if arguments.file.exists() else {}
+        found = first_difference(lasting(committed) if committed else {}, lasting(json.loads(text)))
+        if found:
+            print(f"{arguments.file} is not what these samples prove: {found}")
+            (arguments.work / "proven.json").write_text(text)
+            print(f"what they prove is in {arguments.work / 'proven.json'}")
+            return 1
+        print(f"{arguments.file} is as proven")
+        return 0
     arguments.file.write_text(text)
     print(f"wrote {arguments.file}")
     return 0

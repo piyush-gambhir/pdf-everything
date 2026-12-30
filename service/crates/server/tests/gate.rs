@@ -146,3 +146,28 @@ fn parts_that_are_right_alone_are_not_right_together() {
         }
     }
 }
+
+/// Bold labels and plain text that share a line, with middle dots between them: Chromium rounds the
+/// width of each part, so it ends the long last line one word earlier than the line-end check took
+/// to be safe. That check must find the line close to the edge, or the PDF differs unseen.
+#[test]
+fn a_line_of_bold_and_plain_parts_is_found_close_to_the_edge() {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read =
+        |name: &str| std::fs::read_to_string(folder.join("tests/unproven").join(name)).unwrap();
+    let options = serde_json::from_str(&read("bold-parts-line.json")).unwrap();
+    let options = pdf_maker::options::parse_html(Some(&options)).unwrap();
+    let limits = pdf_maker::render::RenderLimits {
+        max_pages: 10,
+        max_output_bytes: 100 << 20,
+        time: std::time::Duration::from_secs(60),
+        memory: 1 << 30,
+    };
+    let mut renderer = pdf_maker::render::Renderer::new(&common::fonts(), Some(0))
+        .unwrap()
+        .proving();
+    let rendered = renderer
+        .render(&read("bold-parts-line.html"), &options, limits)
+        .unwrap();
+    assert!(!rendered.shape.close.is_empty());
+}

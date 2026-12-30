@@ -18,7 +18,7 @@ use crate::options::PageOptions;
 
 /// Goes up with each change of this module, `document`, `survey` or `mod` that makes another PDF
 /// of the same document. The proofs of before then no longer count.
-const RENDERER: u32 = 9;
+const RENDERER: u32 = 10;
 
 /// What a proof is about besides the documents.
 pub fn engine() -> String {
