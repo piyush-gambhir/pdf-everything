@@ -12,9 +12,9 @@ references="$(cd "${3:-$here/references}" && pwd)"
 name="pdf-maker-references-$$"
 trap 'docker rm --force "$name" >/dev/null 2>&1' EXIT
 
-# The digest in the registry, which is the same everywhere. The id depends on how Docker stores images.
-digest="$(docker image inspect --format '{{if .RepoDigests}}{{index .RepoDigests 0}}{{else}}{{.Id}}{{end}}' "$image")"
-digest="${digest##*@}"
+# The digest in the registry: the image id is another hash where Docker keeps images the old way.
+digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | sed -n '1s/.*@//p')"
+[ -n "$digest" ] || digest="$(docker image inspect --format '{{.Id}}' "$image")"
 
 docker run --detach --name "$name" --network none --user root \
   --volume "$designs:/designs:ro" --volume "$references:/references" "$image" >/dev/null

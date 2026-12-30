@@ -102,12 +102,13 @@ fn page_rule(options: &PageOptions) -> String {
 /// word earlier ends there with the first of these too, whose spaces have that much for seven
 /// letters. In other fonts the two differ by a quarter of that, to either side. The columns of a table
 /// share what is left, so that one of them can be half a pixel narrower than in Chromium: that is the
-/// second.
+/// second. It has narrower spaces everywhere else too: where bold and other text share a line, the
+/// rounding of each part lets one more word fit in Chromium.
 fn other_spaces(embedded: bool) -> [&'static str; 2] {
     if embedded {
         [
             ":where(*){word-spacing:.004em}",
-            ":where(td,th){word-spacing:-.004em;text-indent:-.5px}",
+            ":where(*){word-spacing:-.001em}:where(td,th,td *,th *){word-spacing:-.004em}:where(td,th){text-indent:-.5px}",
         ]
     } else {
         [
