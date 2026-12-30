@@ -1,15 +1,28 @@
 //! Merge, split, extract, reorder and remove. Pages that are left out leave the file with all that
 //! belongs to them; links and form fields of the others keep working.
+//!
+//! A [`Plan`] says what stays for a choice of pages: which objects are gone, and which are changed
+//! so that they do not lead to anything of the other pages. Split, extract and merge copy what
+//! stays into a new file. Remove and reorder change the file as it is.
 
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream};
 
 use crate::error::{Error, Result};
+use crate::forms;
+use crate::leftovers;
+use crate::links;
 use crate::options::PageRange;
-use crate::pdf::{self, DEPTH, Pdf, lookup};
+use crate::pdf::{self, Pdf, lookup};
+use crate::used::{self, Cache, Names, Unknown};
 
 const INHERITED: [&[u8]; 4] = [b"Resources", b"MediaBox", b"CropBox", b"Rotate"];
+
+/// Limits on a split, far above what people ask for: a short request can ask for a great deal.
+const MOST_PARTS: usize = 20_000;
+const MOST_PAGES_OF_PARTS: usize = 1_000_000;
 
 pub fn merge(files: Vec<Vec<u8>>) -> Result<Vec<u8>> {
     if files.is_empty() {
@@ -18,32 +31,55 @@ pub fn merge(files: Vec<Vec<u8>>) -> Result<Vec<u8>> {
         ));
     }
     let mut output = Output::new();
+    let is_merged = files.len() > 1;
     for file in files {
         let mut source = Source::new(&file)?;
         drop(file);
+        links::settle(&mut source.pdf, &HashSet::new(), is_merged)?;
         let all: Vec<usize> = (0..source.pdf.pages.len()).collect();
-        output.append(&mut source, &all, true);
+        output.append(&mut source, &all, true)?;
     }
-    output.finish()
+    output.finish(u64::MAX)
 }
 
-/// One file for each range, or for each page.
-pub fn split(file: &[u8], ranges: Option<&[PageRange]>) -> Result<Vec<Vec<u8>>> {
+/// One file for each range, or for each page. Together they may have `largest` bytes.
+pub fn split(file: &[u8], ranges: Option<&[PageRange]>, largest: u64) -> Result<Vec<Vec<u8>>> {
     let mut source = Source::new(file)?;
+    links::settle(&mut source.pdf, &HashSet::new(), false)?;
     let total = source.pdf.pages.len();
-    let parts: Vec<Vec<usize>> = match ranges {
-        Some(ranges) => ranges.iter().map(|range| range.in_order(total)).collect(),
-        None => (0..total).map(|page| vec![page]).collect(),
+    let too_much = || {
+        Err(Error::bad(format!(
+            "A split makes at most {MOST_PARTS} files with {MOST_PAGES_OF_PARTS} pages together."
+        )))
     };
-    parts
-        .iter()
-        .filter(|pages| !pages.is_empty())
-        .map(|pages| {
-            let mut output = Output::new();
-            output.append(&mut source, pages, false);
-            output.finish()
-        })
-        .collect()
+    if ranges.map_or(total, <[PageRange]>::len) > MOST_PARTS {
+        return too_much();
+    }
+    let mut parts: Vec<Vec<usize>> = Vec::new();
+    match ranges {
+        None => parts.extend((0..total).map(|page| vec![page])),
+        Some(ranges) => {
+            let mut together = 0;
+            for range in ranges {
+                let pages = range.in_order(total);
+                together += pages.len();
+                if together > MOST_PAGES_OF_PARTS {
+                    return too_much();
+                }
+                parts.push(pages);
+            }
+        }
+    }
+    let mut files = Vec::new();
+    let mut left = largest;
+    for pages in parts.iter().filter(|pages| !pages.is_empty()) {
+        let mut output = Output::new();
+        output.append(&mut source, pages, false)?;
+        let file = output.finish(left)?;
+        left -= file.len() as u64;
+        files.push(file);
+    }
+    Ok(files)
 }
 
 pub fn extract(file: &[u8], range: &PageRange) -> Result<Vec<u8>> {
@@ -52,13 +88,14 @@ pub fn extract(file: &[u8], range: &PageRange) -> Result<Vec<u8>> {
     if pages.is_empty() {
         return Err(Error::EmptyInput("No valid pages selected".to_owned()));
     }
+    links::settle(&mut source.pdf, &HashSet::new(), false)?;
     let mut output = Output::new();
-    output.append(&mut source, &pages, true);
-    output.finish()
+    output.append(&mut source, &pages, true)?;
+    output.finish(u64::MAX)
 }
 
 pub fn reorder(file: &[u8], order: &[u64]) -> Result<Vec<u8>> {
-    let mut source = Source::new(file)?;
+    let source = Source::new(file)?;
     let total = source.pdf.pages.len();
     if order.len() != total {
         return Err(Error::bad(format!(
@@ -78,94 +115,20 @@ pub fn reorder(file: &[u8], order: &[u64]) -> Result<Vec<u8>> {
             "Order must be a permutation of 1..N covering every page exactly once",
         ));
     }
-    let mut output = Output::new();
-    output.append(&mut source, &pages, true);
-    output.finish()
+    source.rearrange(&pages)
 }
 
-/// Works on the file as it is, so that its outline, title and settings stay.
 pub fn remove(file: &[u8], range: &PageRange) -> Result<Vec<u8>> {
-    let mut pdf = Pdf::load(file)?;
-    let total = pdf.pages.len();
+    let source = Source::new(file)?;
+    let total = source.pdf.pages.len();
     let removed: HashSet<usize> = range.as_written(total).into_iter().collect();
     if removed.len() >= total {
         return Err(Error::EmptyInput(
             "Cannot remove all pages — at least one page must remain".to_owned(),
         ));
     }
-
-    let mut dropped = HashSet::new();
-    let mut kept = HashSet::new();
-    let mut order = Vec::new();
-    for (index, page) in pdf.pages.iter().enumerate() {
-        let belongs = belongings(&pdf, *page);
-        if removed.contains(&index) {
-            dropped.insert(*page);
-            dropped.extend(belongs);
-        } else {
-            order.push(*page);
-            kept.insert(*page);
-            kept.extend(belongs);
-        }
-    }
-    dropped.retain(|id| !kept.contains(id));
-
-    let root = pdf
-        .doc
-        .catalog()
-        .and_then(|catalog| catalog.get(b"Pages"))
-        .and_then(Object::as_reference)
-        .map_err(|error| Error::invalid(error.to_string()))?;
-    for page in &order {
-        settle(&mut pdf, *page, root);
-    }
-    pdf.doc.objects.insert(
-        root,
-        tree(order.into_iter().map(Object::Reference).collect()),
-    );
-    prune_structure(&mut pdf, &dropped);
-    for id in &dropped {
-        pdf.doc.objects.remove(id);
-    }
-    // Lists of fields cannot hold the empty references that the target of a link can be.
-    for object in pdf.doc.objects.values_mut() {
-        forget_kids(object, &dropped);
-    }
-    if let Ok(Object::Dictionary(form)) = pdf
-        .doc
-        .catalog_mut()
-        .and_then(|catalog| catalog.get_mut(b"AcroForm"))
-    {
-        forget(form, &[b"Fields", b"CO"], &dropped);
-    }
-    pdf::sweep(&mut pdf.doc);
-    pdf.save()
-}
-
-fn forget_kids(object: &mut Object, dropped: &HashSet<ObjectId>) {
-    match object {
-        Object::Dictionary(dict) => forget(dict, &[b"Kids", b"Fields", b"CO"], dropped),
-        // A list that is an object of its own.
-        Object::Array(items) if items.iter().all(|item| item.as_reference().is_ok()) => {
-            forget_in(items, dropped);
-        }
-        _ => {}
-    }
-}
-
-fn forget(dict: &mut Dictionary, keys: &[&[u8]], dropped: &HashSet<ObjectId>) {
-    for key in keys {
-        if let Ok(Object::Array(items)) = dict.get_mut(key) {
-            forget_in(items, dropped);
-        }
-    }
-}
-
-fn forget_in(items: &mut Vec<Object>, dropped: &HashSet<ObjectId>) {
-    items.retain(|item| {
-        item.as_reference()
-            .map_or(true, |id| !dropped.contains(&id))
-    });
+    let kept: Vec<usize> = (0..total).filter(|page| !removed.contains(page)).collect();
+    source.rearrange(&kept)
 }
 
 fn tree(kids: Vec<Object>) -> Object {
@@ -176,231 +139,585 @@ fn tree(kids: Vec<Object>) -> Object {
     root.into()
 }
 
-/// Gives a page what it had from its place in the tree, and a new parent.
-fn settle(pdf: &mut Pdf, page: ObjectId, parent: ObjectId) {
-    let entries: Vec<(&[u8], Object)> = INHERITED
-        .iter()
-        .filter_map(|key| Some((*key, pdf.inherited(page, key)?.clone())))
-        .collect();
-    let dict = pdf.dict_mut(page);
-    for (key, value) in entries {
-        dict.set(key, value);
-    }
-    dict.set("Type", "Page");
-    dict.set("Parent", parent);
-}
-
-/// The annotations of a page and the form fields its widgets are part of.
-fn belongings(pdf: &Pdf, page: ObjectId) -> Vec<ObjectId> {
-    let mut found = Vec::new();
-    let mut seen = HashSet::new();
-    for annotation in pdf.annotations(page) {
-        let mut next = Some(annotation);
-        while let Some(id) = next {
-            let Some(dict) = pdf.dict(id) else { break };
-            if dict.has_type(b"Page") || dict.has_type(b"Pages") || !seen.insert(id) {
-                break;
-            }
-            found.push(id);
-            next = dict.get(b"Parent").and_then(Object::as_reference).ok();
-        }
-    }
-    found
-}
-
-/// Takes the parts of the document structure out that describe removed pages: they can repeat the
-/// text of a page, or describe its pictures.
-fn prune_structure(pdf: &mut Pdf, dropped: &HashSet<ObjectId>) {
-    let Some(root) = pdf
-        .doc
-        .catalog()
-        .and_then(|catalog| catalog.get(b"StructTreeRoot"))
-        .and_then(Object::as_reference)
-        .ok()
-    else {
-        return;
-    };
-    let kids = |pdf: &Pdf, id: ObjectId| -> Vec<Object> {
-        let Some(kids) = pdf.dict(id).and_then(|dict| dict.get(b"K").ok()) else {
-            return Vec::new();
-        };
-        match pdf.resolve(kids) {
-            Object::Array(items) => items.clone(),
-            Object::Null => Vec::new(),
-            _ => vec![kids.clone()],
-        }
-    };
-    let mut order = vec![root];
-    let mut seen = HashSet::from([root]);
-    let mut at = 0;
-    while let Some(id) = order.get(at).copied() {
-        at += 1;
-        for kid in kids(pdf, id) {
-            if let Ok(kid) = kid.as_reference()
-                && pdf.dict(kid).is_some()
-                && seen.insert(kid)
-            {
-                order.push(kid);
-            }
-        }
-    }
-
-    let mut gone: HashSet<ObjectId> = HashSet::new();
-    let is_dropped = |dict: &Dictionary, key: &[u8]| {
-        dict.get(key)
-            .and_then(Object::as_reference)
-            .is_ok_and(|id| dropped.contains(&id))
-    };
-    // Children come after their parents in `order`, so this meets them first.
-    for id in order.into_iter().rev() {
-        let on_dropped = pdf.dict(id).is_some_and(|dict| is_dropped(dict, b"Pg"));
-        let before = kids(pdf, id);
-        let after: Vec<Object> = before
-            .iter()
-            .filter(|kid| match kid {
-                Object::Integer(_) => !on_dropped,
-                Object::Reference(kid) => !gone.contains(kid) && !dropped.contains(kid),
-                // Marked content or an annotation, which can name a page of its own.
-                Object::Dictionary(dict) => {
-                    !is_dropped(dict, b"Obj")
-                        && !is_dropped(dict, b"Pg")
-                        && (dict.has(b"Pg") || !on_dropped)
-                }
-                _ => true,
-            })
-            .cloned()
-            .collect();
-        let emptied = after.is_empty() && (!before.is_empty() || on_dropped);
-        if emptied && id != root {
-            gone.insert(id);
-        } else if after.len() != before.len() {
-            pdf.dict_mut(id).set("K", after);
-        }
-    }
-    for id in gone {
-        pdf.doc.objects.remove(&id);
-    }
+/// Which part of a file an object belongs to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Owner {
+    /// The document as a whole: its catalog, the tree of pages, the structure.
+    Whole,
+    Page,
+    /// A page that is not in the tree. An older program left it behind.
+    LostPage,
+    /// An annotation or a part of the form.
+    Part,
 }
 
 /// A file that pages are taken from.
 struct Source {
     pdf: Pdf,
-    belongings: Vec<Vec<ObjectId>>,
-    /// Objects that describe the document as a whole, never one of its pages.
-    whole: HashSet<ObjectId>,
+    owners: HashMap<ObjectId, Owner>,
+    annotations: HashMap<ObjectId, Vec<ObjectId>>,
+    /// The group or field that a part of the form is in, `None` at the top, and its place there.
+    form: HashMap<ObjectId, (Option<ObjectId>, usize)>,
+    /// Fields that show nowhere.
+    unplaced: Vec<ObjectId>,
+    /// Widgets that no page lists, by the page they say they are on.
+    strays: HashMap<ObjectId, Vec<ObjectId>>,
+    /// Objects cut down to what they use, once for all parts of a split.
+    trimmed: HashMap<ObjectId, std::result::Result<Option<Rc<Object>>, Unknown>>,
+    cache: Cache,
+    /// The buttons of the fields that lost some, by the field.
+    buttons: HashMap<ObjectId, Rc<Buttons>>,
+}
+
+/// What the buttons of one field stand for.
+struct Buttons {
+    /// The state of each when it is on.
+    states: Vec<Option<Vec<u8>>>,
+    /// Those that are on by the value of the field. `None` when it has no value, or one that none
+    /// of them stands for.
+    lit: Option<Vec<usize>>,
+    default: Option<Vec<u8>>,
+}
+
+/// What stays of a file for a choice of pages.
+struct Plan {
+    /// Whether any page is left out.
+    omits: bool,
+    pages: HashSet<ObjectId>,
+    parts: HashSet<ObjectId>,
+    /// Objects that differ from those of the source.
+    changed: HashMap<ObjectId, Rc<Object>>,
+    /// What the pages lead to.
+    reached: HashSet<ObjectId>,
 }
 
 impl Source {
     fn new(file: &[u8]) -> Result<Self> {
         let mut pdf = Pdf::load(file)?;
-        resolve_destinations(&mut pdf);
-        let belongings = pdf
-            .pages
+        pdf.number_annotations();
+        pdf.number_shared_resources();
+        let pages: HashSet<ObjectId> = pdf.pages.iter().copied().collect();
+        let annotations: HashMap<ObjectId, Vec<ObjectId>> = pages
             .iter()
-            .map(|page| belongings(&pdf, *page))
+            .map(|page| (*page, pdf.annotations(*page)))
             .collect();
-        let whole = pdf
-            .doc
-            .objects
+        let mut owners = HashMap::new();
+        for (id, object) in &pdf.doc.objects {
+            let Ok(dict) = object.as_dict() else { continue };
+            let owner = match lookup(&pdf.doc, dict, b"Type").as_name() {
+                Ok(b"Pages" | b"Catalog" | b"StructTreeRoot") => Owner::Whole,
+                Ok(b"Page") => Owner::LostPage,
+                _ if is_name(lookup(&pdf.doc, dict, b"Subtype"), b"Widget") => Owner::Part,
+                _ => continue,
+            };
+            owners.insert(*id, owner);
+        }
+        owners.extend(annotations.values().flatten().map(|id| (*id, Owner::Part)));
+
+        let mut form = HashMap::new();
+        let mut unplaced = Vec::new();
+        let inside = |list: &Object, parent: Option<ObjectId>| -> Vec<_> {
+            list.as_array()
+                .into_iter()
+                .flatten()
+                .enumerate()
+                .filter_map(|(place, item)| Some((item.as_reference().ok()?, (parent, place))))
+                .collect()
+        };
+        let mut open: Vec<(ObjectId, (Option<ObjectId>, usize))> = pdf
+            .form()
+            .map(|form| inside(lookup(&pdf.doc, form, b"Fields"), None))
+            .unwrap_or_default();
+        while let Some((id, place)) = open.pop() {
+            let Some(dict) = pdf.dict(id) else { continue };
+            if form.contains_key(&id) {
+                continue;
+            }
+            form.insert(id, place);
+            let kids = lookup(&pdf.doc, dict, b"Kids");
+            open.extend(inside(kids, Some(id)));
+            if kids.is_null() && !owners.contains_key(&id) {
+                unplaced.push(id);
+            }
+            owners.insert(id, Owner::Part);
+        }
+        owners.extend(pages.iter().map(|id| (*id, Owner::Page)));
+        let listed: HashSet<ObjectId> = annotations.values().flatten().copied().collect();
+        let mut strays: HashMap<ObjectId, Vec<ObjectId>> = HashMap::new();
+        for (id, _) in owners
             .iter()
-            .filter(|(_, object)| {
-                object.as_dict().is_ok_and(|dict| {
-                    dict.has_type(b"Pages")
-                        || dict.has_type(b"Catalog")
-                        || dict.has_type(b"StructTreeRoot")
-                })
-            })
-            .map(|(id, _)| *id)
-            .collect();
+            .filter(|(id, owner)| **owner == Owner::Part && !listed.contains(id))
+        {
+            let page = pdf.dict(*id).and_then(|dict| dict.get(b"P").ok());
+            if let Some(page) = page.and_then(|page| page.as_reference().ok()) {
+                strays.entry(page).or_default().push(*id);
+            }
+        }
         Ok(Self {
             pdf,
-            belongings,
-            whole,
+            owners,
+            annotations,
+            form,
+            unplaced,
+            strays,
+            trimmed: HashMap::new(),
+            cache: Cache::default(),
+            buttons: HashMap::new(),
+        })
+    }
+
+    /// `unplaced` keeps fields that show nowhere, which a file can compute with.
+    fn plan(&mut self, pages: &[usize], unplaced: bool) -> Result<Plan> {
+        let chosen: HashSet<ObjectId> = pages.iter().map(|page| self.pdf.pages[*page]).collect();
+        let omits = chosen.len() < self.annotations.len();
+        let mut parts: HashSet<ObjectId> = chosen
+            .iter()
+            .flat_map(|page| self.annotations[page].iter().copied())
+            .collect();
+        parts.extend(
+            chosen
+                .iter()
+                .filter_map(|page| self.strays.get(page))
+                .flatten(),
+        );
+        if unplaced {
+            parts.extend(&self.unplaced);
+        }
+        if !omits {
+            let all = self
+                .owners
+                .iter()
+                .filter(|(_, owner)| **owner == Owner::Part);
+            parts.extend(all.map(|(part, _)| *part));
+        }
+        // The groups that a part of the form is in.
+        for part in parts.clone() {
+            let mut at = self.form.get(&part).and_then(|(parent, _)| *parent);
+            while let Some(id) = at {
+                if !parts.insert(id) {
+                    break;
+                }
+                at = self.form.get(&id).and_then(|(parent, _)| *parent);
+            }
+        }
+        let mut plan = Plan {
+            omits,
+            pages: chosen,
+            parts,
+            changed: HashMap::new(),
+            reached: HashSet::new(),
+        };
+        let mut inside: HashMap<ObjectId, Vec<(usize, ObjectId)>> = HashMap::new();
+        for part in &plan.parts {
+            if let Some((Some(parent), place)) = self.form.get(part) {
+                inside.entry(*parent).or_default().push((*place, *part));
+            }
+        }
+        for (group, mut kids) in inside {
+            kids.sort_unstable();
+            self.drop_lost_kids(&mut plan, group, &kids)?;
+        }
+        let open: Vec<ObjectId> = plan.pages.iter().copied().collect();
+        for page in &open {
+            let mut page_object = settled(&self.pdf, *page);
+            if omits {
+                self.trim_page(*page, &mut page_object)?;
+                // Data that programs keep for themselves, and stories that go on on other pages.
+                page_object.remove(b"PieceInfo");
+                page_object.remove(b"B");
+            }
+            plan.changed.insert(*page, Rc::new(page_object.into()));
+        }
+        self.follow(&mut plan, open)?;
+        Ok(plan)
+    }
+
+    /// Adds what these objects lead to, without what the drawings on the way do not use.
+    fn follow(&mut self, plan: &mut Plan, mut open: Vec<ObjectId>) -> Result<()> {
+        while let Some(id) = open.pop() {
+            if plan.is_gone(self, id) || !plan.reached.insert(id) {
+                continue;
+            }
+            if plan.omits
+                && !plan.changed.contains_key(&id)
+                && let Some(trimmed) = self.trim(id)?
+            {
+                plan.changed.insert(id, trimmed);
+            }
+            let object = plan
+                .changed
+                .get(&id)
+                .map(Rc::as_ref)
+                .or_else(|| self.pdf.doc.objects.get(&id));
+            if let Some(object) = object {
+                pdf::references(object, &mut |id| open.push(id));
+            }
+        }
+        Ok(())
+    }
+
+    /// Takes the resources out of a page that it does not use.
+    fn trim_page(&mut self, id: ObjectId, page: &mut Dictionary) -> Result<()> {
+        let doc = &self.pdf.doc;
+        let Ok(resources) = lookup(doc, page, b"Resources").as_dict() else {
+            return Ok(());
+        };
+        let mut read = || {
+            let mut names = Names::default();
+            names.read(&used::page_content(doc, page)?)?;
+            for annotation in &self.annotations[&id] {
+                for look in looks_without_resources(&self.pdf, *annotation) {
+                    names.read(&pdf::unpack(doc, look).ok_or(Unknown)?)?;
+                }
+            }
+            used::trim_resources(doc, resources, names, &mut self.cache)
+        };
+        let trimmed = match read() {
+            Ok(trimmed) => trimmed,
+            Err(Unknown) if has_names(doc, resources) => return Err(uncertain()),
+            Err(Unknown) => return Ok(()),
+        };
+        page.set("Resources", trimmed);
+        Ok(())
+    }
+
+    fn trim(&mut self, id: ObjectId) -> Result<Option<Rc<Object>>> {
+        let Some(object) = self.pdf.doc.objects.get(&id) else {
+            return Ok(None);
+        };
+        let doc = &self.pdf.doc;
+        let cache = &mut self.cache;
+        let trimmed = self.trimmed.entry(id).or_insert_with(|| {
+            let trimmed = used::trim(doc, object, cache)?;
+            // Programs keep data of their own here, at times the whole document they work on.
+            let holds_private = private_dict(object).is_some_and(|dict| dict.has(b"PieceInfo"));
+            let changed = trimmed.is_some() || holds_private;
+            Ok(changed.then(|| {
+                let mut object = trimmed.unwrap_or_else(|| object.clone());
+                if let Object::Dictionary(dict) | Object::Stream(Stream { dict, .. }) = &mut object
+                {
+                    dict.remove(b"PieceInfo");
+                }
+                Rc::new(object)
+            }))
+        });
+        match trimmed {
+            Ok(trimmed) => Ok(trimmed.clone()),
+            // Without names in its list it cannot give anything of other pages away.
+            Err(Unknown)
+                if private_dict(object)
+                    .and_then(|dict| lookup(doc, dict, b"Resources").as_dict().ok())
+                    .is_some_and(|resources| has_names(doc, resources)) =>
+            {
+                Err(uncertain())
+            }
+            Err(Unknown) => Ok(None),
+        }
+    }
+
+    /// Takes the kids out of a group or a field that are not among `kids`, which are in their order
+    /// with their places. What the field says about its buttons goes with them.
+    fn drop_lost_kids(
+        &mut self,
+        plan: &mut Plan,
+        id: ObjectId,
+        kids: &[(usize, ObjectId)],
+    ) -> Result<()> {
+        let pdf = &self.pdf;
+        let Some(dict) = pdf.dict(id) else {
+            return Ok(());
+        };
+        let Ok(all) = lookup(&pdf.doc, dict, b"Kids").as_array() else {
+            return Ok(());
+        };
+        if all.len() == kids.len() {
+            return Ok(());
+        }
+        // Without the long list, which is not worth a copy.
+        let mut changed: Dictionary = dict
+            .iter()
+            .filter(|(key, _)| !matches!(&key[..], b"Kids" | b"PieceInfo"))
+            .map(|(key, value)| (key.clone(), value.clone()))
+            .collect();
+        let staying: Vec<Object> = kids.iter().map(|(_, id)| Object::Reference(*id)).collect();
+        changed.set("Kids", staying);
+        let is_button = pdf
+            .inherited(id, b"FT")
+            .is_some_and(|kind| is_name(pdf.resolve(kind), b"Btn"))
+            && !kids
+                .iter()
+                .any(|(_, kid)| pdf.entry(*kid, b"T").as_str().is_ok());
+        if is_button {
+            // The names of the choices are in the order of the buttons.
+            if let Ok(names) = lookup(&pdf.doc, dict, b"Opt").as_array()
+                && names.len() == all.len()
+            {
+                let names: Vec<Object> = kids
+                    .iter()
+                    .map(|(place, _)| names[*place].clone())
+                    .collect();
+                changed.set("Opt", names);
+            }
+            let buttons = if let Some(known) = self.buttons.get(&id) {
+                Rc::clone(known)
+            } else {
+                let known = Rc::new(Buttons::read(pdf, id, all)?);
+                self.buttons.insert(id, Rc::clone(&known));
+                known
+            };
+            let stays = |state: &[u8]| {
+                kids.iter()
+                    .any(|(place, _)| buttons.states[*place].as_deref() == Some(state))
+            };
+            if let Some(default) = &buttons.default
+                && buttons.states.contains(&Some(default.clone()))
+                && !stays(default)
+            {
+                changed.remove(b"DV");
+            }
+            if let Some(lit) = &buttons.lit {
+                if !kids.iter().any(|(place, _)| lit.contains(place)) {
+                    // Also where a group above has the value.
+                    changed.set("V", Object::Name(b"Off".to_vec()));
+                }
+                for (place, widget) in kids {
+                    let state = buttons.states[*place].clone();
+                    let state = state.filter(|_| lit.contains(place));
+                    let state = state.unwrap_or_else(|| b"Off".to_vec());
+                    if !is_name(pdf.entry(*widget, b"AS"), &state)
+                        && let Some(dict) = pdf.dict(*widget)
+                    {
+                        let mut widget_changed = dict.clone();
+                        widget_changed.set("AS", Object::Name(state));
+                        widget_changed.remove(b"PieceInfo");
+                        plan.changed.insert(*widget, Rc::new(widget_changed.into()));
+                    }
+                }
+            }
+        }
+        plan.changed.insert(id, Rc::new(changed.into()));
+        Ok(())
+    }
+
+    /// The file with only these pages, in this order.
+    fn rearrange(mut self, pages: &[usize]) -> Result<Vec<u8>> {
+        let mut plan = self.plan(pages, true)?;
+        let resources = if plan.omits {
+            let resources = form_resources(&self.pdf, &plan.parts, &mut self.cache)?;
+            let mut open = Vec::new();
+            pdf::references(&resources.clone().into(), &mut |id| open.push(id));
+            self.follow(&mut plan, open)?;
+            Some(resources)
+        } else {
+            None
+        };
+        let order: Vec<ObjectId> = pages.iter().map(|page| self.pdf.pages[*page]).collect();
+        let gone: HashSet<ObjectId> = self
+            .owners
+            .iter()
+            .filter(|(id, owner)| **owner != Owner::Whole && plan.is_gone(&self, **id))
+            .map(|(id, _)| *id)
+            .collect();
+        let root = self
+            .pdf
+            .doc
+            .catalog()
+            .and_then(|catalog| catalog.get(b"Pages"))
+            .and_then(Object::as_reference)
+            .map_err(|error| Error::invalid(error.to_string()))?;
+
+        let mut pdf = self.pdf;
+        leftovers::relabel(&mut pdf, pages);
+        for (id, object) in plan.changed {
+            let object = Rc::try_unwrap(object).unwrap_or_else(|shared| (*shared).clone());
+            pdf.doc.objects.insert(id, object);
+        }
+        if let Some(resources) = resources {
+            leftovers::clean(&mut pdf, &gone, &plan.reached)?;
+            trim_form(&mut pdf, &plan.parts, resources);
+        }
+        for page in &plan.pages {
+            pdf.dict_mut(*page).set("Parent", root);
+        }
+        pdf.doc.objects.insert(
+            root,
+            tree(order.into_iter().map(Object::Reference).collect()),
+        );
+        for id in &gone {
+            pdf.doc.objects.remove(id);
+        }
+        pdf.save()
+    }
+}
+
+fn private_dict(object: &Object) -> Option<&Dictionary> {
+    match object {
+        Object::Dictionary(dict) | Object::Stream(Stream { dict, .. }) => Some(dict),
+        _ => None,
+    }
+}
+
+impl Plan {
+    /// Whether an object belongs to what is left out.
+    fn is_gone(&self, source: &Source, id: ObjectId) -> bool {
+        match source.owners.get(&id) {
+            None => !source.pdf.doc.objects.contains_key(&id),
+            Some(Owner::Whole | Owner::LostPage) => true,
+            Some(Owner::Page) => !self.pages.contains(&id),
+            Some(Owner::Part) => !self.parts.contains(&id),
+        }
+    }
+}
+
+pub fn is_name(object: &Object, name: &[u8]) -> bool {
+    object.as_name().is_ok_and(|given| given == name)
+}
+
+/// A page with what it has from its place in the tree. Its parent is set later.
+fn settled(pdf: &Pdf, id: ObjectId) -> Dictionary {
+    let mut page = pdf.dict(id).cloned().unwrap_or_default();
+    for key in INHERITED {
+        if let Some(value) = pdf.inherited(id, key) {
+            page.set(key, value.clone());
+        }
+    }
+    page.set("Type", "Page");
+    page.remove(b"Parent");
+    page
+}
+
+impl Buttons {
+    fn read(pdf: &Pdf, field: ObjectId, buttons: &[Object]) -> Result<Self> {
+        let widgets: Vec<ObjectId> = buttons
+            .iter()
+            .map(|button| button.as_reference().unwrap_or_default())
+            .collect();
+        let entry = |key: &[u8]| {
+            let state = pdf::state(pdf.resolve(pdf.inherited(field, key)?))?;
+            (state != b"Off").then_some(state)
+        };
+        let states: Vec<Option<Vec<u8>>> = widgets
+            .iter()
+            .map(|widget| forms::on_state(pdf, *widget))
+            .collect();
+        let default = entry(b"DV").map(<[u8]>::to_vec);
+        let same = states
+            .iter()
+            .filter(|state| state.is_some() && **state == default);
+        if same.count() > 1 && forms::are_apart(pdf, field) {
+            return Err(Error::invalid(
+                "Several buttons of a form field have the same name, and it is not clear which is the default.",
+            ));
+        }
+        let lit = match entry(b"V") {
+            Some(state) => forms::lit(pdf, field, &widgets, state)?,
+            None => Vec::new(),
+        };
+        Ok(Self {
+            states,
+            lit: (!lit.is_empty()).then_some(lit),
+            default,
         })
     }
 }
 
-fn is_name(object: &Object, name: &[u8]) -> bool {
-    object.as_name().is_ok_and(|given| given == name)
+fn uncertain() -> Error {
+    Error::invalid(
+        "The PDF has a drawing that cannot be read, so it is not certain that nothing of the other pages would stay.",
+    )
 }
 
-/// Writes out the targets of links that have names, because the list of names is not copied.
-fn resolve_destinations(pdf: &mut Pdf) {
-    let name_of = |object: &Object| match object {
-        Object::Name(name) | Object::String(name, _) => Some(name.clone()),
-        _ => None,
-    };
-    let mut links: Vec<(ObjectId, Vec<u8>)> = Vec::new();
-    for page in &pdf.pages {
-        for id in pdf.annotations(*page) {
-            let action = pdf.entry(id, b"A").as_dict().ok();
-            let target = match action {
-                Some(action) if is_name(lookup(&pdf.doc, action, b"S"), b"GoTo") => {
-                    lookup(&pdf.doc, action, b"D")
+/// Whether a list of resources has anything in it.
+fn has_names(doc: &Document, resources: &Dictionary) -> bool {
+    resources.iter().any(|(kind, group)| {
+        kind != b"ProcSet"
+            && !matches!(pdf::resolve(doc, group), Object::Dictionary(group) if group.is_empty())
+    })
+}
+
+/// The looks of an annotation that use the resources of its page or its form.
+fn looks_without_resources(pdf: &Pdf, id: ObjectId) -> Vec<&Stream> {
+    let mut found = Vec::new();
+    if let Ok(looks) = pdf.entry(id, b"AP").as_dict() {
+        for (_, look) in looks {
+            match pdf.resolve(look) {
+                Object::Stream(look) => found.push(look),
+                // One for each state.
+                Object::Dictionary(states) => {
+                    found.extend(
+                        states
+                            .iter()
+                            .filter_map(|(_, look)| pdf.resolve(look).as_stream().ok()),
+                    );
                 }
-                _ => pdf.entry(id, b"Dest"),
-            };
-            if let Some(name) = name_of(target) {
-                links.push((id, name));
+                _ => {}
             }
         }
     }
-    if links.is_empty() {
+    found.retain(|look| !look.dict.has(b"Resources"));
+    found
+}
+
+/// The resources that the parts of a form name, out of those that all parts share.
+fn form_resources(pdf: &Pdf, parts: &HashSet<ObjectId>, cache: &mut Cache) -> Result<Dictionary> {
+    let shared = pdf
+        .form()
+        .and_then(|form| Some((form, lookup(&pdf.doc, form, b"DR").as_dict().ok()?)));
+    let Some((form, shared)) = shared else {
+        return Ok(Dictionary::new());
+    };
+    let mut read = || {
+        let mut names = Names::default();
+        for dict in parts
+            .iter()
+            .filter_map(|part| pdf.dict(*part))
+            .chain([form])
+        {
+            if let Ok(appearance) = lookup(&pdf.doc, dict, b"DA").as_str() {
+                names.read(appearance)?;
+            }
+        }
+        for part in parts {
+            for look in looks_without_resources(pdf, *part) {
+                names.read(&pdf::unpack(&pdf.doc, look).ok_or(Unknown)?)?;
+            }
+        }
+        used::trim_resources(&pdf.doc, shared, names, cache)
+    };
+    let mut resources = read().map_err(|Unknown| uncertain())?;
+    if let Ok(encodings) = shared.get(b"Encoding") {
+        resources.set("Encoding", encodings.clone());
+    }
+    Ok(resources)
+}
+
+/// Takes what belongs to other pages out of the entries of the form.
+fn trim_form(pdf: &mut Pdf, parts: &HashSet<ObjectId>, resources: Dictionary) {
+    if pdf.form().is_none() {
         return;
     }
-    let targets = named_destinations(pdf);
-    for (id, name) in links {
-        if let Some(target) = targets.get(&name) {
-            let link = pdf.dict_mut(id);
-            link.remove(b"A");
-            link.set("Dest", target.clone());
-        }
+    let lists: Vec<(&str, Vec<Object>)> = ["Fields", "CO"]
+        .into_iter()
+        .filter_map(|key| {
+            let list = lookup(&pdf.doc, pdf.form()?, key.as_bytes())
+                .as_array()
+                .ok()?;
+            let stays = |item: &&Object| item.as_reference().is_ok_and(|id| parts.contains(&id));
+            Some((key, list.iter().filter(stays).cloned().collect()))
+        })
+        .collect();
+    let form = pdf.form_mut();
+    for (key, list) in lists {
+        form.set(key, list);
     }
-}
-
-fn named_destinations(pdf: &Pdf) -> HashMap<Vec<u8>, Object> {
-    let mut targets = HashMap::new();
-    let mut add = |name: &[u8], value: &Object| {
-        let target = match pdf.resolve(value) {
-            Object::Dictionary(dict) => lookup(&pdf.doc, dict, b"D"),
-            other => other,
-        };
-        if target.as_array().is_ok() {
-            targets
-                .entry(name.to_vec())
-                .or_insert_with(|| target.clone());
-        }
-    };
-    let Ok(catalog) = pdf.doc.catalog() else {
-        return targets;
-    };
-    if let Ok(old) = lookup(&pdf.doc, catalog, b"Dests").as_dict() {
-        for (name, value) in old {
-            add(name, value);
-        }
+    if form.has(b"DR") {
+        form.set("DR", resources);
     }
-    if let Ok(names) = lookup(&pdf.doc, catalog, b"Names").as_dict() {
-        let mut open = vec![(lookup(&pdf.doc, names, b"Dests"), 0)];
-        let mut nodes = 0;
-        while let Some((node, depth)) = open.pop() {
-            nodes += 1;
-            let Ok(node) = node.as_dict() else { continue };
-            if depth > DEPTH || nodes > pdf.doc.objects.len() + 1 {
-                break;
-            }
-            if let Ok(pairs) = lookup(&pdf.doc, node, b"Names").as_array() {
-                for pair in pairs.as_chunks::<2>().0 {
-                    if let Ok(name) = pdf.resolve(&pair[0]).as_str() {
-                        add(name, &pair[1]);
-                    }
-                }
-            }
-            if let Ok(kids) = lookup(&pdf.doc, node, b"Kids").as_array() {
-                open.extend(kids.iter().map(|kid| (pdf.resolve(kid), depth + 1)));
-            }
-        }
+    // A second description of the whole form.
+    form.remove(b"XFA");
+    if let Ok(catalog) = pdf.doc.catalog_mut() {
+        catalog.remove(b"NeedsRendering");
     }
-    targets
 }
 
 /// A new document that is made of pages of others.
@@ -412,8 +729,7 @@ struct Output {
     nowhere: ObjectId,
     pages: Vec<Object>,
     form: Form,
-    layers: Vec<Object>,
-    hidden_layers: Vec<Object>,
+    layers: Vec<Dictionary>,
 }
 
 #[derive(Default)]
@@ -435,81 +751,89 @@ impl Output {
             pages: Vec::new(),
             form: Form::default(),
             layers: Vec::new(),
-            hidden_layers: Vec::new(),
         }
     }
 
     /// Adds pages with everything they need. `last` allows it to empty the source on the way,
     /// instead of holding images and fonts twice.
-    fn append(&mut self, source: &mut Source, pages: &[usize], last: bool) {
-        let chosen: HashSet<ObjectId> = pages.iter().map(|page| source.pdf.pages[*page]).collect();
-        let belong: HashSet<ObjectId> = pages
-            .iter()
-            .flat_map(|page| source.belongings[*page].iter().copied())
-            .collect();
-        let absent: HashSet<ObjectId> = source
-            .pdf
-            .pages
-            .iter()
-            .filter(|page| !chosen.contains(page))
-            .chain(
-                source
-                    .belongings
-                    .iter()
-                    .flatten()
-                    .filter(|id| !belong.contains(id)),
-            )
-            .chain(source.whole.iter())
-            .copied()
-            .collect();
-        for page in &chosen {
-            // No object has the number 0. The new parent follows below.
-            settle(&mut source.pdf, *page, (0, 0));
-        }
-
+    fn append(&mut self, source: &mut Source, pages: &[usize], last: bool) -> Result<()> {
+        let mut plan = source.plan(pages, false)?;
         // Looked up first: with `last`, copying takes the source apart.
-        let form = SourceForm::read(&source.pdf, &belong);
-        let layers = SourceLayers::read(&source.pdf);
-
-        let mut copy = Copy {
-            from: &mut source.pdf.doc,
-            to: &mut self.doc,
-            numbers: HashMap::new(),
-            open: Vec::new(),
-            absent: &absent,
-            nowhere: self.nowhere,
-            last,
-        };
-        for page in pages {
-            let page = source.pdf.pages[*page];
-            self.pages.push(copy.number(page).into());
-        }
-        copy.run();
-        for page in &chosen {
-            let page = copy.number(*page);
-            pdf::dict_mut(copy.to, page).set("Parent", self.root);
-        }
-
-        if let Some(mut form) = form {
-            for value in form.entries.iter_mut().chain(form.resources.iter_mut()) {
-                copy.translate(value.1);
+        let form = SourceForm::read(source, &plan)?;
+        if let Some(form) = &form {
+            // The form can name objects that no page leads to.
+            let mut open = form.fields.clone();
+            for value in [&form.entries, &form.resources] {
+                pdf::references(&value.clone().into(), &mut |id| open.push(id));
             }
-            let fields: Vec<ObjectId> = form.fields.iter().map(|id| copy.number(*id)).collect();
-            let all: Vec<ObjectId> = belong.iter().map(|id| copy.number(*id)).collect();
-            copy.run();
-            for id in &all {
-                forget_kids_leading_to(pdf::dict_mut(copy.to, *id), self.nowhere);
+            source.follow(&mut plan, open)?;
+        }
+        let layers = leftovers::layers(&source.pdf, &plan.reached)?;
+        let order: Vec<ObjectId> = pages.iter().map(|page| source.pdf.pages[*page]).collect();
+
+        // An object that is gone has no number, and all that led to it leads nowhere.
+        let mut numbers: HashMap<ObjectId, ObjectId> = HashMap::new();
+        let mut reached: Vec<ObjectId> = plan.reached.iter().copied().collect();
+        // So that the same request gives the same file.
+        reached.sort_unstable();
+        for id in reached {
+            numbers.insert(id, self.doc.new_object_id());
+        }
+        let nowhere = self.nowhere;
+        let number = |id: ObjectId| numbers.get(&id).copied().unwrap_or(nowhere);
+        for (id, new) in &numbers {
+            let changed = plan.changed.remove(id);
+            let object = match changed {
+                Some(object) => {
+                    if last {
+                        source.pdf.doc.objects.remove(id);
+                    }
+                    Some(Rc::try_unwrap(object).unwrap_or_else(|shared| (*shared).clone()))
+                }
+                None if last => source.pdf.doc.objects.remove(id),
+                None => source.pdf.doc.objects.get(id).cloned(),
+            };
+            if let Some(mut object) = object {
+                translate(&mut object, &number);
+                self.doc.objects.insert(*new, object);
             }
+        }
+        for page in &order {
+            let page = number(*page);
+            let dict = pdf::dict_mut(&mut self.doc, page);
+            dict.set("Parent", self.root);
+            // It counts in the structure of the source, which is not copied.
+            dict.remove(b"StructParents");
+            self.pages.push(page.into());
+        }
+
+        if let Some(form) = form {
+            let mut lists = [
+                Object::Dictionary(form.entries),
+                Object::Dictionary(form.resources),
+            ];
+            for list in &mut lists {
+                translate(list, &number);
+            }
+            let [Object::Dictionary(entries), Object::Dictionary(resources)] = lists else {
+                unreachable!("they are dictionaries");
+            };
+            let fields: Vec<ObjectId> = form.fields.iter().map(|id| number(*id)).collect();
+            let all: Vec<ObjectId> = plan.parts.iter().map(|id| number(*id)).collect();
             self.form
-                .add(copy.to, form.entries, form.resources, &fields, &all);
+                .add(&mut self.doc, entries, resources, &fields, &all);
         }
-        let used = |id: &ObjectId| copy.numbers.get(id).map(|id| Object::Reference(*id));
-        self.layers.extend(layers.all.iter().filter_map(used));
-        self.hidden_layers
-            .extend(layers.hidden.iter().filter_map(used));
+        if let Some(layers) = layers {
+            let mut layers = Object::Dictionary(layers);
+            translate(&mut layers, &number);
+            if let Object::Dictionary(layers) = layers {
+                self.layers.push(layers);
+            }
+        }
+        Ok(())
     }
 
-    fn finish(mut self) -> Result<Vec<u8>> {
+    fn finish(mut self, largest: u64) -> Result<Vec<u8>> {
         self.doc.objects.insert(self.root, tree(self.pages));
         let mut catalog = Dictionary::new();
         catalog.set("Type", "Catalog");
@@ -523,82 +847,25 @@ impl Output {
             let form = self.doc.add_object(form);
             catalog.set("AcroForm", form);
         }
-        if !self.layers.is_empty() {
-            let mut config = Dictionary::new();
-            config.set("Order", self.layers.clone());
-            config.set("OFF", self.hidden_layers);
-            let mut layers = Dictionary::new();
-            layers.set("OCGs", self.layers);
-            layers.set("D", config);
+        if let Some(layers) = leftovers::merge_layers(self.layers) {
             catalog.set("OCProperties", layers);
         }
         let catalog = self.doc.add_object(catalog);
         self.doc.trailer.set("Root", catalog);
-        pdf::save(self.doc)
+        pdf::save(self.doc, largest)
     }
 }
 
-fn forget_kids_leading_to(dict: &mut Dictionary, nowhere: ObjectId) {
-    if let Ok(Object::Array(kids)) = dict.get_mut(b"Kids") {
-        kids.retain(|kid| *kid != Object::Reference(nowhere));
-    }
-}
-
-/// Copies objects from one document to another, with all that they lead to.
-struct Copy<'a> {
-    from: &'a mut Document,
-    to: &'a mut Document,
-    numbers: HashMap<ObjectId, ObjectId>,
-    open: Vec<ObjectId>,
-    absent: &'a HashSet<ObjectId>,
-    nowhere: ObjectId,
-    last: bool,
-}
-
-impl Copy<'_> {
-    /// The number an object has in the new document; it is copied by the next `run`.
-    fn number(&mut self, id: ObjectId) -> ObjectId {
-        if let Some(number) = self.numbers.get(&id) {
-            return *number;
+/// Gives the references in an object their new numbers.
+fn translate(object: &mut Object, number: &impl Fn(ObjectId) -> ObjectId) {
+    match object {
+        Object::Reference(id) => *id = number(*id),
+        Object::Array(items) => items.iter_mut().for_each(|item| translate(item, number)),
+        Object::Dictionary(dict) | Object::Stream(Stream { dict, .. }) => {
+            dict.iter_mut()
+                .for_each(|(_, value)| translate(value, number));
         }
-        if self.absent.contains(&id) || !self.from.objects.contains_key(&id) {
-            return self.nowhere;
-        }
-        let number = self.to.new_object_id();
-        self.numbers.insert(id, number);
-        self.open.push(id);
-        number
-    }
-
-    fn translate(&mut self, object: &mut Object) {
-        match object {
-            Object::Reference(id) => *id = self.number(*id),
-            Object::Array(items) => {
-                for item in items {
-                    self.translate(item);
-                }
-            }
-            Object::Dictionary(dict) | Object::Stream(Stream { dict, .. }) => {
-                for (_, value) in dict.iter_mut() {
-                    self.translate(value);
-                }
-            }
-            _ => {}
-        }
-    }
-
-    fn run(&mut self) {
-        while let Some(id) = self.open.pop() {
-            let object = if self.last {
-                self.from.objects.remove(&id)
-            } else {
-                self.from.objects.get(&id).cloned()
-            };
-            if let (Some(mut object), Some(number)) = (object, self.numbers.get(&id).copied()) {
-                self.translate(&mut object);
-                self.to.objects.insert(number, object);
-            }
-        }
+        _ => {}
     }
 }
 
@@ -610,19 +877,23 @@ struct SourceForm {
 }
 
 impl SourceForm {
-    fn read(pdf: &Pdf, belong: &HashSet<ObjectId>) -> Option<Self> {
-        let form = lookup(&pdf.doc, pdf.doc.catalog().ok()?, b"AcroForm")
-            .as_dict()
-            .ok()?;
-        let fields: Vec<ObjectId> = lookup(&pdf.doc, form, b"Fields")
-            .as_array()
-            .ok()?
+    fn read(source: &mut Source, plan: &Plan) -> Result<Option<Self>> {
+        let pdf = &source.pdf;
+        let Some(form) = pdf.form() else {
+            return Ok(None);
+        };
+        let mut places: Vec<(usize, ObjectId)> = plan
+            .parts
             .iter()
-            .filter_map(|field| field.as_reference().ok())
-            .filter(|id| belong.contains(id))
+            .filter_map(|id| match source.form.get(id)? {
+                (None, place) => Some((*place, *id)),
+                _ => None,
+            })
             .collect();
+        places.sort_unstable();
+        let fields: Vec<ObjectId> = places.into_iter().map(|(_, id)| id).collect();
         if fields.is_empty() {
-            return None;
+            return Ok(None);
         }
         let mut entries = Dictionary::new();
         for key in ["DA", "Q", "NeedAppearances"] {
@@ -631,20 +902,25 @@ impl SourceForm {
                 entries.set(key, value.clone());
             }
         }
-        // Two levels are written out: the kind of resource, and its name.
-        let mut resources = Dictionary::new();
-        if let Ok(groups) = lookup(&pdf.doc, form, b"DR").as_dict() {
-            for (kind, group) in groups {
-                if let Ok(group) = pdf.resolve(group).as_dict() {
-                    resources.set(kind.clone(), group.clone());
+        let resources = if plan.omits {
+            form_resources(pdf, &plan.parts, &mut source.cache)?
+        } else {
+            // Two levels are written out: the kind of resource, and its name.
+            let mut resources = Dictionary::new();
+            if let Ok(groups) = lookup(&pdf.doc, form, b"DR").as_dict() {
+                for (kind, group) in groups {
+                    if let Ok(group) = pdf.resolve(group).as_dict() {
+                        resources.set(kind.clone(), group.clone());
+                    }
                 }
             }
-        }
-        Some(Self {
+            resources
+        };
+        Ok(Some(Self {
             fields,
             entries,
             resources,
-        })
+        }))
     }
 }
 
@@ -772,48 +1048,4 @@ fn rename_font(appearance: &[u8], renamed: &[(Vec<u8>, Vec<u8>)]) -> Vec<u8> {
         }
     }
     text
-}
-
-/// The layers of a source. Without them all would show, also those that are off.
-#[derive(Default)]
-struct SourceLayers {
-    all: Vec<ObjectId>,
-    hidden: Vec<ObjectId>,
-}
-
-impl SourceLayers {
-    fn read(pdf: &Pdf) -> Self {
-        let Ok(layers) = pdf
-            .doc
-            .catalog()
-            .and_then(|catalog| lookup(&pdf.doc, catalog, b"OCProperties").as_dict())
-        else {
-            return Self::default();
-        };
-        let list = |dict: &Dictionary, key: &[u8]| -> Vec<ObjectId> {
-            lookup(&pdf.doc, dict, key)
-                .as_array()
-                .map(|items| {
-                    items
-                        .iter()
-                        .filter_map(|item| item.as_reference().ok())
-                        .collect()
-                })
-                .unwrap_or_default()
-        };
-        let all = list(layers, b"OCGs");
-        let hidden = lookup(&pdf.doc, layers, b"D")
-            .as_dict()
-            .map(|config| {
-                let on = list(config, b"ON");
-                let off = list(config, b"OFF");
-                let all_off = is_name(lookup(&pdf.doc, config, b"BaseState"), b"OFF");
-                all.iter()
-                    .filter(|id| off.contains(id) || (all_off && !on.contains(id)))
-                    .copied()
-                    .collect()
-            })
-            .unwrap_or_default();
-        Self { all, hidden }
-    }
 }

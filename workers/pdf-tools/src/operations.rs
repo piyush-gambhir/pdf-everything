@@ -130,6 +130,8 @@ pub struct Tools {
     text: Option<TextReader>,
     /// How much memory there is, in bytes, for what would otherwise be found out by failing.
     memory: u64,
+    /// The most bytes that a result may have.
+    output: u64,
 }
 
 impl Tools {
@@ -139,7 +141,15 @@ impl Tools {
             fonts: FontFiles::open(fonts),
             text: None,
             memory,
+            output: u64::MAX,
         }
+    }
+
+    /// Stops an operation that makes many files when they get too large, before it has them all.
+    #[must_use]
+    pub fn with_largest_output(mut self, bytes: u64) -> Self {
+        self.output = bytes;
+        self
     }
 
     /// For text extraction only.
@@ -148,6 +158,7 @@ impl Tools {
             fonts: FontFiles::default(),
             text: Some(TextReader::open(pdfium)?),
             memory: 0,
+            output: u64::MAX,
         })
     }
 }
@@ -167,7 +178,8 @@ pub fn run(operation: Operation, files: Vec<Vec<u8>>, tools: &mut Tools) -> Resu
     match operation {
         Operation::Merge => organize::merge(files).map(Output::Pdf),
         Operation::Split(ranges) => {
-            organize::split(&one(files)?, ranges.as_deref()).map(Output::Pdfs)
+            let largest = tools.output.min(tools.memory / 2);
+            organize::split(&one(files)?, ranges.as_deref(), largest).map(Output::Pdfs)
         }
         Operation::Rotate(options) => transform::rotate(&one(files)?, &options).map(Output::Pdf),
         Operation::RemovePages(pages) => organize::remove(&one(files)?, &pages).map(Output::Pdf),

@@ -15,6 +15,8 @@ mod forms;
 #[cfg(feature = "service")]
 pub mod http;
 mod images;
+mod leftovers;
+mod links;
 pub mod operations;
 mod ops;
 pub mod options;
@@ -27,6 +29,7 @@ mod sandbox;
 mod stamp;
 mod text;
 mod transform;
+mod used;
 #[cfg(feature = "service")]
 pub mod worker;
 

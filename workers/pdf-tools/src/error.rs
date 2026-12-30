@@ -17,6 +17,8 @@ pub enum Error {
         pages: usize,
     },
     EmptyInput(String),
+    /// What it makes is larger than allowed.
+    TooLarge(String),
     /// It did not finish in the time it had.
     TimedOut(String),
     /// Anything that is no fault of the caller.
@@ -38,6 +40,7 @@ impl Error {
             Self::InvalidPdf(_) => "INVALID_PDF",
             Self::PageOutOfRange { .. } => "PAGE_OUT_OF_RANGE",
             Self::EmptyInput(_) => "EMPTY_INPUT",
+            Self::TooLarge(_) => "output_too_large",
             Self::TimedOut(_) => "operation_timeout",
             Self::Failed(_) => "operation_failed",
         }
@@ -46,7 +49,10 @@ impl Error {
     pub fn status(&self) -> u16 {
         match self {
             Self::BadRequest(_) => 400,
-            Self::InvalidPdf(_) | Self::PageOutOfRange { .. } | Self::EmptyInput(_) => 422,
+            Self::InvalidPdf(_)
+            | Self::PageOutOfRange { .. }
+            | Self::EmptyInput(_)
+            | Self::TooLarge(_) => 422,
             Self::TimedOut(_) => 504,
             Self::Failed(_) => 500,
         }
@@ -59,6 +65,7 @@ impl fmt::Display for Error {
             Self::BadRequest(message)
             | Self::InvalidPdf(message)
             | Self::EmptyInput(message)
+            | Self::TooLarge(message)
             | Self::TimedOut(message)
             | Self::Failed(message) => f.write_str(message),
             Self::PageOutOfRange { page, pages } => {

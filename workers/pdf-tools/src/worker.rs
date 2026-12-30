@@ -15,6 +15,8 @@ use crate::sandbox;
 pub const FONTS: &str = "FONTS_DIR";
 pub const PDFIUM: &str = "PDFIUM_LIBRARY";
 pub const MEMORY: &str = "PDF_WORKER_MEMORY";
+/// Optional: the most bytes of a result, which the pool also checks when it reads one.
+pub const OUTPUT: &str = "PDF_WORKER_OUTPUT";
 
 /// Each kind of worker has only what its operations need.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -73,7 +75,12 @@ fn read_frame(from: &mut impl Read) -> io::Result<Vec<u8>> {
 pub fn serve(kind: Kind, paths: &Paths, memory: u64) -> io::Result<()> {
     sandbox::limit(memory);
     let mut tools = match kind {
-        Kind::Edit => Tools::for_editing(&paths.fonts, memory),
+        Kind::Edit => {
+            let output = std::env::var(OUTPUT)
+                .ok()
+                .and_then(|bytes| bytes.parse().ok());
+            Tools::for_editing(&paths.fonts, memory).with_largest_output(output.unwrap_or(u64::MAX))
+        }
         Kind::Text => Tools::for_text(&paths.pdfium)?,
     };
     let mut input = io::stdin().lock();

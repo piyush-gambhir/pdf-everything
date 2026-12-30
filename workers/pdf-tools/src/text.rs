@@ -33,13 +33,19 @@ impl TextReader {
                     _ => Error::invalid("The file cannot be read as a PDF."),
                 })?;
         let mut text = String::new();
-        let mut pages = 0;
-        for page in document.pages().iter() {
-            if pages > 0 {
+        let pages = document.pages();
+        let count = pages.len();
+        for index in 0..count {
+            if index > 0 {
                 text.push_str("\n\n");
             }
-            pages += 1;
-            let Ok(content) = page.text() else { continue };
+            // Without this, the text of the pages after it would seem to be all there is.
+            let page = pages
+                .get(index)
+                .map_err(|_| Error::invalid(format!("Page {} cannot be read.", index + 1)))?;
+            let content = page
+                .text()
+                .map_err(|_| Error::invalid(format!("Page {} cannot be read.", index + 1)))?;
             // Notes for the printer beside the visible page are not part of the document.
             let area = page.boundaries().bounding().ok().map(|area| area.bounds);
             let mut outside = false;
@@ -57,13 +63,16 @@ impl TextReader {
                 }
             }
         }
-        if pages == 0 {
+        if count == 0 {
             return Err(Error::invalid("The PDF has no readable pages."));
         }
         if !keep_blank_lines {
             text = without_blank_lines(&text);
         }
-        Ok(Extracted { text, pages })
+        Ok(Extracted {
+            text,
+            pages: count as usize,
+        })
     }
 }
 

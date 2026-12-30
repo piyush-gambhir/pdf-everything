@@ -1,6 +1,8 @@
 //! The options of each operation, typed, and their reading from JSON with the names, defaults and
 //! limits of the public API (`types/src`). Unknown names are ignored there and here.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -93,10 +95,18 @@ impl<'a> Fields<'a> {
     }
 }
 
+/// As much of a name as an error repeats.
+pub fn short(name: &str) -> String {
+    name.chars().take(100).collect()
+}
+
 /// The length JavaScript gives a text, which the limits are in.
 pub fn utf16_len(text: &str) -> usize {
     text.encode_utf16().count()
 }
+
+/// The largest whole number JavaScript holds exactly.
+const LARGEST: u64 = (1 << 53) - 1;
 
 /// Page numbers as people write them: `1-3,5,7-9`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -113,8 +123,6 @@ impl PageRange {
     pub fn parse(text: &str) -> std::result::Result<Self, &'static str> {
         const FORM: &str = "Use \"1-3,5,7-9\" format";
         const ORDER: &str = "Page numbers must be positive and ranges cannot run backwards";
-        /// The largest whole number JavaScript holds exactly.
-        const LARGEST: u64 = (1 << 53) - 1;
         let number = |digits: &str| -> std::result::Result<u64, &'static str> {
             if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
                 return Err(FORM);
@@ -141,15 +149,33 @@ impl PageRange {
 
     /// The pages of a document in the order they were written, each once, counted from zero.
     pub fn as_written(&self, total: usize) -> Vec<usize> {
-        let mut taken = vec![false; total];
+        // The pages that are taken, as parts without gaps: ranges can repeat any number of times,
+        // and a document can have far more pages than were asked for.
+        let mut taken: BTreeMap<usize, usize> = BTreeMap::new();
         let mut pages = Vec::new();
         for (first, last) in &self.0 {
-            for page in *first..=(*last).min(total as u64) {
-                let index = page as usize - 1;
-                if !std::mem::replace(&mut taken[index], true) {
-                    pages.push(index);
-                }
+            let end = (*last).min(total as u64) as usize;
+            let mut at = (*first).min(total as u64 + 1) as usize - 1;
+            if at >= end {
+                continue;
             }
+            let mut start = at;
+            if let Some((from, to)) = taken.range(..=at).next_back()
+                && *to >= at
+            {
+                (start, at) = (*from, *to);
+            }
+            // Each part that is met becomes one with this, so that it is met only once.
+            while let Some((from, to)) = taken.range(at..).next()
+                && *from <= end
+            {
+                let (from, to) = (*from, *to);
+                pages.extend(at..from);
+                at = to;
+                taken.remove(&from);
+            }
+            pages.extend(at..end);
+            taken.insert(start, at.max(end));
         }
         pages
     }
@@ -248,7 +274,7 @@ pub fn reorder(options: &Value) -> Result<Vec<u64>> {
             .iter()
             .map(|page| {
                 page.as_f64()
-                    .filter(|page| *page >= 1.0 && page.fract() == 0.0)
+                    .filter(|page| (1.0..=LARGEST as f64).contains(page) && page.fract() == 0.0)
                     .map(|page| page as u64)
                     .ok_or_else(|| Error::bad(format!("order: {EXPECTED}")))
             })
@@ -532,7 +558,8 @@ pub fn fill(options: &Value) -> Result<Fill> {
             };
             value.map(|value| (name.clone(), value)).ok_or_else(|| {
                 Error::bad(format!(
-                    "fields.{name}: expected a text, true, false or a list of texts"
+                    "fields.{}: expected a text, true, false or a list of texts",
+                    short(name)
                 ))
             })
         })
@@ -574,6 +601,16 @@ mod tests {
             assert!(pages(wrong).is_err(), "{wrong:?}");
         }
         assert_eq!(PageRange::parse("3,1").unwrap().in_order(5), [0, 2]);
+    }
+
+    #[test]
+    fn a_short_range_of_a_long_document_is_quick() {
+        let began = std::time::Instant::now();
+        let range = PageRange::parse("7,3-5,4-6,1-2,2-9").unwrap();
+        for _ in 0..50_000 {
+            assert_eq!(range.as_written(200_000), [6, 2, 3, 4, 5, 0, 1, 7, 8]);
+        }
+        assert!(began.elapsed().as_secs() < 5, "{:?}", began.elapsed());
     }
 
     #[test]

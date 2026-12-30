@@ -48,6 +48,7 @@ WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 COPY tests/*.rs ./tests/
+COPY tests/common ./tests/common
 # With the licences of the crates that end up in the program.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/app/target,id=pdf-tools-$TARGETARCH \

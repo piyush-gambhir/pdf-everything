@@ -4,3 +4,4 @@
 !src
 !licences
 !tests/*.rs
+!tests/common

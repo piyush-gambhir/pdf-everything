@@ -21,6 +21,10 @@ required-features = ["service"]
 name = "pool"
 required-features = ["service"]
 
+[[test]]
+name = "pictures"
+required-features = ["service"]
+
 [features]
 default = ["avif", "service"]
 # The HTTP server and the processes it runs operations in. Without it this is only a library that
@@ -97,6 +101,11 @@ too_many_lines = "allow"
 lto = "thin"
 codegen-units = 1
 strip = "symbols"
+
+# Some tests have a time limit, which work that grows too fast does not keep.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
 
 # For images that are only tested: builds much faster, runs a little slower.
 [profile.quick]
