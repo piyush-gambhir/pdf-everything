@@ -19,7 +19,7 @@ fagus = { version = "1.5.1", git = "https://github.com/nforst/fagus", rev = "1e1
 
 base64.workspace = true
 comrak = { version = "1.5.0", default-features = false }
-cssparser = "0.37.0"
+cssparser = "0.38.0"
 # Reads finished PDFs back; of the version whose parser the engine uses.
 hayro-interpret = { version = "0.7.0", default-features = false }
 hayro-syntax = "0.7.2"
