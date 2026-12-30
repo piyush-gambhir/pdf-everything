@@ -1,0 +1,107 @@
+{
+ "accept-element-script-0300": {
+  "warnings": "script_not_run=1"
+ },
+ "accept-image-network-61db": {
+  "warnings": "resource_not_loaded=3"
+ },
+ "accept-sticky-head-07af": {
+  "refused": "cut_by_page: table or columns"
+ },
+ "case-effects": {
+  "refused": "not_verified: block background conic-gradient(<color>)"
+ },
+ "case-emoji": {
+  "refused": "not_verified: U+2192 with U+2705 with U+2713 in open sans bold"
+ },
+ "case-grid2": {
+  "refused": "not_verified: block aspect-ratio <number>"
+ },
+ "case-junk": {
+  "refused": "css_not_read: declaration"
+ },
+ "case-lang": {
+  "refused": "several_east_asian_languages: lang"
+ },
+ "case-math": {
+  "refused": "not_verified: element math:math"
+ },
+ "case-overflow": {
+  "refused": "proof_failed: text"
+ },
+ "case-paged": {
+  "refused": "not_verified: block bottom 0"
+ },
+ "case-sticky": {
+  "refused": "not_verified: cell position sticky"
+ },
+ "case-text": {
+  "refused": "not_verified: block -webkit-box-orient vertical"
+ },
+ "case-text-fill": {
+  "refused": "not_verified: block -webkit-background-clip text"
+ },
+ "case-tw": {
+  "refused": "css_not_read: @layer"
+ },
+ "case-vertical": {
+  "refused": "not_verified: block writing-mode sideways-lr"
+ },
+ "case-wide": {
+  "refused": "proof_failed: text"
+ },
+ "hard-effects": {
+  "refused": "not_verified: block background linear-gradient(<color>)"
+ },
+ "hard-lists": {
+  "refused": "text_not_known: generated content"
+ },
+ "hard-position": {
+  "refused": "not_verified: block left <percent>"
+ },
+ "hard-svg": {
+  "refused": "not_verified: attribute svg:circle fill none"
+ },
+ "hard-table": {
+  "refused": "not_verified: attribute th colspan <number>"
+ },
+ "markdown-academic": {
+  "warnings": "resource_not_loaded=1"
+ },
+ "markdown-academic-no-background": {
+  "warnings": "resource_not_loaded=1"
+ },
+ "markdown-github": {
+  "warnings": "resource_not_loaded=1"
+ },
+ "markdown-github-no-background": {
+  "warnings": "resource_not_loaded=1"
+ },
+ "mixed-05": {
+  "refused": "cut_by_page: table or columns"
+ },
+ "tax-invoice-hindi-name": {
+  "warnings": "resource_not_loaded=1"
+ },
+ "tax-invoice-long-fee-list": {
+  "refused": "cut_by_page: table or columns"
+ },
+ "tax-invoice-no-region": {
+  "warnings": "resource_not_loaded=1"
+ },
+ "tax-invoice-two-members": {
+  "warnings": "resource_not_loaded=1"
+ },
+ "tax-invoice-two-taxes": {
+  "warnings": "resource_not_loaded=1"
+ },
+ "tax-receipt-card": {
+  "warnings": "resource_not_loaded=1"
+ },
+ "tax-receipt-hindi-name": {
+  "warnings": "resource_not_loaded=1"
+ },
+ "tax-receipt-no-email-or-phone": {
+  "warnings": "resource_not_loaded=1"
+ }
+}

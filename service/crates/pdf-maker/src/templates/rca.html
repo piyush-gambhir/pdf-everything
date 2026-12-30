@@ -132,7 +132,8 @@
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     overflow: hidden;
-    margin-bottom: 1.5em;
+    /* 1.5em of the table's text. */
+    margin-bottom: 14.25pt;
   }
   table.meta-table {
     border: none;
@@ -161,10 +162,14 @@
   table.meta-table td { border-bottom: 1px solid #e2e8f0; }
   table.meta-table tr:last-child td { border-bottom: none; }
 
+  /* As wide as its table, which may be wider than the page: it must not cut words off. */
   .rounded {
+    width: min-content;
+    min-width: 100%;
     border-radius: 6px;
     overflow: hidden;
-    margin-bottom: 1em;
+    /* 1em of the table's text. */
+    margin-bottom: 9.5pt;
   }
   table {
     border-collapse: collapse;

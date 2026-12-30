@@ -1,5 +1,7 @@
 //! The page settings a request may choose, with the names, rules and messages of pdf-worker.
 
+use std::time::Duration;
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -39,6 +41,8 @@ pub struct PageOptions {
     pub print_background: bool,
     pub prefer_css_page_size: bool,
     pub margin: Margin,
+    /// The longest the document may take to be laid out.
+    pub navigation_timeout: Duration,
 }
 
 impl Default for PageOptions {
@@ -48,6 +52,7 @@ impl Default for PageOptions {
             print_background: true,
             prefer_css_page_size: false,
             margin: Margin::default(),
+            navigation_timeout: Duration::from_secs(30),
         }
     }
 }
@@ -117,8 +122,8 @@ fn length(value: &str) -> Option<f32> {
     let pixels = match unit {
         "" | "px" => 1.0,
         "in" => 96.0,
-        "cm" => 37.8,
-        "mm" => 3.78,
+        "cm" => 96.0 / 2.54,
+        "mm" => 96.0 / 25.4,
         _ => return None,
     };
     let number: f64 = format!("0{number}").parse().ok()?;
@@ -168,12 +173,12 @@ fn page(value: &Map<String, Value>, mut options: PageOptions) -> Result<PageOpti
     if let Some(given) = value.get("margin") {
         options.margin = margin(given, options.margin)?;
     }
-    // There is no page to load here, but a value pdf-worker refuses is refused.
     if let Some(given) = value.get("navigationTimeoutMs") {
-        given
+        let ms = given
             .as_f64()
             .filter(|ms| ms.fract() == 0.0 && (1_000.0..=120_000.0).contains(ms))
             .ok_or("Option \"navigationTimeoutMs\" must be a whole number from 1000 to 120000.")?;
+        options.navigation_timeout = Duration::from_millis(ms as u64);
     }
     Ok(options)
 }
@@ -236,6 +241,8 @@ mod tests {
         assert!(!options.prefer_css_page_size);
         assert_eq!(options.margin, Margin::default());
         assert_eq!(parse_html(Some(&json!({}))).unwrap(), options);
+        let options = parse_html(Some(&json!({"navigationTimeoutMs": 1000}))).unwrap();
+        assert_eq!(options.navigation_timeout, Duration::from_secs(1));
     }
 
     #[test]
@@ -247,6 +254,7 @@ mod tests {
             ("0.5in", 36.0),
             (".5IN", 36.0),
             ("1cm", 28.0),
+            ("32.1mm", 90.0),
             ("96px", 72.0),
             ("96", 72.0),
             (" 1in ", 72.0),
