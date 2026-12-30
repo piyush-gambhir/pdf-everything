@@ -60,7 +60,7 @@ def picture(path, page):
 def difference(old, new):
     """The share of pixels that differ clearly, in percent."""
     if old is None or new is None:
-        return 0.0 if old is new else 100.0
+        return 100.0
     if old.shape != new.shape:
         if abs(old.shape[0] - new.shape[0]) > 1 or abs(old.shape[1] - new.shape[1]) > 1:
             return 100.0
@@ -72,7 +72,7 @@ def difference(old, new):
 
 def words(path):
     text = run("pdftotext", "-enc", "UTF-8", path, "-").stdout.decode("utf8", "replace")
-    return [sorted(page.split()) for page in text.split("\f")]
+    return [page.split() for page in text.split("\f")]
 
 
 def save_side_by_side(old, new, path):
@@ -140,6 +140,9 @@ def compare(name, operation, options, answers, folder, images):
     row["files"] = [len(part) for part in parts]
     row["bytes"] = [sum(len(data) * 3 // 4 for data in part) for part in parts]
     row["pages"], row["different"], row["text"], row["qpdf"] = [], [], True, 0
+    if len(parts[0]) != len(parts[1]):
+        row["different"].append(["the number of files differs", 0, 100.0])
+        return row
     for index, (old_data, new_data) in enumerate(zip(*parts)):
         paths = [str(folder / "old.pdf"), str(folder / "new.pdf")]
         for path, data in zip(paths, (old_data, new_data)):
@@ -148,6 +151,9 @@ def compare(name, operation, options, answers, folder, images):
         row["pages"].append(counts)
         row["qpdf"] = max(row["qpdf"], run("qpdf", "--check", paths[1]).returncode)
         row["text"] = row["text"] and words(paths[0]) == words(paths[1])
+        if counts[0] != counts[1] or not counts[1]:
+            row["different"].append([index, "the number of pages", 100.0])
+            continue
         step = max(1, counts[1] // MOST_PAGES)
         for page in range(1, counts[1] + 1, step):
             pictures = [picture(path, page) for path in paths]
@@ -203,4 +209,5 @@ def main():
     arguments.report.write_text(json.dumps(rows, indent=1))
 
 
-main()
+if __name__ == "__main__":
+    main()

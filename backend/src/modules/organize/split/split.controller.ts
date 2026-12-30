@@ -18,6 +18,8 @@ export class SplitController {
   @UseInterceptors(FileInterceptor('file'))
   @ApiOperation({
     summary: 'Split a PDF into multiple PDFs (returns FileMeta[] since output is multi-file)',
+    description:
+      'This is not redaction: a drawing or font that pages of several parts share is in each of them as a whole.',
   })
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiBody({

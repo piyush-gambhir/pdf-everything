@@ -30,9 +30,17 @@ export default {
   test: {
     include: ['pdf-core-worker/tests/**/*.test.ts', 'pdf-tools/tests/blackbox/*.test.ts'],
     exclude: inside.map((name) => `pdf-core-worker/tests/${name}`),
-    // Both are changed on purpose: other scripts work now, and no code is there to spy on.
-    testNamePattern:
-      /^(?!.*(still report characters the font cannot show|measure an amount of text)).*$/,
+    // Left out: other scripts work now; no code is there to spy on, for which tests/forms.rs has
+    // a test of its own; and looks.test.ts compares the looks without those that are outdated.
+    testNamePattern: new RegExp(
+      `^(?!.*(${[
+        'still report characters the font cannot show',
+        'measure an amount of text',
+        'does not rescan the form',
+        'multiline field appearances( >)? match pdf-lib',
+        'multiline field appearances( >)? are drawn for fields',
+      ].join('|')})).*$`,
+    ),
     environment: 'node',
     testTimeout: 60_000,
     // The server takes two operations at once.

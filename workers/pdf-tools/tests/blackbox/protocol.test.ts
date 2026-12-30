@@ -65,11 +65,12 @@ describe('the internal protocol', () => {
   });
 
   it('frees the place of an operation that fails, and of one whose client leaves', async () => {
-    const long = await pagesPdf(3000, 'lorem ipsum dolor sit amet '.repeat(8));
+    const long = await pagesPdf(3000);
+    const ranges = Array.from({ length: 300 }, () => '1-3000');
     for (let i = 0; i < 4; i++) {
       expect((await post('merge', [Buffer.from('x')], {})).status).toBe(422);
       const client = new AbortController();
-      const reply = post('split', [long], { mode: 'each' }, client.signal);
+      const reply = post('split', [long], { mode: 'ranges', ranges }, client.signal);
       setTimeout(() => client.abort(), 60);
       await expect(reply).rejects.toMatchObject({ name: 'AbortError' });
     }

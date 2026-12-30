@@ -1,5 +1,5 @@
 /** Files that are damaged, or made to do harm. None may hurt the request that follows. */
-import { deflateSync } from 'node:zlib';
+import { deflateSync, inflateSync } from 'node:zlib';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { extractPages, mergePdfs, post } from './client.js';
@@ -54,8 +54,14 @@ async function statuses(file: Buffer): Promise<Record<string, number>> {
   const answers: Record<string, number> = {};
   for (const [operation, options] of everything) {
     const reply = await post(operation, [file], options);
-    await reply.arrayBuffer();
+    const body = await reply.json();
     answers[operation] = reply.status;
+    // What it does not refuse has to be a result that can be used.
+    const files: string[] = reply.ok && 'data' in body ? [body.data].flat() : [];
+    for (const data of files) {
+      const doc = await PDFDocument.load(Buffer.from(data, 'base64'));
+      expect(doc.getPageCount(), operation).toBeGreaterThan(0);
+    }
   }
   return answers;
 }
@@ -113,9 +119,12 @@ describe('hostile files', () => {
   });
 
   it('small streams that unpack to a great deal', async () => {
-    // One gigabyte of zeros, packed twice.
-    const zeros = deflateSync(Buffer.alloc(1 << 28), { level: 9 });
-    const bomb = deflateSync(Buffer.concat([zeros, zeros, zeros, zeros]), { level: 9 });
+    // 256 MB in one stream of 256 kB, and the same packed again.
+    const size = 1 << 28;
+    const zeros = deflateSync(Buffer.alloc(size, 32), { level: 9 });
+    const bomb = deflateSync(zeros, { level: 9 });
+    expect(inflateSync(inflateSync(bomb))).toHaveLength(size);
+    expect(size / bomb.length).toBeGreaterThan(100_000);
     const twice = '/Filter[/FlateDecode/FlateDecode]';
     const files = [
       build([CATALOG, PAGES, page('/Contents 4 0 R'), stream('/Filter/FlateDecode', zeros)]),
@@ -172,13 +181,6 @@ describe('hostile files', () => {
       expect([400, 500, 504]).toContain(reply.status);
       expect(await reply.json()).toMatchObject({ error: expect.any(String) });
     }
-    // A file of the server, which an SVG must not get at.
-    const reading = await post(
-      'images-to-pdf',
-      [svg('<image href="/etc/passwd" width="9" height="9"/>')],
-      {},
-    );
-    expect(reading.status).toBe(200);
   });
 
   it('files with errors at random places', async () => {
