@@ -1,6 +1,6 @@
 # Fonts
 
-The Rust image carries the same fonts as the Chromium image, because both must
+The images carry the same fonts as the Chromium image, because both must
 draw a document alike. `build.py` makes the set from the Alpine packages that
 image installs; the Docker build runs it and checks the result against
 `SHA256SUMS`, so the same input gives the same PDF on every machine.
@@ -13,7 +13,7 @@ image installs; the Docker build runs it and checks the result against
 | Open Sans                     | Apache 2.0 (`licences/Apache-2.0.txt`)                            |
 | GNU FreeFont                  | GPL 3 with the font exception (`licences/FreeFont-exception.txt`) |
 
-`src/render/fonts.rs` says which font a document gets. The rules come from
+`crates/pdf-maker/src/render/fonts.rs` says which font a document gets. The rules come from
 Chromium itself, asked for the font of every character the set covers:
 
 - Noto Sans CJK stands in for every family that is not installed (Arial,
